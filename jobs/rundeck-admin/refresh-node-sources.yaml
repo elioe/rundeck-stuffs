@@ -1,0 +1,17 @@
+- name: "Refresh node sources"
+  group: "Nodes"
+  description: "Forces the project's node sources (for example the AWS EC2 resource model) to refresh, waiting up to 60 s."
+  uuid: 151f73d9-8e62-4565-874a-cf533da97a09
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - type: source-refresh-plugin
+        nodeStep: false
+        configuration:
+          sleep: "60"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

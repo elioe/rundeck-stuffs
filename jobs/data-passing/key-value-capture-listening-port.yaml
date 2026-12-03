@@ -1,0 +1,21 @@
+- name: "Capture a listening port as data"
+  group: "Key_Value"
+  description: "Runs netstat -tl | grep 9000 and captures the listening socket with a key-value log filter (data.LISTEN)."
+  uuid: 762ff70d-d69d-4d11-980e-c6763e59716d
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - exec: "netstat -tl | grep 9000"
+        plugins:
+          LogFilter:
+            - type: key-value-data
+              config:
+                regex: "^.*(LISTEN)\\s*\\s*(.+)$"
+                logData: "true"
+                invalidKeyPattern: "\\s|\\$|\\{|\\}|\\\\"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

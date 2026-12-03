@@ -1,0 +1,33 @@
+- name: "Secondary authentication with su"
+  group: "Sudo"
+  description: "Logs in over SSH with a password, then runs commands through su - <user>; Rundeck answers the su password prompt with a second secure option, as configured in the node (see config-examples/nodes/sudo-su-with-password-options.xml)."
+  uuid: e8c2f1c3-e95c-4ebe-a868-a177366a1741
+  loglevel: INFO
+  executionEnabled: true
+  nodefilters:
+    filter: "name: linux-sudo"
+  nodesSelectedByDefault: true
+  dispatch:
+    threadcount: 1
+    keepgoing: false
+    rankOrder: ascending
+  options:
+    - name: sshPassword
+      storagePath: keys/nodes/ssh_password
+      required: true
+      secure: true
+    - name: sudoPassword
+      storagePath: keys/nodes/su_password
+      required: true
+      secure: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - exec: "echo ${job.filter}"
+      - exec: "echo ${job.name}-${node.name}"
+      - exec: "su - appuser -c whoami "
+      - exec: "su - appuser -c '\"cd /tmp && echo test > ${job.name}.txt\"'"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

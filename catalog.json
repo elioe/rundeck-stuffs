@@ -136,6 +136,15 @@
   },
   {
     "category": "data-passing",
+    "file": "jobs/data-passing/export-var-in-email-subject.yaml",
+    "job": "Exported value in email subject",
+    "description": "Captures a script's output line, exports it with `export-var`, and uses `${export.message}` in the subject of the success email, so the notification carries data produced by the job.",
+    "notes": "Requires SMTP settings.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "data-passing",
     "file": "jobs/data-passing/file-upload-option.yaml",
     "job": "File upload option",
     "description": "Shows every way to read a **file option**: `$RD_OPTION_UPLOAD`, `$RD_FILE_UPLOAD`, and the `@file.upload@`, `@file.upload.fileName@` and `@file.upload.sha@` script tokens.",
@@ -158,6 +167,24 @@
     "job": "Job reference with imported options",
     "description": "Prints the `nombre` option, then calls `child-job` as a node step with **import options**, so the child receives the same option value without passing arguments.",
     "notes": "Import `child-job.yaml` into the same project.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "data-passing",
+    "file": "jobs/data-passing/key-value-capture-disk-usage.yaml",
+    "job": "Capture disk usage as data",
+    "description": "Runs `df -h` and captures the line of one mount point (`/loop4`) with a key-value log filter, then prints it as `${data./loop4}`. Shows how to turn a command's output into job data.",
+    "notes": "Change the regex to the mount point you need.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "data-passing",
+    "file": "jobs/data-passing/key-value-capture-listening-port.yaml",
+    "job": "Capture a listening port as data",
+    "description": "Runs `netstat -tl | grep 9000` and captures the listening socket with a key-value log filter (`data.LISTEN`).",
+    "notes": "",
     "source": "own",
     "upstream": ""
   },
@@ -271,6 +298,24 @@
   },
   {
     "category": "rundeck-admin",
+    "file": "jobs/rundeck-admin/acl-migrate-between-servers.yaml",
+    "job": "Migrate system ACLs to another server",
+    "description": "Downloads every system ACL policy from a source Rundeck server (API v24) into a temporary folder and uploads each one to a target server (API v40), then removes the folder. Written for 3.0.x → 3.4.x upgrades.",
+    "notes": "Needs `jq` and API tokens for both servers (read from Key Storage). Fails if the temporary folder already exists.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "rundeck-admin",
+    "file": "jobs/rundeck-admin/executions-report-sql.yaml",
+    "job": "Executions report (SQL)",
+    "description": "Queries the Rundeck database directly with SQL Runner and renders a Markdown table of executions (project, job, status, who killed it, start/end, user, arguments, ID) filtered by project, status and a date range.",
+    "notes": "Requires the SQL Runner plugin and read access to the Rundeck database (MySQL schema of Rundeck 3.3). Password from Key Storage.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "rundeck-admin",
     "file": "jobs/rundeck-admin/generate-test-nodes.yaml",
     "job": "Generate test nodes",
     "description": "Python script that writes a YAML resource file with `node_num` × 3 fake Windows nodes tagged `<project>_test`, `<project>_dev` and `<project>_env`, to load-test node filters and the node list.",
@@ -284,6 +329,51 @@
     "job": "Job history report",
     "description": "Builds a Markdown table of the project's job executions that match a status (default `succeeded`) in a time window (default `15d`), with links to each execution and the first characters of its log. Uses the `rd` CLI and renders the table in the execution output.",
     "notes": "Requires the `rd` CLI on the Rundeck server. Credentials are `admin`/`admin` in the script; replace them with `RD_TOKEN` for real use.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "rundeck-admin",
+    "file": "jobs/rundeck-admin/keystorage-export.yaml",
+    "job": "Key Storage export",
+    "description": "Exports every password under a Key Storage path to a local file (`path:value` per line, mode 600), for migrations between Rundeck servers.",
+    "notes": "Uses the Rundeck API (`@job.serverUrl@api/36`) and needs `jq`. It works by importing a temporary helper job with a secure option bound to each Key Storage path (the only way to read a password value), running it and deleting it afterwards. Passwords only; private/public keys are skipped. The export file holds the secrets in clear text: protect it and delete it after the migration.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "rundeck-admin",
+    "file": "jobs/rundeck-admin/keystorage-import.yaml",
+    "job": "Key Storage import",
+    "description": "Reads the file written by Key Storage export and creates each password in this server's Key Storage through the API.",
+    "notes": "Needs an API token with Key Storage write access.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "rundeck-admin",
+    "file": "jobs/rundeck-admin/keystorage-migrate.yaml",
+    "job": "Key Storage migrate to another server",
+    "description": "Copies every password under a Key Storage path straight to another Rundeck server through both APIs, without writing the secrets to disk.",
+    "notes": "Uses the Rundeck API (`@job.serverUrl@api/36`) and needs `jq`. It works by importing a temporary helper job with a secure option bound to each Key Storage path (the only way to read a password value), running it and deleting it afterwards. Passwords only; private/public keys are skipped. Needs API tokens for the source and destination servers.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "rundeck-admin",
+    "file": "jobs/rundeck-admin/purge-old-executions.yaml",
+    "job": "Purge old executions",
+    "description": "Scheduled on day 21 of each month at 21:00: deletes executions older than 18 months with the Delete Executions step (keeping job and ad-hoc filters off).",
+    "notes": "Enterprise step. Adjust `older` to your retention policy.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "rundeck-admin",
+    "file": "jobs/rundeck-admin/refresh-node-sources.yaml",
+    "job": "Refresh node sources",
+    "description": "Forces the project's node sources (for example the AWS EC2 resource model) to refresh, waiting up to 60 s.",
+    "notes": "Requires the Source Refresh plugin.",
     "source": "own",
     "upstream": ""
   },
@@ -361,6 +451,15 @@
   },
   {
     "category": "orchestration",
+    "file": "jobs/orchestration/resume-on-retry.yaml",
+    "job": "Resume on retry",
+    "description": "Five-step job with one retry and the Enterprise Resume execution lifecycle plugin (`onRetry: true`): step 4 (`ll`) fails, and the retry resumes from the failed step instead of starting over.",
+    "notes": "Requires Rundeck Enterprise.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "orchestration",
     "file": "jobs/orchestration/retry-failed-nodes.yaml",
     "job": "Retry failed nodes",
     "description": "Runs on all nodes in parallel (10 threads, keep going) with job retry set to 2 and the Enterprise **Retry Failed Nodes** execution lifecycle plugin, so retries only target the nodes that failed.",
@@ -370,9 +469,27 @@
   },
   {
     "category": "orchestration",
+    "file": "jobs/orchestration/ruleset-branch-on-exported-value.yaml",
+    "job": "Ruleset: branch on an exported value",
+    "description": "Exports the `rule` option with `export-var` and runs step 4 when it equals `ready`, or step 5 otherwise.",
+    "notes": "Requires the ruleset strategy (Enterprise).",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "orchestration",
     "file": "jobs/orchestration/ruleset-global-variable.yaml",
     "job": "Ruleset: condition on a global variable",
     "description": "Runs four steps in sequence, but step 3 only when the project global variable `globals.number` equals 1 (defined as `project.globals.number=1` in the project configuration).",
+    "notes": "Requires the ruleset strategy (Enterprise).",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "orchestration",
+    "file": "jobs/orchestration/ruleset-option-tree.yaml",
+    "job": "Ruleset: option tree (AND/OR)",
+    "description": "Ice-cream example of AND/OR conditions in a ruleset: two enforced options (Flavor and Topping) decide which of the serve steps run, with repeated rules acting as OR and multiple `if:` in one rule as AND.",
     "notes": "Requires the ruleset strategy (Enterprise).",
     "source": "own",
     "upstream": ""
@@ -559,6 +676,15 @@
   },
   {
     "category": "file-transfer",
+    "file": "jobs/file-transfer/s3-copy-file.yaml",
+    "job": "S3 copy file",
+    "description": "Copies a local file from the node to two S3 buckets with the AWS CLI S3 `cp` node step.",
+    "notes": "Requires the AWS S3 steps plugin and the AWS CLI. Access key IDs are placeholders; secret keys are read from Key Storage.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "file-transfer",
     "file": "jobs/file-transfer/s3-move-file.yaml",
     "job": "S3 move file",
     "description": "Moves a local file from the node to an S3 bucket with the AWS CLI S3 `mv` node step.",
@@ -635,6 +761,15 @@
     "job": "Local-Script-WorkflowStep",
     "description": "Runs a local script as another user with the Sudo Local Script workflow step.",
     "notes": "Part of the run-as-another-user example: the project uses the sudo local node executor and file copier, so local commands run as the user set in the node attributes. See `config-examples/projects/local-execution-as-user.properties`.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "security",
+    "file": "jobs/security/su-secondary-auth.yaml",
+    "job": "Secondary authentication with su",
+    "description": "Logs in over SSH with a password, then runs commands through `su - <user>`; Rundeck answers the su password prompt with a second secure option, as configured in the node (see config-examples/nodes/sudo-su-with-password-options.xml).",
+    "notes": "The node must define sudo-command-enabled, sudo-command-pattern ^su$ and the password options.",
     "source": "own",
     "upstream": ""
   },
@@ -865,6 +1000,15 @@
   },
   {
     "category": "integrations",
+    "file": "jobs/integrations/nixy-steps-showcase.yaml",
+    "job": "Nixy steps showcase",
+    "description": "Exercises the node steps of the Nixy plugin suites in one job: command try-until, file contains / exists / not exists, dos2unix, rotate and truncate, local node step, and the wait-for steps (directory, file, HTTP URL, ping, port open).",
+    "notes": "Requires the nixy-* plugins (rundeck-plugins). Keep going is on, so every step runs even if one fails.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
     "file": "jobs/integrations/puppet-apply.yaml",
     "job": "Puppet apply",
     "description": "Applies a Puppet manifest (`/etc/puppet/manifests/site.pp`) on each node with sudo, using the Puppet Apply node step.",
@@ -883,6 +1027,15 @@
   },
   {
     "category": "integrations",
+    "file": "jobs/integrations/sql-runner-mssql.yaml",
+    "job": "SQL Runner query (SQL Server)",
+    "description": "Runs a query against Microsoft SQL Server with the SQL Runner step (here: counting rows of Rundeck's execution table).",
+    "notes": "Requires the SQL Runner plugin and the Microsoft JDBC driver. Password from Key Storage.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
     "file": "jobs/integrations/sql-runner-oracle-tls-check.yaml",
     "job": "Oracle TLS connection check",
     "description": "Connects to Oracle over TCPS (port 2484) with the SQL Runner step and returns the session network protocol (`sys_context('USERENV','network_protocol')`), to confirm the connection really uses TLS.",
@@ -896,6 +1049,42 @@
     "job": "SQL Runner query",
     "description": "Runs `show status;` against a MySQL database with the SQL Runner node step, without committing.",
     "notes": "Requires the SQL Runner plugin and the JDBC driver. The password comes from Key Storage instead of the step configuration.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/vmware-vm-create.yaml",
+    "job": "VMware: create VM",
+    "description": "Creates an Ubuntu 64-bit VM (1 vCPU, 1 GB RAM, 10 GB disk) in a datacenter and datastore given as options, through the VMware plugin, without powering it on.",
+    "notes": "Requires the VMware plugin; the ESXi/vCenter password comes from Key Storage.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/vmware-vm-edit-settings.yaml",
+    "job": "VMware: edit VM settings",
+    "description": "Reconfigures a VM (CPU, memory and other settings) with the VMware reconfigure step.",
+    "notes": "Requires the VMware plugin.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/vmware-vm-power-off.yaml",
+    "job": "VMware: power off VM",
+    "description": "Powers off the VMs that match the node filter.",
+    "notes": "Requires the VMware plugin and a VMware node source.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/vmware-vm-power-on.yaml",
+    "job": "VMware: power on VM",
+    "description": "Powers on the VMs that match the node filter with the VMware power-operations node step.",
+    "notes": "Requires the VMware plugin and a VMware node source.",
     "source": "own",
     "upstream": ""
   },

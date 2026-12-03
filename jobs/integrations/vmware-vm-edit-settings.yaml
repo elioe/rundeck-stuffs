@@ -1,0 +1,25 @@
+- name: "VMware: edit VM settings"
+  group: "VMware"
+  description: "Reconfigures a VM (CPU, memory and other settings) with the VMware reconfigure step."
+  uuid: 10406e44-e623-4df1-927e-2d72a79428dc
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - type: vmware-vm-reconfig
+        nodeStep: false
+        configuration:
+          vmName: VM1
+          vmDatecenter: ha-datacenter
+          vmMemory: "1024"
+          vmCpu: "1"
+          vmNetwork: VM Network
+          vmwareUrl: "https://esxi.example.local"
+          vmwareUsername: root
+          vmwarePassword: keys/vmware/esxi_password
+          vmwareIgnoreCertificate: "true"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

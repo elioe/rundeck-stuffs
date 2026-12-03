@@ -1,0 +1,24 @@
+- name: "Resume on retry"
+  group: "Orchestration"
+  description: "Five-step job with one retry and the Enterprise Resume execution lifecycle plugin (onRetry: true): step 4 (ll) fails, and the retry resumes from the failed step instead of starting over."
+  uuid: 76dccd45-3ac3-400a-84da-0cc1cf2bbfb5
+  loglevel: INFO
+  executionEnabled: true
+  retry: "1"
+  sequence:
+    keepgoing: false
+    strategy: sequential
+    commands:
+      - exec: date
+      - exec: env
+      - exec: ls -lrt
+      - exec: ll
+      - exec: echo Test
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}
+        sequential: {}
+  plugins:
+    ExecutionLifecycle:
+      resume:
+        onRetry: "true"

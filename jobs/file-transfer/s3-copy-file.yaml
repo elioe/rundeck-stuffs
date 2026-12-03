@@ -1,0 +1,36 @@
+- name: "S3 copy file"
+  group: "File_Transfer"
+  description: "Copies a local file from the node to two S3 buckets with the AWS CLI S3 cp node step."
+  uuid: fe5a84ce-4b62-4d38-8853-9fe182df0bc3
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - type: aws-cli-s3-cp-step
+        nodeStep: true
+        configuration:
+          source: /tmp/report.html
+          destination: "s3://my-bucket"
+          quiet: "false"
+          recursive: "false"
+          dryrun: "false"
+          delete: "false"
+          access_key: CHANGE_ME_ACCESS_KEY_ID
+          secret_access_key: keys/aws/secret_access_key
+      - type: aws-cli-s3-cp-step
+        nodeStep: true
+        configuration:
+          source: /tmp/report.html
+          destination: "s3://my-other-bucket"
+          quiet: "false"
+          recursive: "false"
+          dryrun: "false"
+          delete: "false"
+          access_key: CHANGE_ME_ACCESS_KEY_ID
+          secret_access_key: keys/aws/secret_access_key
+          default_region: us-east-2
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

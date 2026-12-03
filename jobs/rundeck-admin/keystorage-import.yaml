@@ -1,0 +1,49 @@
+- name: "Key Storage import"
+  group: "Key_Migration"
+  description: "Reads the file written by Key Storage export and creates each password in this server's Key Storage through the API."
+  uuid: e1dcd6a5-d693-4ea8-aee0-2c6be6279215
+  loglevel: INFO
+  executionEnabled: true
+  options:
+    - name: rd-token
+      description: Rundeck API token
+      required: true
+      secure: true
+      valueExposed: true
+    - name: sudo
+      description: sudo/su invocation string
+    - name: import-filepath
+      description: File to import items
+      value: /tmp/keystorage.export
+      required: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - script: |-
+          #!/bin/bash
+
+          RDURL="@job.serverUrl@api/36"
+          RDTOKEN="@option.rd-token@"
+          KEYPATH="@option.key-path@"
+
+          for ksitem in `cat @option.import-filepath@` ; do
+            # CONFIGS
+            KEYNAME=`echo $ksitem | cut -d ':' -f 1`
+            KEYVALUE=`echo $ksitem | cut -d ':' -f 2`
+
+            # UPLOAD ITEM
+            if [[ "$KEYVALUE" != "" ]] ; then
+              echo -e "\nImporting $KEYNAME"
+
+              curl -k -s -X POST $RDURL/storage/$KEYNAME -H X-Rundeck-Auth-Token:$RDTOKEN \
+                -H Content-Type:application/x-rundeck-data-password -d "$KEYVALUE"
+            fi
+
+          done
+
+
+        scriptInterpreter: "${option.sudo}"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

@@ -10,6 +10,7 @@ Secure options, Key Storage and masking secrets in the execution log.
 | [`run-as-user-local-command-step.xml`](run-as-user-local-command-step.xml) | Local-Command-WorkflowStep | Own lab |
 | [`run-as-user-local-command.xml`](run-as-user-local-command.xml) | Local-Command | Own lab |
 | [`run-as-user-local-script-step.xml`](run-as-user-local-script-step.xml) | Local-Script-WorkflowStep | Own lab |
+| [`su-secondary-auth.yaml`](su-secondary-auth.yaml) | Secondary authentication with su | Own lab |
 
 ## `mask-passwords-api-call.yaml`
 
@@ -44,3 +45,9 @@ Runs commands on the Rundeck server node (env, whoami) through the project's sud
 Runs a local script as another user with the Sudo Local Script workflow step.
 
 > **Note:** Part of the run-as-another-user example: the project uses the sudo local node executor and file copier, so local commands run as the user set in the node attributes. See `config-examples/projects/local-execution-as-user.properties`.
+
+## `su-secondary-auth.yaml`
+
+Logs in over SSH with a password, then runs commands through `su - <user>`; Rundeck answers the su password prompt with a second secure option, as configured in the node (see config-examples/nodes/sudo-su-with-password-options.xml).
+
+> **Note:** The node must define sudo-command-enabled, sudo-command-pattern ^su$ and the password options.

@@ -1,0 +1,29 @@
+- name: "Purge old executions"
+  group: "Maintenance"
+  description: "Scheduled on day 21 of each month at 21:00: deletes executions older than 18 months with the Delete Executions step (keeping job and ad-hoc filters off)."
+  uuid: 627e05ef-dcc0-4a8d-8be2-bb4923d1a611
+  loglevel: INFO
+  executionEnabled: true
+  schedule:
+    time:
+      hour: "21"
+      minute: "00"
+      seconds: "0"
+    month: "*"
+    year: "*"
+    dayofmonth:
+      day: "21"
+  scheduleEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - type: executions-delete
+        nodeStep: false
+        configuration:
+          adhoc: "false"
+          jobs: "false"
+          older: 18m
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

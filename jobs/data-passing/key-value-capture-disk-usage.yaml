@@ -1,0 +1,22 @@
+- name: "Capture disk usage as data"
+  group: "Key_Value"
+  description: "Runs df -h and captures the line of one mount point (/loop4) with a key-value log filter, then prints it as ${data./loop4}. Shows how to turn a command's output into job data."
+  uuid: 8928cb28-a346-456e-ac3b-fd8bb485c878
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - exec: df -h
+        plugins:
+          LogFilter:
+            - type: key-value-data
+              config:
+                regex: "^.*(\\/loop4)\\s*\\s*(.+)$"
+                logData: "true"
+                invalidKeyPattern: "\\s|\\$|\\{|\\}|\\\\"
+      - exec: "echo ${data./loop4}"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

@@ -1,0 +1,28 @@
+- name: "VMware: power off VM"
+  group: "VMware"
+  description: "Powers off the VMs that match the node filter."
+  uuid: 1cc240c1-64bc-4f64-8132-ca1ea47e2ad2
+  loglevel: INFO
+  executionEnabled: true
+  nodefilters:
+    filter: "name: VM1"
+  nodesSelectedByDefault: true
+  dispatch:
+    threadcount: 1
+    keepgoing: false
+    rankOrder: ascending
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - type: vmware-vm-powerops
+        nodeStep: true
+        configuration:
+          vmOps: poweroff
+          vmwareUrl: "https://esxi.example.local"
+          vmwareUsername: root
+          vmwarePassword: keys/vmware/esxi_password
+          vmwareIgnoreCertificate: "true"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

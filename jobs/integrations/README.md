@@ -25,10 +25,16 @@ Jobs that rely on external plugins: Ansible, Kubernetes, SQL Runner, PagerDuty.
 | [`jira-create-issue-step.yaml`](jira-create-issue-step.yaml) | Jira: create issue (step) | Own lab |
 | [`jira-get-issue-step.yaml`](jira-get-issue-step.yaml) | Jira: get issue (step) | Own lab |
 | [`jira-update-issue-step.yaml`](jira-update-issue-step.yaml) | Jira: transition issue (step) | Own lab |
+| [`nixy-steps-showcase.yaml`](nixy-steps-showcase.yaml) | Nixy steps showcase | Own lab |
 | [`puppet-apply.yaml`](puppet-apply.yaml) | Puppet apply | Own lab |
 | [`servicenow-incident-view.yaml`](servicenow-incident-view.yaml) | ServiceNow: view incident | Own lab |
+| [`sql-runner-mssql.yaml`](sql-runner-mssql.yaml) | SQL Runner query (SQL Server) | Own lab |
 | [`sql-runner-oracle-tls-check.yaml`](sql-runner-oracle-tls-check.yaml) | Oracle TLS connection check | Own lab |
 | [`sql-runner-query.yaml`](sql-runner-query.yaml) | SQL Runner query | Own lab |
+| [`vmware-vm-create.yaml`](vmware-vm-create.yaml) | VMware: create VM | Own lab |
+| [`vmware-vm-edit-settings.yaml`](vmware-vm-edit-settings.yaml) | VMware: edit VM settings | Own lab |
+| [`vmware-vm-power-off.yaml`](vmware-vm-power-off.yaml) | VMware: power off VM | Own lab |
+| [`vmware-vm-power-on.yaml`](vmware-vm-power-on.yaml) | VMware: power on VM | Own lab |
 | [`waitfor-ping.yaml`](waitfor-ping.yaml) | Wait for host (ping) | Own lab |
 
 ## `ansible-sample.xml`
@@ -157,6 +163,12 @@ Moves a Jira issue to another status (transition) and sets a resolution from a w
 
 > **Note:** Requires the Jira plugins.
 
+## `nixy-steps-showcase.yaml`
+
+Exercises the node steps of the Nixy plugin suites in one job: command try-until, file contains / exists / not exists, dos2unix, rotate and truncate, local node step, and the wait-for steps (directory, file, HTTP URL, ping, port open).
+
+> **Note:** Requires the nixy-* plugins (rundeck-plugins). Keep going is on, so every step runs even if one fails.
+
 ## `puppet-apply.yaml`
 
 Applies a Puppet manifest (`/etc/puppet/manifests/site.pp`) on each node with sudo, using the Puppet Apply node step.
@@ -169,6 +181,12 @@ Reads a ServiceNow incident by number with the Enterprise ServiceNow *Incident V
 
 > **Note:** Requires the ServiceNow plugin and its instance URL and credentials.
 
+## `sql-runner-mssql.yaml`
+
+Runs a query against Microsoft SQL Server with the SQL Runner step (here: counting rows of Rundeck's execution table).
+
+> **Note:** Requires the SQL Runner plugin and the Microsoft JDBC driver. Password from Key Storage.
+
 ## `sql-runner-oracle-tls-check.yaml`
 
 Connects to Oracle over TCPS (port 2484) with the SQL Runner step and returns the session network protocol (`sys_context('USERENV','network_protocol')`), to confirm the connection really uses TLS.
@@ -180,6 +198,30 @@ Connects to Oracle over TCPS (port 2484) with the SQL Runner step and returns th
 Runs `show status;` against a MySQL database with the SQL Runner node step, without committing.
 
 > **Note:** Requires the SQL Runner plugin and the JDBC driver. The password comes from Key Storage instead of the step configuration.
+
+## `vmware-vm-create.yaml`
+
+Creates an Ubuntu 64-bit VM (1 vCPU, 1 GB RAM, 10 GB disk) in a datacenter and datastore given as options, through the VMware plugin, without powering it on.
+
+> **Note:** Requires the VMware plugin; the ESXi/vCenter password comes from Key Storage.
+
+## `vmware-vm-edit-settings.yaml`
+
+Reconfigures a VM (CPU, memory and other settings) with the VMware reconfigure step.
+
+> **Note:** Requires the VMware plugin.
+
+## `vmware-vm-power-off.yaml`
+
+Powers off the VMs that match the node filter.
+
+> **Note:** Requires the VMware plugin and a VMware node source.
+
+## `vmware-vm-power-on.yaml`
+
+Powers on the VMs that match the node filter with the VMware power-operations node step.
+
+> **Note:** Requires the VMware plugin and a VMware node source.
 
 ## `waitfor-ping.yaml`
 

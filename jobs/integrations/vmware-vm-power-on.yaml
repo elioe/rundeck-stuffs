@@ -1,0 +1,28 @@
+- name: "VMware: power on VM"
+  group: "VMware"
+  description: "Powers on the VMs that match the node filter with the VMware power-operations node step."
+  uuid: d756b19d-f75d-4a58-97a3-2a4561e4ec84
+  loglevel: INFO
+  executionEnabled: true
+  nodefilters:
+    filter: "name: VM2"
+  nodesSelectedByDefault: true
+  dispatch:
+    threadcount: 1
+    keepgoing: false
+    rankOrder: ascending
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - type: vmware-vm-powerops
+        nodeStep: true
+        configuration:
+          vmOps: poweron
+          vmwareUrl: "https://esxi.example.local"
+          vmwareUsername: root
+          vmwarePassword: keys/vmware/esxi_password
+          vmwareIgnoreCertificate: "true"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

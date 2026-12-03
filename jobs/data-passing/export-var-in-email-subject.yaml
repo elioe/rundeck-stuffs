@@ -1,0 +1,51 @@
+- name: "Exported value in email subject"
+  group: "Key_Value"
+  description: "Captures a script's output line, exports it with export-var, and uses ${export.message} in the subject of the success email, so the notification carries data produced by the job."
+  uuid: 7fb0303a-2189-4881-b366-b903cd159567
+  loglevel: INFO
+  executionEnabled: true
+  options:
+    - name: color
+      value: black
+      values:
+        - black
+        - white
+        - blue
+        - red
+        - green
+        - yellow
+      required: true
+      enforced: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - script: |-
+          #!/bin/bash
+
+          rundeckmessage="@option.color@ is my favorite color"
+
+          echo $rundeckmessage
+        plugins:
+          LogFilter:
+            - type: key-value-data
+              config:
+                regex: ^(.+)$
+                name: color
+                logData: "true"
+                invalidKeyPattern: "\\s|\\$|\\{|\\}|\\\\"
+      - type: export-var
+        nodeStep: false
+        configuration:
+          value: "${data.color*}"
+          group: export
+          export: message
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}
+  notification:
+    onsuccess:
+      email:
+        attachType: file
+        recipients: "ops@example.com"
+        subject: "${job.name} and ${export.message}"

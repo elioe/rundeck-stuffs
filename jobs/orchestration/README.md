@@ -8,8 +8,11 @@ Triggering jobs on other Rundeck servers by region/site and collecting their res
 | [`site-execution-job1.xml`](site-execution-job1.xml) | Job1 | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/SiteExecution/Job1.xml) |
 | [`site-execution-job2.xml`](site-execution-job2.xml) | Job2 | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/SiteExecution/Job2.xml) |
 | [`site-execution-main.xml`](site-execution-main.xml) | MainJob | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/SiteExecution/MainJob.xml) |
+| [`resume-on-retry.yaml`](resume-on-retry.yaml) | Resume on retry | Own lab |
 | [`retry-failed-nodes.yaml`](retry-failed-nodes.yaml) | Retry failed nodes | Own lab |
+| [`ruleset-branch-on-exported-value.yaml`](ruleset-branch-on-exported-value.yaml) | Ruleset: branch on an exported value | Own lab |
 | [`ruleset-global-variable.yaml`](ruleset-global-variable.yaml) | Ruleset: condition on a global variable | Own lab |
+| [`ruleset-option-tree.yaml`](ruleset-option-tree.yaml) | Ruleset: option tree (AND/OR) | Own lab |
 | [`ruleset-skip-steps-by-option.yaml`](ruleset-skip-steps-by-option.yaml) | Ruleset: skip steps by option | Own lab |
 | [`wait-for-job-target.yaml`](wait-for-job-target.yaml) | job1 | Own lab |
 | [`wait-for-job.yaml`](wait-for-job.yaml) | Wait for job | Own lab |
@@ -34,13 +37,31 @@ Multi-site execution: based on option `region` (us/uk/cn) it picks the remote Ru
 
 > **Note:** The job list comes from `file:/home/rundeck/list.json`. Requires the HTTP Request and result-executions plugins.
 
+## `resume-on-retry.yaml`
+
+Five-step job with one retry and the Enterprise Resume execution lifecycle plugin (`onRetry: true`): step 4 (`ll`) fails, and the retry resumes from the failed step instead of starting over.
+
+> **Note:** Requires Rundeck Enterprise.
+
 ## `retry-failed-nodes.yaml`
 
 Runs on all nodes in parallel (10 threads, keep going) with job retry set to 2 and the Enterprise **Retry Failed Nodes** execution lifecycle plugin, so retries only target the nodes that failed.
 
+## `ruleset-branch-on-exported-value.yaml`
+
+Exports the `rule` option with `export-var` and runs step 4 when it equals `ready`, or step 5 otherwise.
+
+> **Note:** Requires the ruleset strategy (Enterprise).
+
 ## `ruleset-global-variable.yaml`
 
 Runs four steps in sequence, but step 3 only when the project global variable `globals.number` equals 1 (defined as `project.globals.number=1` in the project configuration).
+
+> **Note:** Requires the ruleset strategy (Enterprise).
+
+## `ruleset-option-tree.yaml`
+
+Ice-cream example of AND/OR conditions in a ruleset: two enforced options (Flavor and Topping) decide which of the serve steps run, with repeated rules acting as OR and multiple `if:` in one rule as AND.
 
 > **Note:** Requires the ruleset strategy (Enterprise).
 

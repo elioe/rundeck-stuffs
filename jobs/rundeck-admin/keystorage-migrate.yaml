@@ -1,0 +1,93 @@
+- name: "Key Storage migrate to another server"
+  group: "Key_Migration"
+  description: "Copies every password under a Key Storage path straight to another Rundeck server through both APIs, without writing the secrets to disk."
+  uuid: 6f3999df-cf8b-41ab-ba03-c091b5625282
+  loglevel: INFO
+  executionEnabled: true
+  options:
+    - name: rd-token
+      description: Rundeck API token
+      required: true
+      secure: true
+      valueExposed: true
+    - name: rd-token-destination
+      required: true
+      secure: true
+      valueExposed: true
+    - name: rd-url-destination
+      description: Rundeck instance to import KeyStorage
+      required: true
+    - name: sudo
+      description: sudo/su invocation string
+    - name: key-path
+      description: URI path. Append custom path if not root path.
+      value: keys/
+      required: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - script: |-
+          #!/bin/bash
+
+          RDURL="@job.serverUrl@api/36"
+          RDURLDEST="@option.rd-url-destination@/api/36"
+          RDTOKEN="@option.rd-token@"
+          RDTOKENDEST="@option.rd-token-destination@"
+          KEYPATH="@option.key-path@"
+          JOBTEMP="/tmp/.@job.name@"
+          UUID=`uuidgen`
+
+          JOBSAMPLE="- defaultTab: output"
+          JOBSAMPLE="$JOBSAMPLE\n  description: ''"
+          JOBSAMPLE="$JOBSAMPLE\n  executionEnabled: true"
+          JOBSAMPLE="$JOBSAMPLE\n  group: @job.group@"
+          JOBSAMPLE="$JOBSAMPLE\n  id: $UUID"
+          JOBSAMPLE="$JOBSAMPLE\n  loglevel: INFO"
+          JOBSAMPLE="$JOBSAMPLE\n  multipleExecutions: true"
+          JOBSAMPLE="$JOBSAMPLE\n  name: @job.name@-process"
+          JOBSAMPLE="$JOBSAMPLE\n  nodeFilterEditable: false"
+          JOBSAMPLE="$JOBSAMPLE\n  options:"
+          JOBSAMPLE="$JOBSAMPLE\n  - name: item"
+          JOBSAMPLE="$JOBSAMPLE\n    secure: true"
+          JOBSAMPLE="$JOBSAMPLE\n    storagePath: KEYITEM"
+          JOBSAMPLE="$JOBSAMPLE\n    valueExposed: true"
+          JOBSAMPLE="$JOBSAMPLE\n  plugins:"
+          JOBSAMPLE="$JOBSAMPLE\n    ExecutionLifecycle: {}"
+          JOBSAMPLE="$JOBSAMPLE\n  scheduleEnabled: true"
+          JOBSAMPLE="$JOBSAMPLE\n  schedules: []"
+          JOBSAMPLE="$JOBSAMPLE\n  sequence:"
+          JOBSAMPLE="$JOBSAMPLE\n    commands:"
+          JOBSAMPLE="$JOBSAMPLE\n    - exec: curl -k -s -X POST $RDURLDEST/storage/KEYITEM -H X-Rundeck-Auth-Token:$RDTOKENDEST -H Content-Type:application/x-rundeck-data-password -d '\${option.item}'"
+          JOBSAMPLE="$JOBSAMPLE\n    keepgoing: false"
+          JOBSAMPLE="$JOBSAMPLE\n    strategy: node-first"
+          JOBSAMPLE="$JOBSAMPLE\n  uuid: $UUID"
+
+
+          # EXPORT ITEMS
+          for ksitem in `curl -k -s -X GET $RDURL/storage/$KEYPATH -H X-Rundeck-Auth-Token:$RDTOKEN -H Accept:application/json | jq '.resources[].path' 2>/dev/null | cut -d '"' -f 2 | sort` ; do
+            echo -e "\nExporting $ksitem"
+
+            # EDIT JOB
+            echo -e "$JOBSAMPLE" | sed "s:KEYITEM:$ksitem:g" > $JOBTEMP
+
+            # IMPORT JOB
+            curl -k -s -X POST $RDURL/project/@job.project@/jobs/import?dupeOption=update \
+              -H X-Rundeck-Auth-Token:$RDTOKEN -H Accept:application/json -H Content-Type:application/yaml --data-binary @$JOBTEMP
+
+            # IMPORT ITEM
+            curl -k -s -X POST $RDURL/job/$UUID/run -H X-Rundeck-Auth-Token:$RDTOKEN -H Accept:application/json | jq '.href'
+
+            sleep 3
+          done
+
+          # CLEAN UP
+          curl -k -s -X DELETE $RDURL/job/$UUID/executions -H X-Rundeck-Auth-Token:$RDTOKEN -H Accept:application/json
+          curl -k -s -X DELETE $RDURL/job/$UUID -H X-Rundeck-Auth-Token:$RDTOKEN -H Accept:application/json
+          rm -f $JOBTEMP || true
+
+
+        scriptInterpreter: "${option.sudo}"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

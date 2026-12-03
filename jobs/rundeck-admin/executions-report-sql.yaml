@@ -1,0 +1,70 @@
+- name: "Executions report (SQL)"
+  group: "Reports"
+  description: "Queries the Rundeck database directly with SQL Runner and renders a Markdown table of executions (project, job, status, who killed it, start/end, user, arguments, ID) filtered by project, status and a date range."
+  uuid: bd32b088-bf06-4653-b1ea-aea22fbf3344
+  loglevel: INFO
+  executionEnabled: true
+  options:
+    - name: project
+      label: Project
+    - name: status
+      label: Status
+      value: succeeded
+      values:
+        - failed
+        - incomplete
+        - succeeded
+      required: true
+      enforced: true
+    - name: init_time
+      label: T1
+      required: true
+    - name: end_time
+      label: T2
+      required: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - type: org.rundeck.sqlrunner.SQLRunnerNodeStepPlugin
+        nodeStep: true
+        configuration:
+          commit: "false"
+          jdbcDriver: com.mysql.jdbc.Driver
+          jdbcUrl: "jdbc:mysql://db.example.local/rundeck"
+          passwordStoragePath: keys/db/rundeck_password
+          scriptBody: |-
+            SELECT
+            T1.project AS Project,
+            T2.job_name AS Job_Name,
+            T1.status AS Status,
+            T1.abortedby AS Killed_by,
+            T1.date_started AS Date_Started,
+            T1.date_completed AS Date_Completed,
+            T1.rduser AS RD_User,
+            T1.arg_string AS Arg_String,
+            T1.id AS Execution_Id
+            FROM 
+            execution T1
+            INNER JOIN 
+            scheduled_execution T2
+            ON
+            T1.scheduled_execution_id = T2.id
+            AND
+            T1.project LIKE '${option.project}'
+            AND 
+            T1.status = '${option.status}'
+            AND
+            T1.date_started  BETWEEN '${option.init_time}' AND '${option.end_time}'
+            ;
+          user: rundeckuser
+        plugins:
+          LogFilter:
+            - config:
+                datatype: text/x-markdown
+                sanitizeHtml: "true"
+                striped: "false"
+              type: render-datatype
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

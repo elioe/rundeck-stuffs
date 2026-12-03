@@ -1,0 +1,76 @@
+- name: "Ruleset: option tree (AND/OR)"
+  group: "Ruleset"
+  description: "Ice-cream example of AND/OR conditions in a ruleset: two enforced options (Flavor and Topping) decide which of the serve steps run, with repeated rules acting as OR and multiple if: in one rule as AND."
+  uuid: a1db7331-c537-498d-b795-afc8e9d71ea1
+  loglevel: INFO
+  executionEnabled: true
+  options:
+    - name: Flavor
+      values:
+        - Both
+        - Chocolate
+        - Vanilla
+      enforced: true
+    - name: Topping
+      values:
+        - "no"
+        - "yes"
+      enforced: true
+  sequence:
+    keepgoing: false
+    strategy: ruleset
+    commands:
+      - description: Get the cones
+        exec: echo Get the cones; sleep 8
+      - description: Go to the Ice cream booth
+        exec: echo Go to booth sleep 5
+      - description: Serve Vainilla Ice-cream
+        exec: echo Serve; sleep 3
+      - description: Serve Chocolate Ice-cream
+        exec: echo Serve; sleep 3
+      - description: Serve Both Flavors of  Ice-cream
+        exec: echo Serve; sleep 3
+      - description: Add Topping
+        exec: echo Serve; sleep 3
+      - description: "Wrap up and Charge "
+        exec: echo step 7
+    pluginConfig:
+      WorkflowStrategy:
+        ruleset:
+          rules: |-
+            [*] run-in-sequence
+            [1] run-at-start
+            [2] run-after:1
+
+            # vainilla, chocolate, both
+            [3,4,5] run-after:2
+
+
+            # vanilla
+            [3] if:option.Flavor==Vanilla if:option.Topping==no
+            [3] if:option.Flavor==Vanilla if:option.Topping==yes
+
+
+            # chocolate
+            [4] if:option.Flavor==Chocolate if:option.Topping==no
+            [4] if:option.Flavor==Chocolate if:option.Topping==yes
+
+
+            # both
+            [5] if:option.Flavor==Both if:option.Topping==no
+            [5] if:option.Flavor==Both if:option.Topping==yes
+
+
+
+            # topping
+            [6] run-after:3 if:option.Flavor==Vanilla if:option.Topping==yes
+            [6] run-after:4 if:option.Flavor==Chocolate if:option.Topping==yes
+            [6] run-after:5 if:option.Flavor==Both if:option.Topping==yes
+
+
+            # wrap and charge  
+            [7] run-after:6 if:option.Flavor==Vanilla 
+            [7] run-after:6 if:option.Flavor==Chocolate 
+            [7] run-after:6 if:option.Flavor==Both
+
+

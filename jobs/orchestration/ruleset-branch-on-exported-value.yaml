@@ -1,0 +1,31 @@
+- name: "Ruleset: branch on an exported value"
+  group: "Ruleset"
+  description: "Exports the rule option with export-var and runs step 4 when it equals ready, or step 5 otherwise."
+  uuid: 81f815ce-6bc8-46c8-ac96-9df5e2758b75
+  loglevel: INFO
+  executionEnabled: true
+  options:
+    - name: rule
+      value: ready
+      required: true
+  sequence:
+    keepgoing: false
+    strategy: ruleset
+    commands:
+      - exec: "echo \"step 1\""
+      - exec: "echo \"step 2\""
+      - type: export-var
+        nodeStep: false
+        configuration:
+          value: "${option.rule*}"
+          group: export
+          export: rule
+      - exec: "echo \"step 4\""
+      - exec: "echo \"step 5\""
+    pluginConfig:
+      WorkflowStrategy:
+        ruleset:
+          rules: |-
+            [*] run-in-sequence
+            [4] run-after:3 if:export.rule==ready
+            [5] run-after:3 if:export.rule!=ready

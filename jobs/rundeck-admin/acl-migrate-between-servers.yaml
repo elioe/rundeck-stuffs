@@ -1,0 +1,96 @@
+- name: "Migrate system ACLs to another server"
+  group: "ACL_Migration"
+  description: "Downloads every system ACL policy from a source Rundeck server (API v24) into a temporary folder and uploads each one to a target server (API v40), then removes the folder. Written for 3.0.x → 3.4.x upgrades."
+  uuid: 6f627fdd-5f37-4c14-9bc5-0bfea91988b6
+  loglevel: INFO
+  executionEnabled: true
+  options:
+    - name: 3.0.xURL
+      label: Rundeck 3.0.x base URL
+      description: |-
+        Local Rundeck 3.0.x URL 
+
+      value: "http://localhost:4440"
+    - name: 3.0.xtoken
+      label: Rundeck 3.0.x Token
+      description: |-
+        Rundeck 3.0.x Token
+
+      storagePath: keys/rundeck/source_token
+      required: true
+      secure: true
+      valueExposed: true
+    - name: 3.4.xURL
+      label: Rundeck 3.4.x URL
+      description: |-
+        Remote Rundeck 3.4.x URL
+
+      value: "http://rundeck-new.example.com:4440"
+    - name: 3.4.xtoken
+      label: Rundeck 3.4.x Token
+      description: |-
+        Rundeck 3.4.x Token
+
+      storagePath: keys/rundeck/target_token
+      required: true
+      secure: true
+      valueExposed: true
+    - name: jq_binary_location
+      label: JQ Binary Location
+      value: /tmp
+    - name: tmp_folder
+      label: Temporary Folder
+      description: |-
+        A writable folder to save ACLs files temporarily
+
+      value: /tmp/exported-acls
+      required: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - script: |-
+          #!/bin/bash
+
+          # Requirements: jq must be installed
+          # List all system ACLs
+
+          tmp_folder=$RD_OPTION_TMP_FOLDER
+
+          if [ -d $tmp_folder ]
+          then
+              echo "Directory already exists"
+              exit 1
+          else
+              mkdir $tmp_folder
+              echo "Temporary directory created"
+          fi
+
+          echo "-----"
+
+          echo "Downloading ACLs to temporary folder"
+
+          # Get ACLs from Rundeck 3.0.x 
+
+          for acl in $(curl -v -X "GET" -H "X-Rundeck-Auth-Token:$RD_OPTION_3_0_XTOKEN" $RD_OPTION_3_0_XURL/api/24/system/acl/ | jq -r '.resources [] | .name')
+          do
+            echo $acl
+            echo "---"
+            curl -v -X "GET" -H "Content-Type: application/yaml" -H "X-Rundeck-Auth-Token:$RD_OPTION_3_0_XTOKEN" $RD_OPTION_3_0_XURL/api/24/system/acl/$acl > $RD_OPTION_TMP_FOLDER/$acl
+          done
+
+          # Upload ACLs to Rundeck 3.4.x 
+
+          echo "Uploading ACLs from temporary folder to the target server"
+
+          for acl in $RD_OPTION_TMP_FOLDER/*.aclpolicy; do
+            acl_name=`basename "$acl"`
+            echo "$acl"
+            echo "$acl_name"
+            curl -v -X "POST" -H "Content-Type: application/yaml" -H "X-Rundeck-Auth-Token:$RD_OPTION_3_4_XTOKEN" --data-binary "@$RD_OPTION_TMP_FOLDER/$acl_name" $RD_OPTION_3_4_XURL/api/40/system/acl/$acl_name
+          done
+      - description: Remove temporary folder
+        exec: "rm -rf ${option.tmp_folder}"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

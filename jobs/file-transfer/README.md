@@ -9,6 +9,7 @@ Moving files between nodes, SMB shares, FTP servers and S3, with existence and i
 | [`copy-files-plugin.yaml`](copy-files-plugin.yaml) | Copy files to nodes | Own lab |
 | [`file-transfer-plugin-ftp.yaml`](file-transfer-plugin-ftp.yaml) | FTP file transfer | Own lab |
 | [`file-transfer-plugin-http.yaml`](file-transfer-plugin-http.yaml) | HTTP file transfer | Own lab |
+| [`s3-copy-file.yaml`](s3-copy-file.yaml) | S3 copy file | Own lab |
 | [`s3-move-file.yaml`](s3-move-file.yaml) | S3 move file | Own lab |
 | [`smb-get-file.yaml`](smb-get-file.yaml) | SMB get file | Own lab |
 | [`smb-transfer-with-md5-check.yaml`](smb-transfer-with-md5-check.yaml) | SMB transfer with MD5 check | Own lab |
@@ -38,6 +39,12 @@ Transfers a file between two FTP endpoints with the Enterprise File Transfer ste
 Downloads a file from an HTTP server to a local folder on the node with the Enterprise File Transfer step (source authenticated with a private key, destination with a password, both from Key Storage).
 
 > **Note:** Requires the Rundeck Enterprise File Transfer plugin.
+
+## `s3-copy-file.yaml`
+
+Copies a local file from the node to two S3 buckets with the AWS CLI S3 `cp` node step.
+
+> **Note:** Requires the AWS S3 steps plugin and the AWS CLI. Access key IDs are placeholders; secret keys are read from Key Storage.
 
 ## `s3-move-file.yaml`
 

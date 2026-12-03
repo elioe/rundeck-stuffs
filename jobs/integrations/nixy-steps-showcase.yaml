@@ -1,0 +1,83 @@
+- name: "Nixy steps showcase"
+  group: "Nixy"
+  description: "Exercises the node steps of the Nixy plugin suites in one job: command try-until, file contains / exists / not exists, dos2unix, rotate and truncate, local node step, and the wait-for steps (directory, file, HTTP URL, ping, port open)."
+  uuid: 92f6b909-5f4b-440f-9475-4039aa7c944c
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: true
+    strategy: node-first
+    commands:
+      - type: nixy-command-try-until
+        nodeStep: true
+        configuration:
+          attempts: "3"
+          interval: "1"
+          command: ls
+      - type: nixy-file-contains
+        nodeStep: true
+        configuration:
+          file: /tmp/rundeck-test/fileContains
+          pattern: "12345"
+      - type: nixy-file-dos2unix
+        nodeStep: true
+        configuration:
+          file: /tmp/rundeck-test/dos2unix
+          recursive: "false"
+      - type: nixy-file-exists
+        nodeStep: true
+        configuration:
+          file: /tmp/rundeck-test/dos2unix
+      - type: nixy-file-not-exists
+        nodeStep: true
+        configuration:
+          file: /tmp/rundeck-test/dos2unix
+      - type: nixy-file-rotate
+        nodeStep: true
+        configuration:
+          file: /tmp/rundeck-test/dos2unix
+          compress: "false"
+          tstamp-format: "+%Y%m%d"
+          sudo: "false"
+      - type: nixy-file-truncate
+        nodeStep: true
+        configuration:
+          file: /tmp/rundeck-test/fileContains
+      - type: nixy-local-node-step
+        nodeStep: true
+        configuration:
+          script: ls -lrt
+      - type: nixy-waitfor-dir-exists
+        nodeStep: true
+        configuration:
+          dir: /tmp/rundeck-test/
+          interval: "2"
+          maxtry: "2"
+      - type: nixy-waitfor-file-exists
+        nodeStep: true
+        configuration:
+          file: /tmp/rundeck-test/fileContains
+          interval: "2"
+          maxtry: "2"
+      - type: nixy-waitfor-http
+        nodeStep: true
+        configuration:
+          url: "http://rundeck.example.local:4440"
+          interval: "5"
+          maxtry: "5"
+      - type: nixy-waitfor-local-ping
+        nodeStep: true
+        configuration:
+          host: "192.0.2.25"
+          interval: "2"
+          maxtry: "2"
+      - type: nixy-waitfor-local-port-open
+        nodeStep: true
+        configuration:
+          host: "192.0.2.24"
+          port: "4440"
+          interval: "2"
+          maxtry: "2"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

@@ -1,0 +1,22 @@
+- name: "SQL Runner query (SQL Server)"
+  group: "SQL"
+  description: "Runs a query against Microsoft SQL Server with the SQL Runner step (here: counting rows of Rundeck's execution table)."
+  uuid: 61a8e3be-69df-4a25-b2be-abeff73fa631
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - type: org.rundeck.sqlrunner.SQLRunnerNodeStepPlugin
+        nodeStep: true
+        configuration:
+          scriptBody: "select count(*) from execution;"
+          jdbcDriver: com.microsoft.sqlserver.jdbc.SQLServerDriver
+          jdbcUrl: "jdbc:sqlserver://mssql.example.local:1433;databaseName=rundeck"
+          user: sa
+          passwordStoragePath: keys/db/mssql_password
+          commit: "false"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

@@ -1,0 +1,40 @@
+- name: "VMware: create VM"
+  group: "VMware"
+  description: "Creates an Ubuntu 64-bit VM (1 vCPU, 1 GB RAM, 10 GB disk) in a datacenter and datastore given as options, through the VMware plugin, without powering it on."
+  uuid: 547cc88c-9bfe-4a57-92d9-e31844ae0a78
+  loglevel: INFO
+  executionEnabled: true
+  options:
+    - name: Data_Center_Name
+      value: ha-datacenter
+      required: true
+    - name: Data_Store_Name
+      value: datastore1
+      required: true
+    - name: VM_Name
+      required: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - type: vmware-vm-create
+        nodeStep: false
+        configuration:
+          vmName: "${option.VM_Name}"
+          vmDatacenter: "${option.Data_Center_Name}"
+          vmDataStore: "${option.Data_Store_Name}"
+          vmNetwork: VM Network
+          vmNicName: Network Adapter 1
+          vmMemory: "1024"
+          vmCpu: "1"
+          vmOS: ubuntu64Guest
+          vmDiskType: persistent
+          vmDiskSize: "10240"
+          vmPowerOn: "false"
+          vmwareUrl: "https://esxi.example.local"
+          vmwareUsername: root
+          vmwarePassword: keys/vmware/esxi_password
+          vmwareIgnoreCertificate: "true"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}
