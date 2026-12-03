@@ -1,0 +1,18 @@
+- name: "Log output stress"
+  group: "Testing"
+  description: "Prints netstat -alv in an endless loop and allows multiple concurrent executions, to stress log streaming, log storage, log filters (for example mask-passwords) and the UI. Kill it manually."
+  uuid: f46d2501-0c92-4a84-bbd6-82bf21f7b6ba
+  loglevel: INFO
+  executionEnabled: true
+  multipleExecutions: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - script: |-
+          while true;
+          do netstat -alv
+          done
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

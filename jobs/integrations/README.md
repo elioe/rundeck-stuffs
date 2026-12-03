@@ -27,6 +27,7 @@ Jobs that rely on external plugins: Ansible, Kubernetes, SQL Runner, PagerDuty.
 | [`jira-update-issue-step.yaml`](jira-update-issue-step.yaml) | Jira: transition issue (step) | Own lab |
 | [`puppet-apply.yaml`](puppet-apply.yaml) | Puppet apply | Own lab |
 | [`servicenow-incident-view.yaml`](servicenow-incident-view.yaml) | ServiceNow: view incident | Own lab |
+| [`sql-runner-oracle-tls-check.yaml`](sql-runner-oracle-tls-check.yaml) | Oracle TLS connection check | Own lab |
 | [`sql-runner-query.yaml`](sql-runner-query.yaml) | SQL Runner query | Own lab |
 | [`waitfor-ping.yaml`](waitfor-ping.yaml) | Wait for host (ping) | Own lab |
 
@@ -167,6 +168,12 @@ Applies a Puppet manifest (`/etc/puppet/manifests/site.pp`) on each node with su
 Reads a ServiceNow incident by number with the Enterprise ServiceNow *Incident View* step.
 
 > **Note:** Requires the ServiceNow plugin and its instance URL and credentials.
+
+## `sql-runner-oracle-tls-check.yaml`
+
+Connects to Oracle over TCPS (port 2484) with the SQL Runner step and returns the session network protocol (`sys_context('USERENV','network_protocol')`), to confirm the connection really uses TLS.
+
+> **Note:** Requires the SQL Runner plugin and the Oracle JDBC driver (ojdbc8); the JVM must trust the database certificate. Password from Key Storage.
 
 ## `sql-runner-query.yaml`
 

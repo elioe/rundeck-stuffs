@@ -1,0 +1,22 @@
+- name: "Oracle TLS connection check"
+  group: "SQL"
+  description: "Connects to Oracle over TCPS (port 2484) with the SQL Runner step and returns the session network protocol (sys_context('USERENV','network_protocol')), to confirm the connection really uses TLS."
+  uuid: f09fe1e6-2f28-4253-b396-87d6f3a6da92
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - type: org.rundeck.sqlrunner.SQLRunnerNodeStepPlugin
+        nodeStep: true
+        configuration:
+          scriptBody: "select sys_context('USERENV','network_protocol') from dual"
+          jdbcDriver: oracle.jdbc.driver.OracleDriver
+          jdbcUrl: "jdbc:oracle:thin:@(DESCRIPTION=(ADDRESS=(PROTOCOL=TCPS)(Host=oracle.example.local)(Port=2484))(CONNECT_DATA=(SID=orclcdb)))"
+          user: rundeck
+          passwordStoragePath: keys/db/oracle_password
+          commit: "false"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

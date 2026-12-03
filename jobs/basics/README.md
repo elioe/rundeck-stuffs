@@ -11,6 +11,7 @@ Minimal one-step jobs: connectivity smoke tests, import/export samples and fille
 | [`job1-hostname.xml`](job1-hostname.xml) | Job1 | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/Job1.xml) |
 | [`job2-hostname.xml`](job2-hostname.xml) | Job2 | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/Job2.xml) |
 | [`report-external-ip.xml`](report-external-ip.xml) | Report External IP | [khudgins/rundeckplayground](https://github.com/khudgins/rundeckplayground/blob/6444dcb4e6ff7298122ed9e0a243385cb4f9a6a6/f82c54ed-8a58-4e35-ab30-4e92d9169794.xml) |
+| [`log-output-stress.yaml`](log-output-stress.yaml) | Log output stress | Own lab |
 | [`long-running-counter.yaml`](long-running-counter.yaml) | Long running counter | Own lab |
 | [`markdown-download-link.yaml`](markdown-download-link.yaml) | Markdown download link | Own lab |
 | [`windows-powershell-inline.yaml`](windows-powershell-inline.yaml) | Windows PowerShell inline script | Own lab |
@@ -44,6 +45,12 @@ Runs `hostname`. Identical to Job1 except for the UUID.
 Lists the working directory (`ls -la`). The name promises to report the external IP via ifconfig.co, but that logic is not implemented.
 
 > **Note:** Draft: the working version is `data-passing/capture-external-ip.xml`.
+
+## `log-output-stress.yaml`
+
+Prints `netstat -alv` in an endless loop and allows multiple concurrent executions, to stress log streaming, log storage, log filters (for example mask-passwords) and the UI. Kill it manually.
+
+> **Note:** Never stops on its own: set a job timeout or kill the execution.
 
 ## `long-running-counter.yaml`
 

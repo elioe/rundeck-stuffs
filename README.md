@@ -52,6 +52,7 @@ jobs/
 | [Basics](jobs/basics/) | [`job1-hostname.xml`](jobs/basics/job1-hostname.xml) | Runs `hostname`. |
 | [Basics](jobs/basics/) | [`job2-hostname.xml`](jobs/basics/job2-hostname.xml) | Runs `hostname`. |
 | [Basics](jobs/basics/) | [`report-external-ip.xml`](jobs/basics/report-external-ip.xml) | Lists the working directory (`ls -la`). |
+| [Basics](jobs/basics/) | [`log-output-stress.yaml`](jobs/basics/log-output-stress.yaml) | Prints `netstat -alv` in an endless loop and allows multiple concurrent executions, to stress log streaming, log storage, log filters (for example mask-passwords) and the UI. |
 | [Basics](jobs/basics/) | [`long-running-counter.yaml`](jobs/basics/long-running-counter.yaml) | Counts from 1 to 180, one number per second (3 minutes). |
 | [Basics](jobs/basics/) | [`markdown-download-link.yaml`](jobs/basics/markdown-download-link.yaml) | Creates a file and prints an HTML link to download it; the render-datatype log filter renders the output as Markdown, so the link is clickable in the execution log. |
 | [Basics](jobs/basics/) | [`windows-powershell-inline.yaml`](jobs/basics/windows-powershell-inline.yaml) | Runs a command and an inline **PowerShell** script (`scriptInterpreter: powershell`, `.ps1` extension) on a Windows node through the Py-WinRM node executor. |
@@ -142,6 +143,7 @@ jobs/
 | [Integrations](jobs/integrations/) | [`jira-update-issue-step.yaml`](jobs/integrations/jira-update-issue-step.yaml) | Moves a Jira issue to another status (transition) and sets a resolution from a workflow step. |
 | [Integrations](jobs/integrations/) | [`puppet-apply.yaml`](jobs/integrations/puppet-apply.yaml) | Applies a Puppet manifest (`/etc/puppet/manifests/site.pp`) on each node with sudo, using the Puppet Apply node step. |
 | [Integrations](jobs/integrations/) | [`servicenow-incident-view.yaml`](jobs/integrations/servicenow-incident-view.yaml) | Reads a ServiceNow incident by number with the Enterprise ServiceNow *Incident View* step. |
+| [Integrations](jobs/integrations/) | [`sql-runner-oracle-tls-check.yaml`](jobs/integrations/sql-runner-oracle-tls-check.yaml) | Connects to Oracle over TCPS (port 2484) with the SQL Runner step and returns the session network protocol (`sys_context('USERENV','network_protocol')`), to confirm the connection really uses TLS. |
 | [Integrations](jobs/integrations/) | [`sql-runner-query.yaml`](jobs/integrations/sql-runner-query.yaml) | Runs `show status;` against a MySQL database with the SQL Runner node step, without committing. |
 | [Integrations](jobs/integrations/) | [`waitfor-ping.yaml`](jobs/integrations/waitfor-ping.yaml) | Lists the working directory, then pings a host from the node until it answers (every 5 s, up to 3 tries) with the WaitFor plugin's ping step. |
 
