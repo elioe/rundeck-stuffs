@@ -12,6 +12,7 @@ Minimal one-step jobs: connectivity smoke tests, import/export samples and fille
 | [`job2-hostname.xml`](job2-hostname.xml) | Job2 | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/Job2.xml) |
 | [`report-external-ip.xml`](report-external-ip.xml) | Report External IP | [khudgins/rundeckplayground](https://github.com/khudgins/rundeckplayground/blob/6444dcb4e6ff7298122ed9e0a243385cb4f9a6a6/f82c54ed-8a58-4e35-ab30-4e92d9169794.xml) |
 | [`long-running-counter.yaml`](long-running-counter.yaml) | Long running counter | Own lab |
+| [`markdown-download-link.yaml`](markdown-download-link.yaml) | Markdown download link | Own lab |
 | [`windows-powershell-inline.yaml`](windows-powershell-inline.yaml) | Windows PowerShell inline script | Own lab |
 
 ## `example-job.xml`
@@ -47,6 +48,12 @@ Lists the working directory (`ls -la`). The name promises to report the external
 ## `long-running-counter.yaml`
 
 Counts from 1 to 180, one number per second (3 minutes). Handy to test kill, timeouts, live log streaming and concurrent executions. Has a disabled every-5-minutes schedule.
+
+## `markdown-download-link.yaml`
+
+Creates a file and prints an HTML link to download it; the render-datatype log filter renders the output as Markdown, so the link is clickable in the execution log.
+
+> **Note:** Point the link at a web server that serves the folder where the file is written.
 
 ## `windows-powershell-inline.yaml`
 

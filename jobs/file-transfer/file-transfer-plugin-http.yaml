@@ -1,0 +1,27 @@
+- name: "HTTP file transfer"
+  group: "File_Transfer"
+  description: "Downloads a file from an HTTP server to a local folder on the node with the Enterprise File Transfer step (source authenticated with a private key, destination with a password, both from Key Storage)."
+  uuid: 0bc55de2-911e-4417-b86f-4ee6bc762079
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: true
+    strategy: node-first
+    commands:
+      - type: filetransfer
+        nodeStep: true
+        configuration:
+          sourceURLString: "http://files.example.com/job1.yml"
+          sourceUsername: fileuser
+          sourceAuthentication: privateKey
+          sourceKey: keys/http/source_key
+          destURLString: "file:///tmp/files/"
+          destUsername: rundeck
+          destAuthentication: password
+          destPassword: keys/nodes/rundeck_password
+          backupDestinationFile: "false"
+          backupSourceFile: "false"
+          deleteFile: "false"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

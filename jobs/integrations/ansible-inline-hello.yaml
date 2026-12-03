@@ -1,0 +1,30 @@
+- name: "Ansible inline hello (localhost)"
+  group: "Ansible"
+  description: "Runs an inline Ansible playbook against localhost that prints a debug message, with no inventory or SSH needed. Smallest test that the Ansible plugin works."
+  uuid: 062f6113-35f4-4a9b-834c-414bfaee0cb4
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - type: com.batix.rundeck.plugins.AnsiblePlaybookInlineWorkflowNodeStep
+        nodeStep: true
+        configuration:
+          ansible-base-dir-path: /bin
+          ansible-become: "false"
+          ansible-extra-vars: "hosts: localhost"
+          ansible-playbook-inline: |-
+            - name: Simple Hello
+              hosts: localhost
+              gather_facts: false
+              no_log: false
+
+              tasks:
+                - debug:
+                   msg: "Hello RunDeck!"
+          ansible-ssh-passphrase-option: option.password
+          ansible-ssh-use-agent: "false"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

@@ -1,0 +1,21 @@
+- name: "Ruleset: condition on a global variable"
+  group: "Ruleset"
+  description: "Runs four steps in sequence, but step 3 only when the project global variable globals.number equals 1 (defined as project.globals.number=1 in the project configuration)."
+  uuid: f304b705-30b9-4ffc-9a9d-ac3345a318cf
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: ruleset
+    commands:
+      - exec: "echo \"First Step\""
+      - exec: "echo \"Second Step\""
+      - exec: "echo \"Third Step\""
+      - exec: "echo \"Fourth Step\""
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}
+        ruleset:
+          rules: |-
+            [*] run-in-sequence
+            [3] if:globals.number==1

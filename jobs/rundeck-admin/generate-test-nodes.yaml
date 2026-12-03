@@ -1,0 +1,59 @@
+- name: "Generate test nodes"
+  group: "Nodes"
+  description: "Python script that writes a YAML resource file with node_num × 3 fake Windows nodes tagged <project>_test, <project>_dev and <project>_env, to load-test node filters and the node list."
+  uuid: a3e9a7a5-837e-4a01-86d5-5c7d358a43f2
+  loglevel: INFO
+  executionEnabled: true
+  options:
+    - name: node_num
+      value: "10"
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - script: |-
+          import sys
+          import os
+
+          project_name = '@job.project@'
+          node_num = int(@option.node_num@)
+
+          if not os.path.exists('/var/lib/rundeck/generated-nodes/'):
+              os.makedirs('/var/lib/rundeck/generated-nodes/')
+
+          file_object = open('/var/lib/rundeck/generated-nodes/' + project_name + ".yaml", 'a')
+
+          count = 0
+
+          while (count < node_num):
+          	n = count
+          	print count 
+
+          	file_object.write('target_test_' + str(n) + ':\n')
+          	file_object.write('  hostname: xxxx\n')
+          	file_object.write('  osFamily: Windows\n')
+          	file_object.write('  username: Rundeck\n')
+          	file_object.write('  tags: \'' + project_name + '_test\'\n')
+
+          	file_object.write('target_dev_' + str(n) + ':\n')
+          	file_object.write('  hostname: xxxx\n')
+          	file_object.write('  osFamily: Windows\n')
+          	file_object.write('  username: Rundeck\n')
+          	file_object.write('  tags: \'' + project_name + '_dev\'\n')
+
+          	file_object.write('target_env_' + str(n) + ':\n')
+          	file_object.write('  hostname: xxxx\n')
+          	file_object.write('  osFamily: Windows\n')
+          	file_object.write('  username: Rundeck\n')
+          	file_object.write('  tags: \'' + project_name + '_env\'\n')
+
+          	count= count + 1
+
+          file_object.close()
+
+          exit
+        scriptInterpreter: python
+        fileExtension: py
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

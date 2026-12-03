@@ -1,0 +1,18 @@
+- name: "Markdown download link"
+  group: "Output"
+  description: "Creates a file and prints an HTML link to download it; the render-datatype log filter renders the output as Markdown, so the link is clickable in the execution log."
+  uuid: 0444b855-9fcd-4df6-97b2-7a62fa6ba440
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - script: |-
+          touch /var/www/html/example.xls
+          echo "<a href="http://files.example.com/example.xls">Download the file</a>"
+        plugins:
+          LogFilter:
+            - type: render-datatype
+              config:
+                datatype: text/x-markdown

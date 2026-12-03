@@ -8,10 +8,13 @@ Jobs that rely on external plugins: Ansible, Kubernetes, SQL Runner, PagerDuty.
 | [`db-select.xml`](db-select.xml) | dbselect | [khudgins/rundeckplayground](https://github.com/khudgins/rundeckplayground/blob/6444dcb4e6ff7298122ed9e0a243385cb4f9a6a6/aa6c96c6-509b-46fd-958a-4dab7f761907.xml) |
 | [`kubernetes-pi-job.xml`](kubernetes-pi-job.xml) | Sample Kubernetes job | [khudgins/rundeckplayground](https://github.com/khudgins/rundeckplayground/blob/6444dcb4e6ff7298122ed9e0a243385cb4f9a6a6/ccf9fab5-046d-4dad-a3d1-44df0f76fb8b.xml) |
 | [`safe-database-restart.xml`](safe-database-restart.xml) | safeDatabaseRestart | [khudgins/rundeckplayground](https://github.com/khudgins/rundeckplayground/blob/6444dcb4e6ff7298122ed9e0a243385cb4f9a6a6/38407629-4034-414e-b3af-8bfe8937c40f.xml) |
+| [`ansible-inline-hello.yaml`](ansible-inline-hello.yaml) | Ansible inline hello (localhost) | Own lab |
 | [`ansible-module-ping.yaml`](ansible-module-ping.yaml) | Ansible module (ping) | Own lab |
 | [`ansible-playbook-file.yaml`](ansible-playbook-file.yaml) | Ansible playbook (file) | Own lab |
 | [`ansible-playbook-inline.yaml`](ansible-playbook-inline.yaml) | Ansible playbook (inline) | Own lab |
 | [`ansible-playbook-node-step.yaml`](ansible-playbook-node-step.yaml) | Ansible playbook (node step) | Own lab |
+| [`ansible-playbook-password-auth.yaml`](ansible-playbook-password-auth.yaml) | Ansible playbook with password auth | Own lab |
+| [`email-notification-globals.yaml`](email-notification-globals.yaml) | Email subject with global variable | Own lab |
 | [`email-notification-with-log.yaml`](email-notification-with-log.yaml) | Email notification with log | Own lab |
 | [`jira-assigned-issue-step.yaml`](jira-assigned-issue-step.yaml) | Jira: assigned issues (step) | Own lab |
 | [`jira-check-issue-step.yaml`](jira-check-issue-step.yaml) | Jira: check issue exists (step) | Own lab |
@@ -21,7 +24,9 @@ Jobs that rely on external plugins: Ansible, Kubernetes, SQL Runner, PagerDuty.
 | [`jira-create-issue-step.yaml`](jira-create-issue-step.yaml) | Jira: create issue (step) | Own lab |
 | [`jira-get-issue-step.yaml`](jira-get-issue-step.yaml) | Jira: get issue (step) | Own lab |
 | [`jira-update-issue-step.yaml`](jira-update-issue-step.yaml) | Jira: transition issue (step) | Own lab |
+| [`puppet-apply.yaml`](puppet-apply.yaml) | Puppet apply | Own lab |
 | [`servicenow-incident-view.yaml`](servicenow-incident-view.yaml) | ServiceNow: view incident | Own lab |
+| [`sql-runner-query.yaml`](sql-runner-query.yaml) | SQL Runner query | Own lab |
 | [`waitfor-ping.yaml`](waitfor-ping.yaml) | Wait for host (ping) | Own lab |
 
 ## `ansible-sample.xml`
@@ -48,6 +53,12 @@ MariaDB remediation runbook with PagerDuty: checks the service, fetches the inci
 
 > **Note:** Ruleset strategy: steps 6-7 (restart) are skipped if the service is already active, and the PagerDuty note/resolve steps are skipped when `pd_incident_id` is empty. Requires the PagerDuty, WaitFor and SQL Runner plugins. The `echo` in step 3 has an unclosed quote.
 
+## `ansible-inline-hello.yaml`
+
+Runs an inline Ansible playbook against localhost that prints a debug message, with no inventory or SSH needed. Smallest test that the Ansible plugin works.
+
+> **Note:** Requires the Ansible plugin.
+
 ## `ansible-module-ping.yaml`
 
 Runs a single Ansible module (`ping`) with the Ansible Module workflow step.
@@ -71,6 +82,18 @@ Runs an inline Ansible playbook (`ping` on the `centos` hosts) written directly 
 Runs a playbook (`/etc/ansible/date.yml`) per node with the Ansible Playbook **node** step, for projects that use the Ansible resource model.
 
 > **Note:** Requires the Ansible plugin.
+
+## `ansible-playbook-password-auth.yaml`
+
+Runs a playbook file and an inline `ping` playbook per node with the Ansible node steps, authenticating over SSH with a user and a password from Key Storage.
+
+> **Note:** Requires the Ansible plugin.
+
+## `email-notification-globals.yaml`
+
+Sends an email on success and failure whose subject combines the project global `globals.env` with the execution status, so one job template can notify per environment.
+
+> **Note:** Requires SMTP settings and `project.globals.env` in the project configuration.
 
 ## `email-notification-with-log.yaml`
 
@@ -126,11 +149,23 @@ Moves a Jira issue to another status (transition) and sets a resolution from a w
 
 > **Note:** Requires the Jira plugins.
 
+## `puppet-apply.yaml`
+
+Applies a Puppet manifest (`/etc/puppet/manifests/site.pp`) on each node with sudo, using the Puppet Apply node step.
+
+> **Note:** Requires the Puppet Apply plugin and Puppet on the nodes.
+
 ## `servicenow-incident-view.yaml`
 
 Reads a ServiceNow incident by number with the Enterprise ServiceNow *Incident View* step.
 
 > **Note:** Requires the ServiceNow plugin and its instance URL and credentials.
+
+## `sql-runner-query.yaml`
+
+Runs `show status;` against a MySQL database with the SQL Runner node step, without committing.
+
+> **Note:** Requires the SQL Runner plugin and the JDBC driver. The password comes from Key Storage instead of the step configuration.
 
 ## `waitfor-ping.yaml`
 

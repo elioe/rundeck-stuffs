@@ -1,0 +1,42 @@
+- name: "Ruleset: skip steps by option"
+  group: "Ruleset"
+  description: "Ruleset workflow with seven steps where steps 2-4 only run when the env option is not QA; the rest always run in order."
+  uuid: 6fd04eea-d1c0-4f43-8b06-4bb6072e0f2a
+  loglevel: DEBUG
+  executionEnabled: true
+  options:
+    - name: env
+      label: Environment
+      value: DEV
+      required: true
+      enforced: true
+  sequence:
+    keepgoing: false
+    strategy: ruleset
+    commands:
+      - description: Step 1
+        exec: "echo \"Step 1\""
+      - description: Step2
+        exec: "echo \"Step 2\""
+      - description: Step3
+        exec: "echo \"Step 3\""
+      - description: Step 4
+        exec: "echo \"Step 4\""
+      - description: Step 5
+        exec: "echo \"Step 5\""
+      - description: Step 6
+        exec: "echo \"Step 6\""
+      - description: Step 7
+        exec: "echo \"Step 7\""
+    pluginConfig:
+      WorkflowStrategy:
+        ruleset:
+          rules: |-
+            [1] run-at-start
+            [2] run-after:1 if:option.env!=QA
+            [3] run-after:2 if:option.env!=QA
+            [4] run-after:3 if:option.env!=QA
+            [5] run-after:4
+            [6] run-after:5
+            [7] run-after:6
+

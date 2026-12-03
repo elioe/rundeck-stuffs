@@ -8,6 +8,7 @@ Moving files between nodes, SMB shares, FTP servers and S3, with existence and i
 | [`copy-files-by-pattern.yaml`](copy-files-by-pattern.yaml) | Copy files by pattern | Own lab |
 | [`copy-files-plugin.yaml`](copy-files-plugin.yaml) | Copy files to nodes | Own lab |
 | [`file-transfer-plugin-ftp.yaml`](file-transfer-plugin-ftp.yaml) | FTP file transfer | Own lab |
+| [`file-transfer-plugin-http.yaml`](file-transfer-plugin-http.yaml) | HTTP file transfer | Own lab |
 | [`s3-move-file.yaml`](s3-move-file.yaml) | S3 move file | Own lab |
 | [`smb-get-file.yaml`](smb-get-file.yaml) | SMB get file | Own lab |
 | [`smb-transfer-with-md5-check.yaml`](smb-transfer-with-md5-check.yaml) | SMB transfer with MD5 check | Own lab |
@@ -29,6 +30,12 @@ Copies a folder from the Rundeck server to the nodes recursively with the built-
 ## `file-transfer-plugin-ftp.yaml`
 
 Transfers a file between two FTP endpoints with the Enterprise File Transfer step, using passwords from Key Storage for source and destination.
+
+> **Note:** Requires the Rundeck Enterprise File Transfer plugin.
+
+## `file-transfer-plugin-http.yaml`
+
+Downloads a file from an HTTP server to a local folder on the node with the Enterprise File Transfer step (source authenticated with a private key, destination with a password, both from Key Storage).
 
 > **Note:** Requires the Rundeck Enterprise File Transfer plugin.
 

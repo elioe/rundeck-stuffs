@@ -10,6 +10,8 @@ Managing Rundeck itself through its API/CLI: ACLs, projects, users, backups and 
 | [`acl-perf-destroy-everything.xml`](acl-perf-destroy-everything.xml) | destroy_everything | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ACL_PERFORMANCE_TESTS/destroy_everything.xml) |
 | [`download-acl-policies.xml`](download-acl-policies.xml) | DownloadACLpolicies | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/Backup/DownloadACLpolicies.xml) |
 | [`remove-all-jobs-from-a-project.xml`](remove-all-jobs-from-a-project.xml) | RemoveAllJobsFromAProject | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/BulkActions/RemoveAllJobsFromAProject.xml) |
+| [`generate-test-nodes.yaml`](generate-test-nodes.yaml) | Generate test nodes | Own lab |
+| [`job-history-report.yaml`](job-history-report.yaml) | Job history report | Own lab |
 
 ## `acl-perf-create-global-original.xml`
 
@@ -42,3 +44,15 @@ Backup: lists the system ACLs via the API and downloads each one as YAML into `$
 Despite the name, it does not delete jobs: using the `rd` CLI it disables the project's jobs whose name contains the word given in option `contains`, and kills their running executions.
 
 > **Note:** Hardcodes `admin/admin` and the path `/home/rundeck/rd-1.1.7`. The `while [ -n $(...) ]` loop does not quote the substitution, so it can loop forever once no executions are left.
+
+## `generate-test-nodes.yaml`
+
+Python script that writes a YAML resource file with `node_num` × 3 fake Windows nodes tagged `<project>_test`, `<project>_dev` and `<project>_env`, to load-test node filters and the node list.
+
+> **Note:** Written for Python 2 (`print count`); with Python 3 change it to `print(count)`. Point a File resource model source at the generated file.
+
+## `job-history-report.yaml`
+
+Builds a Markdown table of the project's job executions that match a status (default `succeeded`) in a time window (default `15d`), with links to each execution and the first characters of its log. Uses the `rd` CLI and renders the table in the execution output.
+
+> **Note:** Requires the `rd` CLI on the Rundeck server. Credentials are `admin`/`admin` in the script; replace them with `RD_TOKEN` for real use.

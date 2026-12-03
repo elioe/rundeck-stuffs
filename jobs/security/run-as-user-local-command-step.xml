@@ -1,0 +1,40 @@
+<joblist>
+  <job>
+    <context>
+      <options preserveOrder='true'>
+        <option name='name' required='true' value='World' />
+      </options>
+    </context>
+    <defaultTab>output</defaultTab>
+    <description>Runs a local command as another user in the middle of a workflow dispatched to other nodes, with the Sudo Local Command workflow step.</description>
+    <dispatch>
+      <excludePrecedence>true</excludePrecedence>
+      <keepgoing>false</keepgoing>
+      <rankOrder>ascending</rankOrder>
+      <successOnEmptyNodeFilter>false</successOnEmptyNodeFilter>
+      <threadcount>1</threadcount>
+    </dispatch>
+    <executionEnabled>true</executionEnabled>
+    <group>WorfklowStep</group>
+    <id>7994df49-02d4-4c28-b08f-db860f2f62b2</id>
+    <loglevel>INFO</loglevel>
+    <name>Local-Command-WorkflowStep</name>
+    <nodeFilterEditable>false</nodeFilterEditable>
+    <nodefilters>
+      <filter>.*</filter>
+    </nodefilters>
+    <nodesSelectedByDefault>true</nodesSelectedByDefault>
+    <scheduleEnabled>true</scheduleEnabled>
+    <sequence keepgoing='false' strategy='node-first'>
+      <command>
+        <step-plugin type='sudo-local-command-step'>
+          <configuration>
+            <entry key='command' value='echo "Hola ${option.name}" &amp;&amp; whoami &amp;&amp; sleep 10 &amp;&amp; ls -lrt &amp;&amp; uname -a' />
+            <entry key='dryRun' value='false' />
+          </configuration>
+        </step-plugin>
+      </command>
+    </sequence>
+    <uuid>7994df49-02d4-4c28-b08f-db860f2f62b2</uuid>
+  </job>
+</joblist>

@@ -1,0 +1,28 @@
+<joblist>
+  <job>
+    <context>
+      <options preserveOrder='true'>
+        <option name='name' required='true' value='World' />
+      </options>
+    </context>
+    <defaultTab>output</defaultTab>
+    <description>Runs a local script as another user with the Sudo Local Script workflow step.</description>
+    <executionEnabled>true</executionEnabled>
+    <group>WorfklowStep</group>
+    <id>c3e3dcb4-dd01-4e78-8a0f-7ee58ddae4df</id>
+    <loglevel>INFO</loglevel>
+    <name>Local-Script-WorkflowStep</name>
+    <nodeFilterEditable>false</nodeFilterEditable>
+    <scheduleEnabled>true</scheduleEnabled>
+    <sequence keepgoing='false' strategy='node-first'>
+      <command>
+        <step-plugin type='sudo-local-script-step'>
+          <configuration>
+            <entry key='script' value='name="${option.name}"&#10;&#10;echo "Hola $name"&#10;&#10;whoami&#10;&#10;ls -lrt&#10;&#10;uname -a' />
+          </configuration>
+        </step-plugin>
+      </command>
+    </sequence>
+    <uuid>c3e3dcb4-dd01-4e78-8a0f-7ee58ddae4df</uuid>
+  </job>
+</joblist>

@@ -1,0 +1,117 @@
+- name: "Job history report"
+  group: "Reports"
+  description: "Builds a Markdown table of the project's job executions that match a status (default succeeded) in a time window (default 15d), with links to each execution and the first characters of its log. Uses the rd CLI and renders the table in the execution output."
+  uuid: 3288a532-b1f5-4e1e-a9e3-1d2a278e828d
+  loglevel: INFO
+  executionEnabled: true
+  options:
+    - name: status
+      description: Status filter for executions
+      value: succeeded
+      required: true
+    - name: recent
+      description: |-
+        Get executions newer than specified time. e.g. "1d" (1 day). 
+        Use: h,n,s,d,w,m,y (hour,minute,second,day,week,month,year)
+      value: 15d
+      regex: "\\d+[hnsdwmy]"
+      required: true
+    - name: logs_width
+      description: Number of characters to show for log messages
+      value: "50"
+      regex: "\\d+"
+      required: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - script: |-
+          #!/usr/bin/env bash
+
+          # Fail immediately if an error occurs or an unset variable is read.
+          set -eu
+
+          # Helper function to call `rd`.
+          rd() {
+          	command rd "${@:1}" |
+          	grep -v 'WARNING: RD_INSECURE_SSL=true'
+          }
+
+          # Parse the script parameters.
+          declare -r project=${1:-$RD_JOB_PROJECT}
+          declare -r status_filter=${RD_OPTION_STATUS:-succeeded}
+          declare -r log_display_width=${RD_OPTION_LOGS_WIDTH:-80}
+          declare -r recent_filter=${RD_OPTION_RECENT:-15d}
+
+          # Setup connection info for the `rd` CLI tool.
+          export RD_URL=${RD_JOB_SERVERURL:-http://localhost:4440}
+          export RD_USER=admin     
+          export RD_PASSWORD=admin
+          export RD_COLOR=0 
+          unset RD_FORMAT; # make sure plain format is used.
+
+          #
+          # Populate an array with the filtered Job executions.
+          #
+          declare -a executions=()
+          while IFS= read -r line
+          do
+          	[[ "$line" =~ ^#+ ]] && continue; # skip comment lines
+          	executions+=("$line")
+          done < <(rd executions query --project "$project" --status "$status_filter" --recent "$recent_filter" --jobonly --noninteractive --autopage)
+
+          #
+          # Generate a report in Markdown format. Use the GFM table feature.
+          #
+
+          # Print the report header.
+          cat <<EOF
+          ${executions[*]:-0} $status_filter executions in $recent_filter
+          EOF
+          # If no matching exectuions, exit now.
+          (( ${#executions[*]} < 1 )) && exit 0
+
+          # Print the table header for the matching executions.
+          cat <<EOF
+          | eid | job | status | start | end | log |
+          | --- | --- | ------ | ----- | ----| --- |
+          EOF
+
+          #
+          # Process each execution and request the log output, too.
+          #
+          for execution in "${executions[@]}"
+          do
+              # Parse the line to get metadata info about execution.
+          	read -r eid status start end href type uuid name <<< "$execution"
+          	
+          	# Valid entries begin with a numeric value for eid. 
+          	! [[ "$eid" =~ ^[0-9]+ ]] && continue; #skip entry
+
+              # Request the log output and save it to a variable.
+              if ! log=$(rd executions follow --eid "$eid" 2>&1 ) 
+              then
+              	:; # non-zero exits can be thrown by rd, if that execution did not have successful exit status.
+              fi
+              # Only read the user specified number of characters to show in the report. Escape any pipe chars.
+              if ! read -r -n "$log_display_width" loghead  <<< "${log//|/\\|}"
+              then
+                  printf >&2 "ERROR: Failed when reading execution log message."
+                  exit 1
+              fi
+              #  - Print the table row containing all the execution data.
+          	cat <<-EOF
+          	| [$eid](${href}#output) | $name | $status | $start | $end | "$loghead" |
+          	EOF
+          done
+
+          # Done
+          exit $?
+
+
+        args: "${job.project}"
+        plugins:
+          LogFilter:
+            - type: render-datatype
+              config:
+                datatype: text/x-markdown

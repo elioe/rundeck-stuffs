@@ -1,0 +1,18 @@
+- name: "Puppet apply"
+  group: "Puppet"
+  description: "Applies a Puppet manifest (/etc/puppet/manifests/site.pp) on each node with sudo, using the Puppet Apply node step."
+  uuid: 34e1ff34-2190-466e-9000-5be2ae8262ad
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - type: puppet-apply-step
+        nodeStep: true
+        configuration:
+          manifest: /etc/puppet/manifests/site.pp
+          sudo: "true"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

@@ -9,6 +9,8 @@ Triggering jobs on other Rundeck servers by region/site and collecting their res
 | [`site-execution-job2.xml`](site-execution-job2.xml) | Job2 | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/SiteExecution/Job2.xml) |
 | [`site-execution-main.xml`](site-execution-main.xml) | MainJob | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/SiteExecution/MainJob.xml) |
 | [`retry-failed-nodes.yaml`](retry-failed-nodes.yaml) | Retry failed nodes | Own lab |
+| [`ruleset-global-variable.yaml`](ruleset-global-variable.yaml) | Ruleset: condition on a global variable | Own lab |
+| [`ruleset-skip-steps-by-option.yaml`](ruleset-skip-steps-by-option.yaml) | Ruleset: skip steps by option | Own lab |
 | [`wait-for-job-target.yaml`](wait-for-job-target.yaml) | job1 | Own lab |
 | [`wait-for-job.yaml`](wait-for-job.yaml) | Wait for job | Own lab |
 
@@ -35,6 +37,18 @@ Multi-site execution: based on option `region` (us/uk/cn) it picks the remote Ru
 ## `retry-failed-nodes.yaml`
 
 Runs on all nodes in parallel (10 threads, keep going) with job retry set to 2 and the Enterprise **Retry Failed Nodes** execution lifecycle plugin, so retries only target the nodes that failed.
+
+## `ruleset-global-variable.yaml`
+
+Runs four steps in sequence, but step 3 only when the project global variable `globals.number` equals 1 (defined as `project.globals.number=1` in the project configuration).
+
+> **Note:** Requires the ruleset strategy (Enterprise).
+
+## `ruleset-skip-steps-by-option.yaml`
+
+Ruleset workflow with seven steps where steps 2-4 only run when the `env` option is not `QA`; the rest always run in order.
+
+> **Note:** Requires the ruleset strategy (Enterprise).
 
 ## `wait-for-job-target.yaml`
 

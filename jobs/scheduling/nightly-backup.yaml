@@ -1,0 +1,37 @@
+- name: "Nightly backup"
+  group: "Backup"
+  description: "Runs a backup script on every node (except an excluded list) every night at 00:05, in parallel, with a 12 h timeout, 2 retries, and an email on failure that includes the retry attempt."
+  uuid: d2cd75b6-125c-43eb-8118-d7a44875cef1
+  loglevel: INFO
+  executionEnabled: true
+  timeout: 12h
+  retry: "2"
+  nodefilters:
+    filter: ".*"
+    filterExclude: name: backup-server
+  nodesSelectedByDefault: true
+  dispatch:
+    threadcount: 10
+    keepgoing: true
+    rankOrder: ascending
+  schedule:
+    time:
+      hour: "00"
+      minute: "05"
+      seconds: "0"
+    month: "*"
+    year: "*"
+    weekday:
+      day: "*"
+  scheduleEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: parallel
+    commands:
+      - description: Processing Backup
+        exec: sudo /usr/local/sbin/backup.sh -d -f
+  notification:
+    onfailure:
+      email:
+        recipients: "ops@example.com"
+        subject: "${job.project} ${job.name} ${job.retryAttempt}"

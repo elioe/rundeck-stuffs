@@ -1,0 +1,23 @@
+- name: "Email subject with global variable"
+  group: "Notifications"
+  description: "Sends an email on success and failure whose subject combines the project global globals.env with the execution status, so one job template can notify per environment."
+  uuid: 14eeedd3-b1ec-4a87-8bb2-a3af0fe459cb
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - exec: "echo \"test job\""
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}
+  notification:
+    onsuccess:
+      email:
+        recipients: "ops@example.com"
+        subject: "${globals.env} ${execution.status}"
+    onfailure:
+      email:
+        recipients: "ops@example.com"
+        subject: "${globals.env} ${execution.status}"

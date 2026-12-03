@@ -73,6 +73,15 @@
   },
   {
     "category": "basics",
+    "file": "jobs/basics/markdown-download-link.yaml",
+    "job": "Markdown download link",
+    "description": "Creates a file and prints an HTML link to download it; the render-datatype log filter renders the output as Markdown, so the link is clickable in the execution log.",
+    "notes": "Point the link at a web server that serves the folder where the file is written.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "basics",
     "file": "jobs/basics/windows-powershell-inline.yaml",
     "job": "Windows PowerShell inline script",
     "description": "Runs a command and an inline **PowerShell** script (`scriptInterpreter: powershell`, `.ps1` extension) on a Windows node through the Py-WinRM node executor.",
@@ -252,6 +261,24 @@
     "upstream": "https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/BulkActions/RemoveAllJobsFromAProject.xml"
   },
   {
+    "category": "rundeck-admin",
+    "file": "jobs/rundeck-admin/generate-test-nodes.yaml",
+    "job": "Generate test nodes",
+    "description": "Python script that writes a YAML resource file with `node_num` × 3 fake Windows nodes tagged `<project>_test`, `<project>_dev` and `<project>_env`, to load-test node filters and the node list.",
+    "notes": "Written for Python 2 (`print count`); with Python 3 change it to `print(count)`. Point a File resource model source at the generated file.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "rundeck-admin",
+    "file": "jobs/rundeck-admin/job-history-report.yaml",
+    "job": "Job history report",
+    "description": "Builds a Markdown table of the project's job executions that match a status (default `succeeded`) in a time window (default `15d`), with links to each execution and the first characters of its log. Uses the `rd` CLI and renders the table in the execution output.",
+    "notes": "Requires the `rd` CLI on the Rundeck server. Credentials are `admin`/`admin` in the script; replace them with `RD_TOKEN` for real use.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
     "category": "scheduling",
     "file": "jobs/scheduling/conditional-cron-main-job.xml",
     "job": "MainJob",
@@ -275,6 +302,15 @@
     "job": "Every 5 minutes",
     "description": "Runs every 5 minutes (cron `0 0/5 * 1/1 * ? *`) on the Linux nodes.",
     "notes": "",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "scheduling",
+    "file": "jobs/scheduling/nightly-backup.yaml",
+    "job": "Nightly backup",
+    "description": "Runs a backup script on every node (except an excluded list) every night at 00:05, in parallel, with a 12 h timeout, 2 retries, and an email on failure that includes the retry attempt.",
+    "notes": "Replace `/usr/local/sbin/backup.sh` with your backup command.",
     "source": "own",
     "upstream": ""
   },
@@ -320,6 +356,24 @@
     "job": "Retry failed nodes",
     "description": "Runs on all nodes in parallel (10 threads, keep going) with job retry set to 2 and the Enterprise **Retry Failed Nodes** execution lifecycle plugin, so retries only target the nodes that failed.",
     "notes": "",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "orchestration",
+    "file": "jobs/orchestration/ruleset-global-variable.yaml",
+    "job": "Ruleset: condition on a global variable",
+    "description": "Runs four steps in sequence, but step 3 only when the project global variable `globals.number` equals 1 (defined as `project.globals.number=1` in the project configuration).",
+    "notes": "Requires the ruleset strategy (Enterprise).",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "orchestration",
+    "file": "jobs/orchestration/ruleset-skip-steps-by-option.yaml",
+    "job": "Ruleset: skip steps by option",
+    "description": "Ruleset workflow with seven steps where steps 2-4 only run when the `env` option is not `QA`; the rest always run in order.",
+    "notes": "Requires the ruleset strategy (Enterprise).",
     "source": "own",
     "upstream": ""
   },
@@ -487,6 +541,15 @@
   },
   {
     "category": "file-transfer",
+    "file": "jobs/file-transfer/file-transfer-plugin-http.yaml",
+    "job": "HTTP file transfer",
+    "description": "Downloads a file from an HTTP server to a local folder on the node with the Enterprise File Transfer step (source authenticated with a private key, destination with a password, both from Key Storage).",
+    "notes": "Requires the Rundeck Enterprise File Transfer plugin.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "file-transfer",
     "file": "jobs/file-transfer/s3-move-file.yaml",
     "job": "S3 move file",
     "description": "Moves a local file from the node to an S3 bucket with the AWS CLI S3 `mv` node step.",
@@ -527,6 +590,42 @@
     "job": "Test_MaskPasswords",
     "description": "Echoes a secure option read from Key Storage; the `mask-passwords` log filter prints `[SECURE]` instead of the value.",
     "notes": "",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "security",
+    "file": "jobs/security/run-as-user-inline-script.xml",
+    "job": "Local-InlineScript",
+    "description": "Runs an inline script on the Rundeck server node as another OS user and prints the RD_* environment, the option value and the effective user.",
+    "notes": "Part of the run-as-another-user example: the project uses the sudo local node executor and file copier, so local commands run as the user set in the node attributes. See `config-examples/projects/local-execution-as-user.properties`.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "security",
+    "file": "jobs/security/run-as-user-local-command-step.xml",
+    "job": "Local-Command-WorkflowStep",
+    "description": "Runs a local command as another user in the middle of a workflow dispatched to other nodes, with the Sudo Local Command workflow step.",
+    "notes": "Part of the run-as-another-user example: the project uses the sudo local node executor and file copier, so local commands run as the user set in the node attributes. See `config-examples/projects/local-execution-as-user.properties`.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "security",
+    "file": "jobs/security/run-as-user-local-command.xml",
+    "job": "Local-Command",
+    "description": "Runs commands on the Rundeck server node (env, whoami) through the project's sudo local node executor, so they run as another OS user.",
+    "notes": "Part of the run-as-another-user example: the project uses the sudo local node executor and file copier, so local commands run as the user set in the node attributes. See `config-examples/projects/local-execution-as-user.properties`.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "security",
+    "file": "jobs/security/run-as-user-local-script-step.xml",
+    "job": "Local-Script-WorkflowStep",
+    "description": "Runs a local script as another user with the Sudo Local Script workflow step.",
+    "notes": "Part of the run-as-another-user example: the project uses the sudo local node executor and file copier, so local commands run as the user set in the node attributes. See `config-examples/projects/local-execution-as-user.properties`.",
     "source": "own",
     "upstream": ""
   },
@@ -604,6 +703,15 @@
   },
   {
     "category": "integrations",
+    "file": "jobs/integrations/ansible-inline-hello.yaml",
+    "job": "Ansible inline hello (localhost)",
+    "description": "Runs an inline Ansible playbook against localhost that prints a debug message, with no inventory or SSH needed. Smallest test that the Ansible plugin works.",
+    "notes": "Requires the Ansible plugin.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
     "file": "jobs/integrations/ansible-module-ping.yaml",
     "job": "Ansible module (ping)",
     "description": "Runs a single Ansible module (`ping`) with the Ansible Module workflow step.",
@@ -635,6 +743,24 @@
     "job": "Ansible playbook (node step)",
     "description": "Runs a playbook (`/etc/ansible/date.yml`) per node with the Ansible Playbook **node** step, for projects that use the Ansible resource model.",
     "notes": "Requires the Ansible plugin.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/ansible-playbook-password-auth.yaml",
+    "job": "Ansible playbook with password auth",
+    "description": "Runs a playbook file and an inline `ping` playbook per node with the Ansible node steps, authenticating over SSH with a user and a password from Key Storage.",
+    "notes": "Requires the Ansible plugin.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/email-notification-globals.yaml",
+    "job": "Email subject with global variable",
+    "description": "Sends an email on success and failure whose subject combines the project global `globals.env` with the execution status, so one job template can notify per environment.",
+    "notes": "Requires SMTP settings and `project.globals.env` in the project configuration.",
     "source": "own",
     "upstream": ""
   },
@@ -721,10 +847,28 @@
   },
   {
     "category": "integrations",
+    "file": "jobs/integrations/puppet-apply.yaml",
+    "job": "Puppet apply",
+    "description": "Applies a Puppet manifest (`/etc/puppet/manifests/site.pp`) on each node with sudo, using the Puppet Apply node step.",
+    "notes": "Requires the Puppet Apply plugin and Puppet on the nodes.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
     "file": "jobs/integrations/servicenow-incident-view.yaml",
     "job": "ServiceNow: view incident",
     "description": "Reads a ServiceNow incident by number with the Enterprise ServiceNow *Incident View* step.",
     "notes": "Requires the ServiceNow plugin and its instance URL and credentials.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/sql-runner-query.yaml",
+    "job": "SQL Runner query",
+    "description": "Runs `show status;` against a MySQL database with the SQL Runner node step, without committing.",
+    "notes": "Requires the SQL Runner plugin and the JDBC driver. The password comes from Key Storage instead of the step configuration.",
     "source": "own",
     "upstream": ""
   },

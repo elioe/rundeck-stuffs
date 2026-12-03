@@ -1,0 +1,40 @@
+<joblist>
+  <job>
+    <context>
+      <options preserveOrder='true'>
+        <option name='test' value='1234' />
+      </options>
+    </context>
+    <defaultTab>output</defaultTab>
+    <description>Runs an inline script on the Rundeck server node as another OS user and prints the RD_* environment, the option value and the effective user.</description>
+    <executionEnabled>true</executionEnabled>
+    <id>0f25c3e4-bd57-4278-ba4f-a38ddff512f9</id>
+    <loglevel>INFO</loglevel>
+    <name>Local-InlineScript</name>
+    <nodeFilterEditable>false</nodeFilterEditable>
+    <scheduleEnabled>true</scheduleEnabled>
+    <sequence keepgoing='false' strategy='node-first'>
+      <command>
+        <script><![CDATA[#set -e 
+
+env | grep RD
+
+echo "variable : $RD_OPTION_TEST"
+user=$(whoami)
+
+echo "Running process as user: $user"
+
+sleep 10
+
+ip addr
+
+ls -lrt
+
+uname -a
+]]></script>
+        <scriptargs />
+      </command>
+    </sequence>
+    <uuid>0f25c3e4-bd57-4278-ba4f-a38ddff512f9</uuid>
+  </job>
+</joblist>

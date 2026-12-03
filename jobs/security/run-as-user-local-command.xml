@@ -1,0 +1,21 @@
+<joblist>
+  <job>
+    <defaultTab>output</defaultTab>
+    <description>Runs commands on the Rundeck server node (env, whoami) through the project's sudo local node executor, so they run as another OS user.</description>
+    <executionEnabled>true</executionEnabled>
+    <id>ca607665-cd20-4483-9bc8-869b29a08d19</id>
+    <loglevel>INFO</loglevel>
+    <name>Local-Command</name>
+    <nodeFilterEditable>false</nodeFilterEditable>
+    <scheduleEnabled>true</scheduleEnabled>
+    <sequence keepgoing='false' strategy='node-first'>
+      <command>
+        <exec>env | grep RD</exec>
+      </command>
+      <command>
+        <exec>whoami &amp;&amp; sleep 10 &amp;&amp; ls -lrt</exec>
+      </command>
+    </sequence>
+    <uuid>ca607665-cd20-4483-9bc8-869b29a08d19</uuid>
+  </job>
+</joblist>
