@@ -1,12 +1,12 @@
 [
   {
     "category": "basics",
-    "file": "jobs/basics/hello-world.xml",
-    "job": "Hello World",
-    "description": "Runs `echo \"Hello, world!\"` on the selected nodes. Minimal execution smoke test.",
+    "file": "jobs/basics/example-job.xml",
+    "job": "ExampleJob",
+    "description": "Minimal job that runs `echo hi`.",
     "notes": "",
-    "source": "khudgins/rundeckplayground",
-    "upstream": "https://github.com/khudgins/rundeckplayground/blob/6444dcb4e6ff7298122ed9e0a243385cb4f9a6a6/1b1f2d09-a976-45dc-9560-a7e0868d1394.xml"
+    "source": "g3nsvrv/Rundeck-Scripts",
+    "upstream": "https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ExampleJob.xml"
   },
   {
     "category": "basics",
@@ -28,84 +28,12 @@
   },
   {
     "category": "basics",
-    "file": "jobs/basics/report-external-ip.xml",
-    "job": "Report External IP",
-    "description": "Lists the working directory (`ls -la`). The name promises to report the external IP via ifconfig.co, but that logic is not implemented.",
-    "notes": "Draft: the working version is `data-passing/capture-external-ip.xml`.",
-    "source": "khudgins/rundeckplayground",
-    "upstream": "https://github.com/khudgins/rundeckplayground/blob/6444dcb4e6ff7298122ed9e0a243385cb4f9a6a6/f82c54ed-8a58-4e35-ab30-4e92d9169794.xml"
-  },
-  {
-    "category": "data-passing",
-    "file": "jobs/data-passing/capture-external-ip.xml",
-    "job": "Test job",
-    "description": "Gets the public IPv4 with `curl ifconfig.co`, captures it as `data.MYIPV4` (key-value-data log filter), reuses it in an inline script (`@data.MYIPV4@`) with a progress badge, and ends with an `echo`.",
-    "notes": "Original job name: `Test job`.",
-    "source": "khudgins/rundeckplayground",
-    "upstream": "https://github.com/khudgins/rundeckplayground/blob/6444dcb4e6ff7298122ed9e0a243385cb4f9a6a6/22da04a9-3825-4160-aa0b-966fd6430478.xml"
-  },
-  {
-    "category": "data-passing",
-    "file": "jobs/data-passing/variable-demo.xml",
-    "job": "VariableDemo",
-    "description": "Parent job: captures the node hostname as data, uses it in a script, exports it (`export.hostname`), passes it to the child job VariableDemoChild as `-hostname`, then prints `export.newvar`, the value returned by the child.",
-    "notes": "Depends on `variable-demo-child.xml` (referenced by UUID); import both into the same project.",
-    "source": "khudgins/rundeckplayground",
-    "upstream": "https://github.com/khudgins/rundeckplayground/blob/6444dcb4e6ff7298122ed9e0a243385cb4f9a6a6/c0fe2e0d-2ad9-4ce5-8ea7-348991d66b1b.xml"
-  },
-  {
-    "category": "data-passing",
-    "file": "jobs/data-passing/variable-demo-child.xml",
-    "job": "VariableDemoChild",
-    "description": "Child job of VariableDemo: prints the `hostname` option, generates `data.newvar=foo` with the `RUNDECK:DATA:` pattern and exports it as `export.newvar` for the parent job.",
-    "notes": "Uses `${option.hostname}` but does not declare the option.",
-    "source": "khudgins/rundeckplayground",
-    "upstream": "https://github.com/khudgins/rundeckplayground/blob/6444dcb4e6ff7298122ed9e0a243385cb4f9a6a6/2cb521b7-0dde-4644-aff0-dce5c2d52199.xml"
-  },
-  {
-    "category": "integrations",
-    "file": "jobs/integrations/ansible-sample.xml",
-    "job": "Ansible Sample",
-    "description": "Runs playbook `sample.yaml` from `/var/lib/rundeck/ansible` with the Ansible workflow step, without `become` and without limiting to the job's nodes.",
-    "notes": "Requires the Ansible plugin. References `option.password` as the SSH passphrase, but the option is not declared.",
-    "source": "khudgins/rundeckplayground",
-    "upstream": "https://github.com/khudgins/rundeckplayground/blob/6444dcb4e6ff7298122ed9e0a243385cb4f9a6a6/3561f1f2-d267-4015-b89b-dcb0a3196478.xml"
-  },
-  {
-    "category": "integrations",
-    "file": "jobs/integrations/db-select.xml",
-    "job": "dbselect",
-    "description": "Runs `select * from jimmy;` against MariaDB database `testing` with the SQL Runner plugin. The password comes from Key Storage (`keys/dbpass`).",
-    "notes": "Requires the SQL Runner plugin and the MariaDB JDBC driver.",
-    "source": "khudgins/rundeckplayground",
-    "upstream": "https://github.com/khudgins/rundeckplayground/blob/6444dcb4e6ff7298122ed9e0a243385cb4f9a6a6/aa6c96c6-509b-46fd-958a-4dab7f761907.xml"
-  },
-  {
-    "category": "integrations",
-    "file": "jobs/integrations/safe-database-restart.xml",
-    "job": "safeDatabaseRestart",
-    "description": "MariaDB remediation runbook with PagerDuty: checks the service, fetches the incident and adds notes, restarts only if the service is not `active`, waits for port 3306, validates with a SQL query and resolves the incident.",
-    "notes": "Ruleset strategy: steps 6-7 (restart) are skipped if the service is already active, and the PagerDuty note/resolve steps are skipped when `pd_incident_id` is empty. Requires the PagerDuty, WaitFor and SQL Runner plugins. The `echo` in step 3 has an unclosed quote.",
-    "source": "khudgins/rundeckplayground",
-    "upstream": "https://github.com/khudgins/rundeckplayground/blob/6444dcb4e6ff7298122ed9e0a243385cb4f9a6a6/38407629-4034-414e-b3af-8bfe8937c40f.xml"
-  },
-  {
-    "category": "integrations",
-    "file": "jobs/integrations/kubernetes-pi-job.xml",
-    "job": "Sample Kubernetes job",
-    "description": "Creates a Kubernetes Job (`batch/v1`, `perl` image) in namespace `rundeck` that computes π to 2000 digits, waits for it to finish while streaming its log, then deletes it.",
-    "notes": "Requires the Kubernetes plugin. `verify_ssl=false`.",
-    "source": "khudgins/rundeckplayground",
-    "upstream": "https://github.com/khudgins/rundeckplayground/blob/6444dcb4e6ff7298122ed9e0a243385cb4f9a6a6/ccf9fab5-046d-4dad-a3d1-44df0f76fb8b.xml"
-  },
-  {
-    "category": "basics",
-    "file": "jobs/basics/example-job.xml",
-    "job": "ExampleJob",
-    "description": "Minimal job that runs `echo hi`.",
+    "file": "jobs/basics/hello-world.xml",
+    "job": "Hello World",
+    "description": "Runs `echo \"Hello, world!\"` on the selected nodes. Minimal execution smoke test.",
     "notes": "",
-    "source": "g3nsvrv/Rundeck-Scripts",
-    "upstream": "https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ExampleJob.xml"
+    "source": "khudgins/rundeckplayground",
+    "upstream": "https://github.com/khudgins/rundeckplayground/blob/6444dcb4e6ff7298122ed9e0a243385cb4f9a6a6/1b1f2d09-a976-45dc-9560-a7e0868d1394.xml"
   },
   {
     "category": "basics",
@@ -124,6 +52,96 @@
     "notes": "",
     "source": "g3nsvrv/Rundeck-Scripts",
     "upstream": "https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/Job2.xml"
+  },
+  {
+    "category": "basics",
+    "file": "jobs/basics/report-external-ip.xml",
+    "job": "Report External IP",
+    "description": "Lists the working directory (`ls -la`). The name promises to report the external IP via ifconfig.co, but that logic is not implemented.",
+    "notes": "Draft: the working version is `data-passing/capture-external-ip.xml`.",
+    "source": "khudgins/rundeckplayground",
+    "upstream": "https://github.com/khudgins/rundeckplayground/blob/6444dcb4e6ff7298122ed9e0a243385cb4f9a6a6/f82c54ed-8a58-4e35-ab30-4e92d9169794.xml"
+  },
+  {
+    "category": "basics",
+    "file": "jobs/basics/long-running-counter.yaml",
+    "job": "Long running counter",
+    "description": "Counts from 1 to 180, one number per second (3 minutes). Handy to test kill, timeouts, live log streaming and concurrent executions. Has a disabled every-5-minutes schedule.",
+    "notes": "",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "basics",
+    "file": "jobs/basics/windows-powershell-inline.yaml",
+    "job": "Windows PowerShell inline script",
+    "description": "Runs a command and an inline **PowerShell** script (`scriptInterpreter: powershell`, `.ps1` extension) on a Windows node through the Py-WinRM node executor.",
+    "notes": "The node must use the Py-WinRM (or WinRM) node executor.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "data-passing",
+    "file": "jobs/data-passing/capture-external-ip.xml",
+    "job": "Test job",
+    "description": "Gets the public IPv4 with `curl ifconfig.co`, captures it as `data.MYIPV4` (key-value-data log filter), reuses it in an inline script (`@data.MYIPV4@`) with a progress badge, and ends with an `echo`.",
+    "notes": "Original job name: `Test job`.",
+    "source": "khudgins/rundeckplayground",
+    "upstream": "https://github.com/khudgins/rundeckplayground/blob/6444dcb4e6ff7298122ed9e0a243385cb4f9a6a6/22da04a9-3825-4160-aa0b-966fd6430478.xml"
+  },
+  {
+    "category": "data-passing",
+    "file": "jobs/data-passing/variable-demo-child.xml",
+    "job": "VariableDemoChild",
+    "description": "Child job of VariableDemo: prints the `hostname` option, generates `data.newvar=foo` with the `RUNDECK:DATA:` pattern and exports it as `export.newvar` for the parent job.",
+    "notes": "Uses `${option.hostname}` but does not declare the option.",
+    "source": "khudgins/rundeckplayground",
+    "upstream": "https://github.com/khudgins/rundeckplayground/blob/6444dcb4e6ff7298122ed9e0a243385cb4f9a6a6/2cb521b7-0dde-4644-aff0-dce5c2d52199.xml"
+  },
+  {
+    "category": "data-passing",
+    "file": "jobs/data-passing/variable-demo.xml",
+    "job": "VariableDemo",
+    "description": "Parent job: captures the node hostname as data, uses it in a script, exports it (`export.hostname`), passes it to the child job VariableDemoChild as `-hostname`, then prints `export.newvar`, the value returned by the child.",
+    "notes": "Depends on `variable-demo-child.xml` (referenced by UUID); import both into the same project.",
+    "source": "khudgins/rundeckplayground",
+    "upstream": "https://github.com/khudgins/rundeckplayground/blob/6444dcb4e6ff7298122ed9e0a243385cb4f9a6a6/c0fe2e0d-2ad9-4ce5-8ea7-348991d66b1b.xml"
+  },
+  {
+    "category": "data-passing",
+    "file": "jobs/data-passing/child-job.yaml",
+    "job": "child-job",
+    "description": "Child job that prints the `nombre` option it receives from `Job reference with imported options`.",
+    "notes": "",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "data-passing",
+    "file": "jobs/data-passing/file-upload-option.yaml",
+    "job": "File upload option",
+    "description": "Shows every way to read a **file option**: `$RD_OPTION_UPLOAD`, `$RD_FILE_UPLOAD`, and the `@file.upload@`, `@file.upload.fileName@` and `@file.upload.sha@` script tokens.",
+    "notes": "",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "data-passing",
+    "file": "jobs/data-passing/grails-url-api-call.yaml",
+    "job": "Call API using server URL",
+    "description": "Reads `grails.serverURL` from `rundeck-config.properties`, exports it as `export.grail`, and uses it to call the API (`/executions/running`) with a token from a secure option.",
+    "notes": "Adjust the path to `rundeck-config.properties` to your installation.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "data-passing",
+    "file": "jobs/data-passing/job-reference-import-options.yaml",
+    "job": "Job reference with imported options",
+    "description": "Prints the `nombre` option, then calls `child-job` as a node step with **import options**, so the child receives the same option value without passing arguments.",
+    "notes": "Import `child-job.yaml` into the same project.",
+    "source": "own",
+    "upstream": ""
   },
   {
     "category": "http-api",
@@ -154,12 +172,12 @@
   },
   {
     "category": "http-api",
-    "file": "jobs/http-api/user-password-login.xml",
-    "job": "UserPasswordLogin",
-    "description": "Tests Rundeck username/password login by POSTing to `/j_security_check` (sample credentials `user1`/`user`).",
-    "notes": "",
+    "file": "jobs/http-api/remote-multivalue-option.xml",
+    "job": "RemoteMultiValueOptionTest",
+    "description": "Shows a multi-valued option with remote values (`valuesUrl`), enforced values and a `,` delimiter. The step only runs `echo HELLO`.",
+    "notes": "Needs an endpoint that returns the list of values (originally `node01.rundeck.local:1234/index.php`).",
     "source": "g3nsvrv/Rundeck-Scripts",
-    "upstream": "https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ApiCalls/UserPasswordLogin.xml"
+    "upstream": "https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/RemoteMultiValueOption/RemoteMultiValueOptionTest.xml"
   },
   {
     "category": "http-api",
@@ -172,12 +190,12 @@
   },
   {
     "category": "http-api",
-    "file": "jobs/http-api/remote-multivalue-option.xml",
-    "job": "RemoteMultiValueOptionTest",
-    "description": "Shows a multi-valued option with remote values (`valuesUrl`), enforced values and a `,` delimiter. The step only runs `echo HELLO`.",
-    "notes": "Needs an endpoint that returns the list of values (originally `node01.rundeck.local:1234/index.php`).",
+    "file": "jobs/http-api/user-password-login.xml",
+    "job": "UserPasswordLogin",
+    "description": "Tests Rundeck username/password login by POSTing to `/j_security_check` (sample credentials `user1`/`user`).",
+    "notes": "",
     "source": "g3nsvrv/Rundeck-Scripts",
-    "upstream": "https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/RemoteMultiValueOption/RemoteMultiValueOptionTest.xml"
+    "upstream": "https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ApiCalls/UserPasswordLogin.xml"
   },
   {
     "category": "rundeck-admin",
@@ -235,6 +253,15 @@
   },
   {
     "category": "scheduling",
+    "file": "jobs/scheduling/conditional-cron-main-job.xml",
+    "job": "MainJob",
+    "description": "Target job whose schedule is rewritten by `conditional-cron-updater`. Scheduled for the first Sunday of the month at 00:30; prints \"It's working\" and the date.",
+    "notes": "",
+    "source": "g3nsvrv/Rundeck-Scripts",
+    "upstream": "https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ConditionalCron/MainJob.xml"
+  },
+  {
+    "category": "scheduling",
     "file": "jobs/scheduling/conditional-cron-updater.xml",
     "job": "Cron",
     "description": "Runs on day 1 of each month at 00:00, downloads MainJob's definition via the API and rewrites its schedule: if day 1 is a Sunday, it moves it to day 8; otherwise to the first Sunday (`1#1`). Then re-imports the job with `dupeOption=update`. The result is \"first Sunday of the month, unless it is day 1\".",
@@ -244,21 +271,21 @@
   },
   {
     "category": "scheduling",
-    "file": "jobs/scheduling/conditional-cron-main-job.xml",
-    "job": "MainJob",
-    "description": "Target job whose schedule is rewritten by `conditional-cron-updater`. Scheduled for the first Sunday of the month at 00:30; prints \"It's working\" and the date.",
+    "file": "jobs/scheduling/every-5-minutes.yaml",
+    "job": "Every 5 minutes",
+    "description": "Runs every 5 minutes (cron `0 0/5 * 1/1 * ? *`) on the Linux nodes.",
     "notes": "",
-    "source": "g3nsvrv/Rundeck-Scripts",
-    "upstream": "https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ConditionalCron/MainJob.xml"
+    "source": "own",
+    "upstream": ""
   },
   {
     "category": "orchestration",
-    "file": "jobs/orchestration/site-execution-main.xml",
-    "job": "MainJob",
-    "description": "Multi-site execution: based on option `region` (us/uk/cn) it picks the remote Rundeck server (node01/02/03), triggers the chosen job there via the API filtering nodes by the region tag, waits for the result (`result-executions`) and shows its output.",
-    "notes": "The job list comes from `file:/home/rundeck/list.json`. Requires the HTTP Request and result-executions plugins.",
+    "file": "jobs/orchestration/site-execution-globals.xml",
+    "job": "newjob",
+    "description": "Filters nodes by tag with the global variable `${globals.site}` and prints it. Shows how to target a site using project global variables.",
+    "notes": "Original job name: `newjob`. Requires `globals.site` to be defined in the project configuration.",
     "source": "g3nsvrv/Rundeck-Scripts",
-    "upstream": "https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/SiteExecution/MainJob.xml"
+    "upstream": "https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/SiteExecution/newjob.xml"
   },
   {
     "category": "orchestration",
@@ -280,21 +307,48 @@
   },
   {
     "category": "orchestration",
-    "file": "jobs/orchestration/site-execution-globals.xml",
-    "job": "newjob",
-    "description": "Filters nodes by tag with the global variable `${globals.site}` and prints it. Shows how to target a site using project global variables.",
-    "notes": "Original job name: `newjob`. Requires `globals.site` to be defined in the project configuration.",
+    "file": "jobs/orchestration/site-execution-main.xml",
+    "job": "MainJob",
+    "description": "Multi-site execution: based on option `region` (us/uk/cn) it picks the remote Rundeck server (node01/02/03), triggers the chosen job there via the API filtering nodes by the region tag, waits for the result (`result-executions`) and shows its output.",
+    "notes": "The job list comes from `file:/home/rundeck/list.json`. Requires the HTTP Request and result-executions plugins.",
     "source": "g3nsvrv/Rundeck-Scripts",
-    "upstream": "https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/SiteExecution/newjob.xml"
+    "upstream": "https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/SiteExecution/MainJob.xml"
+  },
+  {
+    "category": "orchestration",
+    "file": "jobs/orchestration/retry-failed-nodes.yaml",
+    "job": "Retry failed nodes",
+    "description": "Runs on all nodes in parallel (10 threads, keep going) with job retry set to 2 and the Enterprise **Retry Failed Nodes** execution lifecycle plugin, so retries only target the nodes that failed.",
+    "notes": "",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "orchestration",
+    "file": "jobs/orchestration/wait-for-job-target.yaml",
+    "job": "job1",
+    "description": "Target job for `Wait for job`: prints a message.",
+    "notes": "",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "orchestration",
+    "file": "jobs/orchestration/wait-for-job.yaml",
+    "job": "Wait for job",
+    "description": "Waits until `job1` has a **Succeeded** execution (checks every 10 s, up to 10 times) and halts otherwise, then continues. Uses the Enterprise *Wait for Job* step.",
+    "notes": "Points at `wait-for-job-target.yaml` by name and UUID; import both into the same project.",
+    "source": "own",
+    "upstream": ""
   },
   {
     "category": "error-handling",
-    "file": "jobs/error-handling/error-handler-keepgoing-true.xml",
-    "job": "BugJob",
-    "description": "With `keepgoing=true`: step 1 fails (`exit 1`), the error handler runs and the workflow continues to step 2. Used to reproduce a suspected error-handler bug.",
-    "notes": "Original job name: `BugJob`.",
+    "file": "jobs/error-handling/capture-error-log-and-fail.xml",
+    "job": "CaptureErrorLogAndFail",
+    "description": "Detects the string `ERROR` in a script's output, exports it as `export.ERROR` and, with the ruleset strategy, forces the job to fail (flow-control). Lets a job fail even when the script exits with code 0.",
+    "notes": "Requires the ruleset strategy (Rundeck Enterprise / PagerDuty Process Automation).",
     "source": "g3nsvrv/Rundeck-Scripts",
-    "upstream": "https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ErrorHandlerBug/BugJob.xml"
+    "upstream": "https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/RuleSets/CaptureErrorLogAndFail.xml"
   },
   {
     "category": "error-handling",
@@ -307,11 +361,380 @@
   },
   {
     "category": "error-handling",
-    "file": "jobs/error-handling/capture-error-log-and-fail.xml",
-    "job": "CaptureErrorLogAndFail",
-    "description": "Detects the string `ERROR` in a script's output, exports it as `export.ERROR` and, with the ruleset strategy, forces the job to fail (flow-control). Lets a job fail even when the script exits with code 0.",
-    "notes": "Requires the ruleset strategy (Rundeck Enterprise / PagerDuty Process Automation).",
+    "file": "jobs/error-handling/error-handler-keepgoing-true.xml",
+    "job": "BugJob",
+    "description": "With `keepgoing=true`: step 1 fails (`exit 1`), the error handler runs and the workflow continues to step 2. Used to reproduce a suspected error-handler bug.",
+    "notes": "Original job name: `BugJob`.",
     "source": "g3nsvrv/Rundeck-Scripts",
-    "upstream": "https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/RuleSets/CaptureErrorLogAndFail.xml"
+    "upstream": "https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ErrorHandlerBug/BugJob.xml"
+  },
+  {
+    "category": "error-handling",
+    "file": "jobs/error-handling/capture-error-string-ruleset.yaml",
+    "job": "Capture ERROR string and fail",
+    "description": "Fuller version of `capture-error-log-and-fail`: a script prints an `ERROR` line, a key-value log filter captures it, `export-var` makes it global (its error handler reports when nothing was captured), a step prints the values, and a ruleset runs `flow-control` to fail the job only if an error was found.",
+    "notes": "Requires the ruleset strategy (Rundeck 3.1+ Enterprise). The ruleset comments explain each rule.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "incident-response",
+    "file": "jobs/incident-response/pagerduty-alert-notification.yaml",
+    "job": "PagerDuty_Alert",
+    "description": "Sends a PagerDuty event (trigger, severity critical, dedupe key `Platform`) through a job notification, with the integration key read from Key Storage. Used to simulate an incident.",
+    "notes": "Both the success and failure notifications trigger the same event, so every run opens or updates the incident. Requires the PagerDuty notification plugin.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "incident-response",
+    "file": "jobs/incident-response/performance-stats.yaml",
+    "job": "Performance_Stats",
+    "description": "Collects performance data from every node (`vmstat`, `mpstat`, `free`, `sar -u`, `sar -n DEV`) and posts a link to the execution as a note on the PagerDuty incident.",
+    "notes": "PagerDuty notes are skipped by the ruleset when `pd_incident_id` is empty, so the job also runs outside an incident. Requires the PagerDuty plugin and an API key in Key Storage (`keys/pd/api_key`). Nodes need the `sysstat` package.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "incident-response",
+    "file": "jobs/incident-response/restart-platform-services.yaml",
+    "job": "Restart_Platform_Services",
+    "description": "Repair runbook that PagerDuty can trigger: notes the start on the incident, restarts Tomcat (`Restart_Service`), re-checks with `Service Status` and notes the result.",
+    "notes": "PagerDuty notes are skipped by the ruleset when `pd_incident_id` is empty, so the job also runs outside an incident. Requires the PagerDuty plugin and an API key in Key Storage (`keys/pd/api_key`). The upstream job referenced the group `Tomcat`; it was fixed to `Platform_Repair/Tomcat` so the reference resolves.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "incident-response",
+    "file": "jobs/incident-response/service-diagnostics.yaml",
+    "job": "Service diagnostics",
+    "description": "L2 diagnostics runbook: adds a note to the PagerDuty incident, then runs `Service Status` against the MySQL, Tomcat and SSH nodes (filtered by the `service` node attribute).",
+    "notes": "PagerDuty notes are skipped by the ruleset when `pd_incident_id` is empty, so the job also runs outside an incident. Requires the PagerDuty plugin and an API key in Key Storage (`keys/pd/api_key`). The progress-badge regex `is/srunning` is a typo for `is\\srunning`, so the badge never matches.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "incident-response",
+    "file": "jobs/incident-response/service-status.yaml",
+    "job": "Service Status",
+    "description": "Checks a service on every node with `sudo service <name> status`, where the service name comes from the node attribute `service`. Highlights running/not running in green/red and shows a progress badge per node.",
+    "notes": "Building block used by `service-diagnostics` and `restart-platform-services`. Nodes need a `service` attribute (for example `service: tomcat`).",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "incident-response",
+    "file": "jobs/incident-response/tomcat-restart-service.yaml",
+    "job": "Restart_Service",
+    "description": "Restarts Tomcat by calling `Stop_Service` and `Start_Service`, with an optional PagerDuty note.",
+    "notes": "PagerDuty notes are skipped by the ruleset when `pd_incident_id` is empty, so the job also runs outside an incident. Requires the PagerDuty plugin and an API key in Key Storage (`keys/pd/api_key`). The upstream job referenced the group `Platform_Repair_Tomcat`; it was fixed to `Platform_Repair/Tomcat`.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "incident-response",
+    "file": "jobs/incident-response/tomcat-start-service.yaml",
+    "job": "Start_Service",
+    "description": "Starts the service named in the node attribute `service` on the nodes tagged `service: tomcat`, in the background.",
+    "notes": "",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "incident-response",
+    "file": "jobs/incident-response/tomcat-stop-service.yaml",
+    "job": "Stop_Service",
+    "description": "Stops the service named in the node attribute `service` on the nodes tagged `service: tomcat`.",
+    "notes": "",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "file-transfer",
+    "file": "jobs/file-transfer/check-remote-file-exists.yaml",
+    "job": "Check remote file exists",
+    "description": "Checks over SSH (`sshpass`) whether a file exists on a remote host, captures the result with a key-value log filter and exports it; the error handler reports a missing file.",
+    "notes": "Uses password SSH through `sshpass`; prefer key-based SSH outside a lab.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "file-transfer",
+    "file": "jobs/file-transfer/copy-files-by-pattern.yaml",
+    "job": "Copy files by pattern",
+    "description": "Copies the files that match a pattern (`file_*.txt` by default) from a source folder to a destination folder on the node.",
+    "notes": "",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "file-transfer",
+    "file": "jobs/file-transfer/copy-files-plugin.yaml",
+    "job": "Copy files to nodes",
+    "description": "Copies a folder from the Rundeck server to the nodes recursively with the built-in `copyfile` node step.",
+    "notes": "",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "file-transfer",
+    "file": "jobs/file-transfer/file-transfer-plugin-ftp.yaml",
+    "job": "FTP file transfer",
+    "description": "Transfers a file between two FTP endpoints with the Enterprise File Transfer step, using passwords from Key Storage for source and destination.",
+    "notes": "Requires the Rundeck Enterprise File Transfer plugin.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "file-transfer",
+    "file": "jobs/file-transfer/s3-move-file.yaml",
+    "job": "S3 move file",
+    "description": "Moves a local file from the node to an S3 bucket with the AWS CLI S3 `mv` node step.",
+    "notes": "Requires the AWS S3 steps plugin and the AWS CLI on the node. The access key ID is a placeholder; the secret key is read from Key Storage.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "file-transfer",
+    "file": "jobs/file-transfer/smb-get-file.yaml",
+    "job": "SMB get file",
+    "description": "Downloads a file from an SMB share to each node with `smbclient`.",
+    "notes": "Requires `smbclient` on the nodes.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "file-transfer",
+    "file": "jobs/file-transfer/smb-transfer-with-md5-check.yaml",
+    "job": "SMB transfer with MD5 check",
+    "description": "Ruleset workflow that checks a file exists on the node, records its MD5, verifies it, downloads it from an SMB share to the Rundeck server, and verifies the copy's MD5. Each stage only runs if the previous checks passed (`export.exists`, `export.checked`), with separate messages for a missing file or a failed integrity check.",
+    "notes": "Requires `smbclient` on the Rundeck server and the ruleset strategy (Enterprise). SMB credentials come from options; the password is read from Key Storage.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "security",
+    "file": "jobs/security/mask-passwords-api-call.yaml",
+    "job": "Test_Mask_Password",
+    "description": "Calls the Rundeck API with a token from a secure option inside a `set -x` script, and uses the global `mask-passwords` log filter to replace the token with `[SECURE]` in the output.",
+    "notes": "Shows that secure option values are masked even when the shell echoes the command line.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "security",
+    "file": "jobs/security/mask-passwords-secure-option.yaml",
+    "job": "Test_MaskPasswords",
+    "description": "Echoes a secure option read from Key Storage; the `mask-passwords` log filter prints `[SECURE]` instead of the value.",
+    "notes": "",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "networking",
+    "file": "jobs/networking/check-port-from-bastion.yaml",
+    "job": "Check port from bastion",
+    "description": "From a bastion node, checks with `nc -z` (10 s timeout) whether a Windows server answers on the given port (for example 5985/5986 for WinRM).",
+    "notes": "",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "networking",
+    "file": "jobs/networking/ssh-tunnel-check.yaml",
+    "job": "Check SSH tunnel",
+    "description": "Checks through the SSH control socket that the tunnel opened by `Start SSH tunnel` is still up.",
+    "notes": "",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "networking",
+    "file": "jobs/networking/ssh-tunnel-start.yaml",
+    "job": "Start SSH tunnel",
+    "description": "Opens a background SOCKS proxy (`-D 127.0.0.1:1234`) through a bastion host with an SSH control master (`ControlPath`), so other jobs can reuse it.",
+    "notes": "Run on the Rundeck server (local node). Set the bastion host and key path for your environment.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "networking",
+    "file": "jobs/networking/ssh-tunnel-stop.yaml",
+    "job": "Stop SSH tunnel",
+    "description": "Closes the tunnel through its SSH control socket.",
+    "notes": "",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/ansible-sample.xml",
+    "job": "Ansible Sample",
+    "description": "Runs playbook `sample.yaml` from `/var/lib/rundeck/ansible` with the Ansible workflow step, without `become` and without limiting to the job's nodes.",
+    "notes": "Requires the Ansible plugin. References `option.password` as the SSH passphrase, but the option is not declared.",
+    "source": "khudgins/rundeckplayground",
+    "upstream": "https://github.com/khudgins/rundeckplayground/blob/6444dcb4e6ff7298122ed9e0a243385cb4f9a6a6/3561f1f2-d267-4015-b89b-dcb0a3196478.xml"
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/db-select.xml",
+    "job": "dbselect",
+    "description": "Runs `select * from jimmy;` against MariaDB database `testing` with the SQL Runner plugin. The password comes from Key Storage (`keys/dbpass`).",
+    "notes": "Requires the SQL Runner plugin and the MariaDB JDBC driver.",
+    "source": "khudgins/rundeckplayground",
+    "upstream": "https://github.com/khudgins/rundeckplayground/blob/6444dcb4e6ff7298122ed9e0a243385cb4f9a6a6/aa6c96c6-509b-46fd-958a-4dab7f761907.xml"
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/kubernetes-pi-job.xml",
+    "job": "Sample Kubernetes job",
+    "description": "Creates a Kubernetes Job (`batch/v1`, `perl` image) in namespace `rundeck` that computes π to 2000 digits, waits for it to finish while streaming its log, then deletes it.",
+    "notes": "Requires the Kubernetes plugin. `verify_ssl=false`.",
+    "source": "khudgins/rundeckplayground",
+    "upstream": "https://github.com/khudgins/rundeckplayground/blob/6444dcb4e6ff7298122ed9e0a243385cb4f9a6a6/ccf9fab5-046d-4dad-a3d1-44df0f76fb8b.xml"
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/safe-database-restart.xml",
+    "job": "safeDatabaseRestart",
+    "description": "MariaDB remediation runbook with PagerDuty: checks the service, fetches the incident and adds notes, restarts only if the service is not `active`, waits for port 3306, validates with a SQL query and resolves the incident.",
+    "notes": "Ruleset strategy: steps 6-7 (restart) are skipped if the service is already active, and the PagerDuty note/resolve steps are skipped when `pd_incident_id` is empty. Requires the PagerDuty, WaitFor and SQL Runner plugins. The `echo` in step 3 has an unclosed quote.",
+    "source": "khudgins/rundeckplayground",
+    "upstream": "https://github.com/khudgins/rundeckplayground/blob/6444dcb4e6ff7298122ed9e0a243385cb4f9a6a6/38407629-4034-414e-b3af-8bfe8937c40f.xml"
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/ansible-module-ping.yaml",
+    "job": "Ansible module (ping)",
+    "description": "Runs a single Ansible module (`ping`) with the Ansible Module workflow step.",
+    "notes": "Requires the Ansible plugin.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/ansible-playbook-file.yaml",
+    "job": "Ansible playbook (file)",
+    "description": "Runs an Ansible playbook file from the Rundeck server with the Ansible Playbook workflow step, without `become` and without limiting to the job's nodes.",
+    "notes": "Requires the Ansible plugin and Ansible on the Rundeck server.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/ansible-playbook-inline.yaml",
+    "job": "Ansible playbook (inline)",
+    "description": "Runs an inline Ansible playbook (`ping` on the `centos` hosts) written directly in the step configuration.",
+    "notes": "Requires the Ansible plugin.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/ansible-playbook-node-step.yaml",
+    "job": "Ansible playbook (node step)",
+    "description": "Runs a playbook (`/etc/ansible/date.yml`) per node with the Ansible Playbook **node** step, for projects that use the Ansible resource model.",
+    "notes": "Requires the Ansible plugin.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/email-notification-with-log.yaml",
+    "job": "Email notification with log",
+    "description": "Runs a command on the nodes and sends an email on success and on failure with the execution log attached and inline.",
+    "notes": "Requires SMTP settings in `rundeck-config.properties`.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/jira-assigned-issue-step.yaml",
+    "job": "Jira: assigned issues (step)",
+    "description": "Checks the issues assigned to a user from a workflow step, without failing the job when there are none (`fail: false`).",
+    "notes": "Requires the Jira plugins.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/jira-check-issue-step.yaml",
+    "job": "Jira: check issue exists (step)",
+    "description": "Checks that a Jira issue exists from a workflow step.",
+    "notes": "Requires the Jira plugins.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/jira-comment-issue-notification.yaml",
+    "job": "Jira: comment issue (notification)",
+    "description": "Adds a comment to an existing Jira issue when the job succeeds, through the Jira *comment issue* notification.",
+    "notes": "Requires the Jira plugins.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/jira-comment-issue-step.yaml",
+    "job": "Jira: comment issue (step)",
+    "description": "Comments on a Jira issue from a workflow step, with the job ID and name, using its own Jira URL, login and token from Key Storage.",
+    "notes": "Requires the Jira plugins.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/jira-create-issue-notification.yaml",
+    "job": "Jira: create issue (notification)",
+    "description": "Creates a Jira issue (Task) when the job succeeds, through the Jira *create issue* notification.",
+    "notes": "Requires the Jira plugins and their Jira URL and credentials in the project or framework configuration.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/jira-create-issue-step.yaml",
+    "job": "Jira: create issue (step)",
+    "description": "Creates a Jira issue from a workflow step.",
+    "notes": "Requires the Jira plugins.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/jira-get-issue-step.yaml",
+    "job": "Jira: get issue (step)",
+    "description": "Reads a Jira issue and prints it as JSON from a workflow step.",
+    "notes": "Requires the Jira plugins.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/jira-update-issue-step.yaml",
+    "job": "Jira: transition issue (step)",
+    "description": "Moves a Jira issue to another status (transition) and sets a resolution from a workflow step.",
+    "notes": "Requires the Jira plugins.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/servicenow-incident-view.yaml",
+    "job": "ServiceNow: view incident",
+    "description": "Reads a ServiceNow incident by number with the Enterprise ServiceNow *Incident View* step.",
+    "notes": "Requires the ServiceNow plugin and its instance URL and credentials.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
+    "file": "jobs/integrations/waitfor-ping.yaml",
+    "job": "Wait for host (ping)",
+    "description": "Lists the working directory, then pings a host from the node until it answers (every 5 s, up to 3 tries) with the WaitFor plugin's ping step.",
+    "notes": "Requires the WaitFor plugin.",
+    "source": "own",
+    "upstream": ""
   }
 ]

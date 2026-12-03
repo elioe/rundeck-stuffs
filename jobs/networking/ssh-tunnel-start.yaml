@@ -1,0 +1,14 @@
+- name: "Start SSH tunnel"
+  group: "SSH_Tunnel"
+  description: "Opens a background SOCKS proxy (-D 127.0.0.1:1234) through a bastion host with an SSH control master (ControlPath), so other jobs can reuse it."
+  uuid: 8ca5ed21-2a47-430a-8267-8fa412fe08d8
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - exec: "ssh -i ~/.ssh/bastion-key.pem -o \"ControlMaster=auto\" -o \"ControlPersist=no\" -o \"ControlPath=~/.ssh/ssh-%r@%h:%p\" -CfNq -D 127.0.0.1:1234 ec2-user@bastion.example.com && echo \"Tunnel is open\""
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

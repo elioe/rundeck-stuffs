@@ -1,0 +1,35 @@
+- name: "Call API using server URL"
+  description: "Reads grails.serverURL from rundeck-config.properties, exports it as export.grail, and uses it to call the API (/executions/running) with a token from a secure option."
+  uuid: c6a90287-ca34-4f84-ac3f-2004f218138b
+  loglevel: INFO
+  executionEnabled: true
+  options:
+    - name: api_token
+      storagePath: keys/example/api_token
+      secure: true
+      valueExposed: true
+      hidden: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - script: |-
+          #! /bin/bash
+          cat /etc/rundeck/rundeck-config.properties | grep 'grails.server' | awk -F'=' '{print$2}'
+        plugins:
+          LogFilter:
+            - type: key-value-data
+              config:
+                regex: "^*(.+)$"
+                name: grail
+                logData: "true"
+      - type: export-var
+        nodeStep: false
+        configuration:
+          value: "${data.grail*}"
+          group: export
+          export: grail
+      - exec: "curl -X GET -H X-Rundeck-Auth-Token:${option.api_token} ${export.grail}/api/14/project/*/executions/running"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

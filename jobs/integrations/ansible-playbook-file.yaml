@@ -1,0 +1,22 @@
+- name: "Ansible playbook (file)"
+  group: "Ansible"
+  description: "Runs an Ansible playbook file from the Rundeck server with the Ansible Playbook workflow step, without become and without limiting to the job's nodes."
+  uuid: 565c0747-4708-4c36-a956-f087d99f3a2a
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - type: com.batix.rundeck.plugins.AnsiblePlaybookWorkflowStep
+        nodeStep: false
+        configuration:
+          ansible-base-dir-path: /etc/ansible/
+          ansible-become: "false"
+          ansible-disable-limit: "true"
+          ansible-playbook: /etc/ansible/playbooks/play-test.yaml
+          ansible-ssh-passphrase-option: option.password
+          ansible-ssh-use-agent: "false"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

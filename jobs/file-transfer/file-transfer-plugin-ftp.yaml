@@ -1,0 +1,34 @@
+- name: "FTP file transfer"
+  group: "File_Transfer"
+  description: "Transfers a file between two FTP endpoints with the Enterprise File Transfer step, using passwords from Key Storage for source and destination."
+  uuid: 5fd7d713-66fc-4ac2-92f9-44da108cd187
+  loglevel: INFO
+  executionEnabled: true
+  nodefilters:
+    filter: "tags: linux"
+  nodesSelectedByDefault: true
+  dispatch:
+    threadcount: 1
+    keepgoing: false
+    rankOrder: ascending
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - type: filetransfer
+        nodeStep: true
+        configuration:
+          sourceURLString: "ftp://source.example.local/files/file_test.sh"
+          sourceUsername: ftpuser
+          sourceAuthentication: password
+          sourcePassword: keys/ftp/source_password
+          destURLString: "ftp://dest.example.local/incoming"
+          destUsername: ftpuser
+          destAuthentication: password
+          destPassword: keys/ftp/dest_password
+          backupDestinationFile: "false"
+          backupSourceFile: "false"
+          deleteFile: "false"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

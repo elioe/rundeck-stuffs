@@ -1,0 +1,32 @@
+- name: "Copy files by pattern"
+  group: "File_Transfer"
+  description: "Copies the files that match a pattern (file_*.txt by default) from a source folder to a destination folder on the node."
+  uuid: 1c2e0b28-aa86-41bc-b42c-c9f3b2b399af
+  loglevel: INFO
+  executionEnabled: true
+  nodefilters:
+    filter: "tags: linux"
+  nodesSelectedByDefault: true
+  dispatch:
+    threadcount: 1
+    keepgoing: false
+    rankOrder: ascending
+  options:
+    - name: file_dest
+      value: /tmp
+    - name: sshPassword
+      required: true
+      secure: true
+    - name: file_pattern
+      value: "file_*.txt"
+    - name: file_source
+      value: /tmp/source
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - exec: echo This is a Test
+      - exec: "cp -f ${option.file_source}/${option.file_pattern} ${option.file_dest}"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

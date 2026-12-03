@@ -1,0 +1,28 @@
+- name: "Ansible module (ping)"
+  group: "Ansible"
+  description: "Runs a single Ansible module (ping) with the Ansible Module workflow step."
+  uuid: 0d358d9d-cac0-418d-b416-e37f74c7f859
+  loglevel: INFO
+  executionEnabled: true
+  nodefilters:
+    filter: "tags: linux"
+  nodesSelectedByDefault: true
+  dispatch:
+    threadcount: 1
+    keepgoing: false
+    rankOrder: ascending
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - type: com.batix.rundeck.plugins.AnsibleModuleWorkflowStep
+        nodeStep: false
+        configuration:
+          ansible-base-dir-path: /etc/ansible
+          ansible-become: "false"
+          ansible-module: ping
+          ansible-ssh-passphrase-option: option.password
+          ansible-ssh-use-agent: "false"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

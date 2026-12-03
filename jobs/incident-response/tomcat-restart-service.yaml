@@ -1,0 +1,36 @@
+- name: Restart_Service
+  group: Platform_Repair/Tomcat
+  description: "Restarts Tomcat by calling Stop_Service and Start_Service, with an optional PagerDuty note."
+  uuid: 7efa0cdd-d49a-4389-a216-1f12954a3526
+  loglevel: INFO
+  executionEnabled: true
+  options:
+    - name: pd_api_key
+      storagePath: keys/pd/api_key
+      secure: true
+      valueExposed: true
+      hidden: true
+    - name: pd_incident_id
+  sequence:
+    keepgoing: false
+    strategy: ruleset
+    commands:
+      - type: pd-note-step
+        nodeStep: false
+        configuration:
+          api_token: "${option.pd_api_key}"
+          email: "automation@example.com"
+          incident_id: "${option.pd_incident_id}"
+          note: "Restarting Tomcat: ${job.url}#show"
+      - jobref:
+          name: Stop_Service
+          group: Platform_Repair/Tomcat
+      - jobref:
+          name: Start_Service
+          group: Platform_Repair/Tomcat
+    pluginConfig:
+      WorkflowStrategy:
+        ruleset:
+          rules: |-
+            [*] run-in-sequence
+            [1] unless:!option.pd_incident_id

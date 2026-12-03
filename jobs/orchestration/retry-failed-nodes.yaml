@@ -1,0 +1,26 @@
+- name: "Retry failed nodes"
+  group: "Orchestration"
+  description: "Runs on all nodes in parallel (10 threads, keep going) with job retry set to 2 and the Enterprise Retry Failed Nodes execution lifecycle plugin, so retries only target the nodes that failed."
+  uuid: e08d6840-ba59-4a15-b63f-1eac2f8fac7a
+  loglevel: INFO
+  executionEnabled: true
+  retry: "2"
+  nodefilters:
+    filter: ".*"
+  nodesSelectedByDefault: true
+  dispatch:
+    threadcount: 10
+    keepgoing: true
+    rankOrder: ascending
+  sequence:
+    keepgoing: true
+    strategy: node-first
+    commands:
+      - exec: env
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}
+  plugins:
+    ExecutionLifecycle:
+      Retry-Failed-Nodes:
+        enabled: "true"

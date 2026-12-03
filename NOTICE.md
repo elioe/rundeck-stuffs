@@ -23,6 +23,16 @@ The files under `jobs/` were copied from the source repositories at the commits 
 
 Everything else (steps, options, plugins and UUIDs) is identical to the original.
 
+## Jobs from the owner's labs (`Source: Own lab`)
+
+These jobs were rebuilt from the H2 databases of local Rundeck test instances (Rundeck 3.0–3.4) into YAML job definitions, then generalized before publishing:
+
+- Project names, job groups and issue keys tied to customers, colleagues or support cases were replaced with neutral names (`Ansible`, `Jira`, `File_Transfer`, `OPS-1`, …).
+- Credentials were removed: an AWS access key ID, SMB and SSH passwords and API tokens written in steps were replaced with options backed by Key Storage (`keys/example/…`, `keys/aws/…`) or `CHANGE_ME_*` placeholders.
+- Personal and internal values (email addresses, Atlassian site, private IPs, hostnames, local paths, SSH key file names) were replaced with `example.com`, `192.0.2.x` (documentation range), `tags: linux` node filters and generic paths.
+- Two job references in the incident-response set pointed at a group that did not exist (`Tomcat`, `Platform_Repair_Tomcat`); they were fixed to `Platform_Repair/Tomcat`.
+- Trivial jobs (single `ls`/`env`/`echo` steps) and duplicates were not published.
+
 ## rundeck-infra/ and scripts/
 
 Copied from [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/tree/1cd8ffd0c83295f91b172654476f7a76ee62501f) (`Docker/`, `Kubernetes/`, `Scripts/`) with these changes:

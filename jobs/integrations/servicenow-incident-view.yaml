@@ -1,0 +1,17 @@
+- name: "ServiceNow: view incident"
+  group: "ServiceNow"
+  description: "Reads a ServiceNow incident by number with the Enterprise ServiceNow *Incident View* step."
+  uuid: 4e882e74-b7fa-4905-a5c9-bb7dfd228676
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - type: Service-Now-Incident-View
+        nodeStep: false
+        configuration:
+          id: INC0010002
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

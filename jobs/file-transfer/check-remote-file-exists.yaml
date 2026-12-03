@@ -1,0 +1,57 @@
+- name: "Check remote file exists"
+  group: "File_Transfer"
+  description: "Checks over SSH (sshpass) whether a file exists on a remote host, captures the result with a key-value log filter and exports it; the error handler reports a missing file."
+  uuid: c86d1f65-3651-4cf2-927d-2702d762c8f7
+  loglevel: INFO
+  executionEnabled: true
+  options:
+    - name: host
+      required: true
+    - name: ssh_user
+      required: true
+    - name: ssh_password
+      storagePath: keys/example/ssh_password
+      secure: true
+      valueExposed: true
+      hidden: true
+    - name: file
+      required: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - script: |-
+          #!/bin/bash
+
+          USE_IP="-o StrictHostKeyChecking=no ${RD_OPTION_SSH_USER}@${RD_OPTION_HOST}"
+
+          FILE_NAME=${RD_OPTION_FILE}
+
+          SSH_PASS="sshpass -p ${RD_OPTION_SSH_PASSWORD}"
+
+          if $SSH_PASS ssh $USE_IP stat $FILE_NAME \> /dev/null 2\>\&1
+                      then
+                              echo "Yes File exists"
+                      else
+                              echo "File does not exist"
+
+          fi
+        plugins:
+          LogFilter:
+            - type: key-value-data
+              config:
+                invalidKeyPattern: "\\s|\\$|\\{|\\}|\\\\"
+                logData: "true"
+                regex: "^.*(Yes)(.*)$"
+      - description: "This step Exports the captured data to the \"global variable group\" "
+        type: export-var
+        nodeStep: false
+        configuration:
+          export: "Yes"
+          group: export
+          value: "${data.Yes*}"
+        errorhandler:
+          exec: echo File not exists
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

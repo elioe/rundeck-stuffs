@@ -1,0 +1,24 @@
+- name: "Check port from bastion"
+  group: "SSH_Tunnel"
+  description: "From a bastion node, checks with nc -z (10 s timeout) whether a Windows server answers on the given port (for example 5985/5986 for WinRM)."
+  uuid: 3e37906c-2d87-4a13-be83-efb5e301d408
+  loglevel: INFO
+  executionEnabled: true
+  nodefilters:
+    filter: "name: bastion"
+  nodesSelectedByDefault: true
+  dispatch:
+    threadcount: 1
+    keepgoing: false
+    rankOrder: ascending
+  options:
+    - name: port
+      required: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - exec: "nc -zvw10 windows-server ${option.port}"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

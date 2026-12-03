@@ -1,0 +1,26 @@
+- name: "Ansible playbook (node step)"
+  group: "Ansible"
+  description: "Runs a playbook (/etc/ansible/date.yml) per node with the Ansible Playbook node step, for projects that use the Ansible resource model."
+  uuid: 6fc02973-54c8-4676-80d1-75c1b997651b
+  loglevel: INFO
+  executionEnabled: true
+  nodefilters:
+    filter: "tags: linux"
+  nodesSelectedByDefault: true
+  dispatch:
+    threadcount: 1
+    keepgoing: false
+    rankOrder: ascending
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - type: com.batix.rundeck.plugins.AnsiblePlaybookWorflowNodeStep
+        nodeStep: true
+        configuration:
+          ansible-base-dir-path: /etc/ansible/
+          ansible-playbook: /etc/ansible/date.yml
+          ansible-become: "false"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

@@ -1,0 +1,24 @@
+- name: Stop_Service
+  group: Platform_Repair/Tomcat
+  description: "Stops the service named in the node attribute service on the nodes tagged service: tomcat."
+  uuid: 1a3c0090-e4d0-47fd-a6f0-b206cc095cac
+  loglevel: INFO
+  executionEnabled: true
+  nodefilters:
+    filter: "service: tomcat"
+  nodesSelectedByDefault: true
+  dispatch:
+    threadcount: 1
+    keepgoing: false
+    rankOrder: ascending
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - description: stopping-Tomcat-service
+        exec: "sudo service ${node.service} stop "
+      - description: stopping-Tomcat-service
+        exec: "echo \"Stopped ${node.service}\""
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

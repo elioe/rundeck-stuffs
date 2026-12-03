@@ -1,0 +1,18 @@
+- name: "Jira: check issue exists (step)"
+  group: "Jira"
+  description: "Checks that a Jira issue exists from a workflow step."
+  uuid: 71dcf65e-7e47-46d0-9ab2-0c7d3cb3610a
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - exec: echo Testing
+      - type: jira-check-issue
+        nodeStep: false
+        configuration:
+          issueKey: OPS-1
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

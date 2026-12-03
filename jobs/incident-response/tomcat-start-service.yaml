@@ -1,0 +1,24 @@
+- name: Start_Service
+  group: Platform_Repair/Tomcat
+  description: "Starts the service named in the node attribute service on the nodes tagged service: tomcat, in the background."
+  uuid: d0cde2e8-a0e3-4d29-ace3-2a553e09842e
+  loglevel: INFO
+  executionEnabled: true
+  nodefilters:
+    filter: "service: tomcat"
+  nodesSelectedByDefault: true
+  dispatch:
+    threadcount: 1
+    keepgoing: false
+    rankOrder: ascending
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - description: starting-Tomcat-service
+        script: |-
+          sudo service @node.service@ start &>/dev/null & 
+          echo "Starting @node.service@"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

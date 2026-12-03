@@ -1,0 +1,79 @@
+- name: "Capture ERROR string and fail"
+  group: "Error_Handling"
+  description: "Fuller version of capture-error-log-and-fail: a script prints an ERROR line, a key-value log filter captures it, export-var makes it global (its error handler reports when nothing was captured), a step prints the values, and a ruleset runs flow-control to fail the job only if an error was found."
+  uuid: 8aeccf97-1550-450f-9493-e42d8fb1d855
+  loglevel: INFO
+  executionEnabled: true
+  options:
+    - name: error
+      values:
+        - ERROR
+  sequence:
+    keepgoing: true
+    strategy: ruleset
+    commands:
+      - description: "This step represents the required script ( ERROR message is simulated ) "
+        script: |-
+          echo Start script....
+
+          dir
+
+          echo ..Script continues...
+
+          echo @option.error@ This is an error message
+
+          pwd
+
+          echo ...script goes on.....
+
+          pwd
+
+          whoami
+
+          echo blahblah
+
+          echo ..Script End OK
+        plugins:
+          LogFilter:
+            - type: key-value-data
+              config:
+                logData: "true"
+                regex: "^.*(ERROR)(.*)$"
+      - description: "This step Exports the captured data to the \"global variable group\"  - NOTE: if this export fails due to NO ERRORS CAPTURED, a message is displayed using the 'Error Handler'"
+        type: export-var
+        nodeStep: false
+        configuration:
+          export: ERROR
+          group: export
+          value: "${data.ERROR*}"
+        errorhandler:
+          exec: echo NO ERROR WAS FOUND
+      - description: "(REF) Prints Values . Note: if no error is found, these variables are NOT set."
+        exec: "echo \"These are the variables: \" ${export.ERROR} ${data.ERROR}"
+      - description: This step forces the Job to FAIL if an error is found in the Script Output
+        type: flow-control
+        nodeStep: false
+        configuration:
+          fail: "true"
+          halt: "true"
+          status: JOB FAILS.  AN ERROR HAS BEEN DETECTED
+    pluginConfig:
+      WorkflowStrategy:
+        ruleset:
+          rules: |-
+            [*] run-in-sequence
+
+            # STEP 1 is is the Original Script.
+            # Key Value Data is uded to capture the "ERROR" value 
+
+            # if necessary, performs any required steps BEFORE or AFTER the script
+            [1] run-at-start
+
+            # Step 2 exports variable to the "Global Variable Group"
+            [2] run-after:1
+
+            # step 3 is just an echo of the 'datae' and 'export' values
+            [3] run-after:2  
+
+            # If an "ERROR" message is present in Script Output, the Job should FAIL  ( works only in 3.1.0 -> )
+            [4] run-after:3 if:export.ERROR==export.ERROR

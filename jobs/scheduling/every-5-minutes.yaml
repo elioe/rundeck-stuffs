@@ -1,0 +1,27 @@
+- name: "Every 5 minutes"
+  description: "Runs every 5 minutes (cron 0 0/5 * 1/1 * ? *) on the Linux nodes."
+  uuid: 1bfb2ea4-2768-4328-8fc4-9a35c8fb2247
+  loglevel: INFO
+  executionEnabled: true
+  nodefilters:
+    filter: "tags: linux"
+  nodesSelectedByDefault: true
+  dispatch:
+    threadcount: 1
+    keepgoing: false
+    rankOrder: ascending
+  schedule:
+    time:
+      hour: "*"
+      minute: 0/5
+      seconds: "0"
+    month: "*"
+    year: "*"
+    dayofmonth:
+      day: 1/1
+  scheduleEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - exec: "echo \" Hello + Test Importing\""

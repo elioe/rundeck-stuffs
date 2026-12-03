@@ -1,0 +1,24 @@
+- name: "S3 move file"
+  group: "File_Transfer"
+  description: "Moves a local file from the node to an S3 bucket with the AWS CLI S3 mv node step."
+  uuid: 9ba60ae8-3c49-45a4-9074-d9f523518c82
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - type: aws-cli-s3-mv-step
+        nodeStep: true
+        configuration:
+          access_key: CHANGE_ME_ACCESS_KEY_ID
+          default_region: us-east-2
+          destination: "s3://my-bucket/"
+          dryrun: "false"
+          quiet: "false"
+          recursive: "false"
+          secret_access_key: keys/aws/secret_access_key
+          source: /tmp/file-to-upload
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

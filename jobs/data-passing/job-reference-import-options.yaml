@@ -1,0 +1,28 @@
+- name: "Job reference with imported options"
+  group: "Job_Reference"
+  description: "Prints the nombre option, then calls child-job as a node step with import options, so the child receives the same option value without passing arguments."
+  uuid: e19fe00f-ce1b-479e-bba1-2c38f04cb936
+  loglevel: INFO
+  executionEnabled: true
+  nodefilters:
+    filter: "tags: linux"
+  nodesSelectedByDefault: true
+  dispatch:
+    threadcount: 1
+    keepgoing: false
+    rankOrder: ascending
+  options:
+    - name: nombre
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - exec: "echo \"My name is: ${option.nombre}\""
+      - jobref:
+          name: child-job
+          group: Job_Reference
+          nodeStep: true
+          importOptions: true
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

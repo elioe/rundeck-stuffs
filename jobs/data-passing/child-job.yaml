@@ -1,0 +1,16 @@
+- name: child-job
+  group: "Job_Reference"
+  description: "Child job that prints the nombre option it receives from Job reference with imported options."
+  uuid: a1a39ef1-be01-45e1-954d-729a7a3c43a5
+  loglevel: INFO
+  executionEnabled: true
+  options:
+    - name: nombre
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - script: "echo @option.nombre@"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

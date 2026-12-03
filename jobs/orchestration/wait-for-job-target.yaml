@@ -1,0 +1,25 @@
+- name: job1
+  group: "Wait_For_Job"
+  description: "Target job for Wait for job: prints a message."
+  uuid: 41f92e17-c6e5-4d76-be1a-b3df4e608974
+  loglevel: INFO
+  executionEnabled: true
+  multipleExecutions: true
+  schedule:
+    time:
+      hour: "*"
+      minute: 0/1
+      seconds: "0"
+    month: "*"
+    year: "*"
+    dayofmonth:
+      day: 1/1
+  scheduleEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - exec: "echo this is a test "
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

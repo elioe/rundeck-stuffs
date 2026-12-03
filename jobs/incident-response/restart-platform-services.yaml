@@ -1,0 +1,48 @@
+- name: Restart_Platform_Services
+  group: Platform_Repair
+  description: "Repair runbook that PagerDuty can trigger: notes the start on the incident, restarts Tomcat (Restart_Service), re-checks with Service Status and notes the result."
+  uuid: d76f7b85-e17c-450c-a2ac-5098058d9253
+  loglevel: INFO
+  executionEnabled: true
+  options:
+    - name: pd_api_key
+      storagePath: keys/pd/api_key
+      secure: true
+      valueExposed: true
+      hidden: true
+    - name: pd_incident_id
+  sequence:
+    keepgoing: false
+    strategy: ruleset
+    commands:
+      - description: Update PagerDuty Start
+        type: pd-note-step
+        nodeStep: false
+        configuration:
+          api_token: "${option.pd_api_key}"
+          email: "automation@example.com"
+          incident_id: "${option.pd_incident_id}"
+          note: "Restarting Services: ${job.url}#show"
+      - description: restart-tomcat
+        jobref:
+          name: Restart_Service
+          group: Platform_Repair/Tomcat
+      - jobref:
+          name: Service Status
+          group: Platform_Diagnostics
+          importOptions: true
+      - description: Update PagerDuty Finished
+        type: pd-note-step
+        nodeStep: false
+        configuration:
+          api_token: "${option.pd_api_key}"
+          email: "automation@example.com"
+          incident_id: "${option.pd_incident_id}"
+          note: "[Rundeck] Service restart complete: ${job.url}#show"
+    pluginConfig:
+      WorkflowStrategy:
+        ruleset:
+          rules: |-
+            [1] unless:!option.pd_incident_id
+            [*] run-in-sequence
+            [4] unless:!option.pd_incident_id

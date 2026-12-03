@@ -1,0 +1,48 @@
+- name: Service Status
+  group: Platform_Diagnostics
+  description: "Checks a service on every node with sudo service <name> status, where the service name comes from the node attribute service. Highlights running/not running in green/red and shows a progress badge per node."
+  uuid: 7917bd9c-7418-4339-a4a4-00220ff516a7
+  loglevel: INFO
+  executionEnabled: true
+  nodefilters:
+    filter: ".*"
+    filterExclude: "name: rundeck-server"
+  nodesSelectedByDefault: true
+  dispatch:
+    threadcount: 1
+    keepgoing: false
+    rankOrder: ascending
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - script: |-
+          sudo service @node.service@ status > /dev/null 2>&1
+
+          if [ $? -eq 0 ]
+          then
+            echo "@node.service@ is running on server @node.name@"
+          else
+            echo "@node.service@ is not running on server @node.name@"
+          fi
+    pluginConfig:
+      LogFilter:
+        - type: highlight-output
+          config:
+            fgcolor: green
+            mode: bold
+            regex: "^.*(is\\srunning).*$"
+        - type: highlight-output
+          config:
+            fgcolor: red
+            mode: bold
+            regex: "^.*(is\\snot\\srunning).*$"
+        - type: progress-badges
+          config:
+            color: Green
+            doNothing: "false"
+            mute: "true"
+            regex: "^.*(is\\srunning).*$"
+            text: "status of service <b>${node.service}</b> on ${node.name}"
+      WorkflowStrategy:
+        node-first: {}

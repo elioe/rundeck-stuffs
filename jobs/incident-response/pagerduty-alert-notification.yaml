@@ -1,0 +1,39 @@
+- name: PagerDuty_Alert
+  group: PD_Notifications
+  description: "Sends a PagerDuty event (trigger, severity critical, dedupe key Platform) through a job notification, with the integration key read from Key Storage. Used to simulate an incident."
+  uuid: da666eb0-7f74-4af3-813a-d6c7a2b84612
+  loglevel: INFO
+  executionEnabled: true
+  options:
+    - name: pd_integration_key
+      storagePath: keys/pd/integration_key
+      secure: true
+      valueExposed: true
+      hidden: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - exec: "true"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}
+  notification:
+    onfailure:
+      PagerDutyEventNotification:
+        action: trigger
+        dedupe_key: Platform
+        images: "https://www.rundeck.com/hubfs/icon-rundeck.svg"
+        payload_severity: critical
+        payload_source: "${job.name}"
+        payload_summary: Error detected in Platform
+        service_key: "${option.pd_integration_key}"
+    onsuccess:
+      PagerDutyEventNotification:
+        action: trigger
+        dedupe_key: Platform
+        images: "https://www.rundeck.com/hubfs/icon-rundeck.svg"
+        payload_severity: critical
+        payload_source: "${job.name}"
+        payload_summary: Error detected in Platform
+        service_key: "${option.pd_integration_key}"

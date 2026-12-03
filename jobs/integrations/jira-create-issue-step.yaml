@@ -1,0 +1,21 @@
+- name: "Jira: create issue (step)"
+  group: "Jira"
+  description: "Creates a Jira issue from a workflow step."
+  uuid: 6a77d286-390d-4ce7-bbbe-38a4c60a0463
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - exec: echo Testing
+      - type: jira-create-issue
+        nodeStep: false
+        configuration:
+          description: Testing Jira 8
+          project: OPS
+          summary: This is a Testing 8
+          type: Task
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

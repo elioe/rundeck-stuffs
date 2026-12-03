@@ -1,0 +1,29 @@
+- name: "Long running counter"
+  description: "Counts from 1 to 180, one number per second (3 minutes). Handy to test kill, timeouts, live log streaming and concurrent executions. Has a disabled every-5-minutes schedule."
+  uuid: fbca8e49-f6a9-49da-b168-f54e9caeac53
+  loglevel: INFO
+  executionEnabled: true
+  schedule:
+    time:
+      hour: "*"
+      minute: "*/5"
+      seconds: "0"
+    month: "*"
+    year: "*"
+    weekday:
+      day: "*"
+  scheduleEnabled: false
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - script: |-
+          #!/bin/bash
+          for (( c=1; c<=180; c++ ))
+          do  
+            echo "Count - $c"
+            sleep 1
+          done
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

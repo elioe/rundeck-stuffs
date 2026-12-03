@@ -1,0 +1,22 @@
+- name: "Jira: comment issue (step)"
+  group: "Jira"
+  description: "Comments on a Jira issue from a workflow step, with the job ID and name, using its own Jira URL, login and token from Key Storage."
+  uuid: f67ee09a-53a9-4c0d-986b-461ce437dd18
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - exec: echo Testing
+      - type: jira-comment-issue-step
+        nodeStep: false
+        configuration:
+          auth_token: keys/jira/api_token
+          issueKey: OPS-1
+          login: "automation@example.com"
+          message: "${job.id} ${job.name}"
+          url: "https://your-domain.atlassian.net/"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

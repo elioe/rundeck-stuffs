@@ -1,0 +1,22 @@
+- name: "Jira: create issue (notification)"
+  group: "Jira"
+  description: "Creates a Jira issue (Task) when the job succeeds, through the Jira *create issue* notification."
+  uuid: 368b030e-f3d8-4194-aceb-5884b7171307
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - exec: echo testing Jira SaaS
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}
+  notification:
+    onsuccess:
+      jira-create-issue-notif:
+        assignee: automation-user
+        description: This is a Testing of Jira
+        project: OPS
+        summary: Tesing
+        type: Task

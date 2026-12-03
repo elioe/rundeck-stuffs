@@ -1,0 +1,26 @@
+- name: "Ansible playbook (inline)"
+  group: "Ansible"
+  description: "Runs an inline Ansible playbook (ping on the centos hosts) written directly in the step configuration."
+  uuid: 7f248f54-50f3-43a9-aecc-a30e05050a65
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - type: com.batix.rundeck.plugins.AnsiblePlaybookInlineWorkflowStep
+        nodeStep: false
+        configuration:
+          ansible-base-dir-path: /etc/ansible
+          ansible-become: "false"
+          ansible-disable-limit: "true"
+          ansible-playbook-inline: |-
+            - hosts:
+                - centos
+              tasks:
+                - action: ping
+          ansible-ssh-passphrase-option: option.password
+          ansible-ssh-use-agent: "false"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

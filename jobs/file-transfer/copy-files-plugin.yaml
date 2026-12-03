@@ -1,0 +1,27 @@
+- name: "Copy files to nodes"
+  group: "File_Transfer"
+  description: "Copies a folder from the Rundeck server to the nodes recursively with the built-in copyfile node step."
+  uuid: ba86435c-b905-4870-922d-8aa49e5000b3
+  loglevel: INFO
+  executionEnabled: true
+  nodefilters:
+    filter: "tags: linux"
+  nodesSelectedByDefault: true
+  dispatch:
+    threadcount: 1
+    keepgoing: false
+    rankOrder: ascending
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - type: copyfile
+        nodeStep: true
+        configuration:
+          sourcePath: "/var/rundeck/files/*"
+          destinationPath: /tmp/copied_files/
+          recursive: "true"
+          echo: "true"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

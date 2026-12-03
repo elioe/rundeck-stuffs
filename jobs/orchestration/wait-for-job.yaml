@@ -1,0 +1,26 @@
+- name: "Wait for job"
+  group: "Wait_For_Job"
+  description: "Waits until job1 has a Succeeded execution (checks every 10 s, up to 10 times) and halts otherwise, then continues. Uses the Enterprise *Wait for Job* step."
+  uuid: 54b95f64-85d6-42b4-876b-ffe7c5d7f74e
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - type: wait-for-job
+        nodeStep: false
+        configuration:
+          jobName: job1
+          jobUUID: 41f92e17-c6e5-4d76-be1a-b3df4e608974
+          executionState: Succeeded
+          condition: Equals
+          maxtry: "10"
+          interval: 10s
+          next: Halt
+          atLeastOne: "false"
+          running: "true"
+      - exec: echo wait ready
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

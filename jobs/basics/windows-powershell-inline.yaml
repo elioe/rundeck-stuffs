@@ -1,0 +1,26 @@
+- name: "Windows PowerShell inline script"
+  group: "Windows"
+  description: "Runs a command and an inline PowerShell script (scriptInterpreter: powershell, .ps1 extension) on a Windows node through the Py-WinRM node executor."
+  uuid: 043b4df9-d7f2-45f8-b3ee-9702dc9d198d
+  loglevel: INFO
+  executionEnabled: true
+  nodefilters:
+    filter: "osFamily: windows"
+  nodesSelectedByDefault: true
+  dispatch:
+    threadcount: 1
+    keepgoing: false
+    rankOrder: ascending
+  options:
+    - name: myname
+  sequence:
+    keepgoing: true
+    strategy: node-first
+    commands:
+      - exec: echo hola
+      - script: echo bye
+        scriptInterpreter: powershell
+        fileExtension: ps1
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

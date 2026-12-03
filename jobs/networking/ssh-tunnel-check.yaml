@@ -1,0 +1,14 @@
+- name: "Check SSH tunnel"
+  group: "SSH_Tunnel"
+  description: "Checks through the SSH control socket that the tunnel opened by Start SSH tunnel is still up."
+  uuid: 956ee87a-7a42-4313-9a8d-76501c7593fa
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - exec: "ssh -o \"ControlPath=~/.ssh/ssh-%r@%h:%p\" -O check ec2-user@bastion.example.com && echo \"Tunnel is still open\""
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

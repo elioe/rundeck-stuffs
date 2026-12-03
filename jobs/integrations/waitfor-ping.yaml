@@ -1,0 +1,28 @@
+- name: "Wait for host (ping)"
+  group: "Notifications"
+  description: "Lists the working directory, then pings a host from the node until it answers (every 5 s, up to 3 tries) with the WaitFor plugin's ping step."
+  uuid: 0e680f10-b373-4d2a-83c2-ec1d435ef737
+  loglevel: INFO
+  executionEnabled: true
+  nodefilters:
+    filter: "tags: linux"
+  nodesSelectedByDefault: true
+  dispatch:
+    threadcount: 1
+    keepgoing: false
+    rankOrder: ascending
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - exec: ls -lrt
+      - description: ping by nixy
+        type: nixy-waitfor-ping
+        nodeStep: true
+        configuration:
+          host: "192.0.2.10"
+          interval: "5"
+          maxtry: "3"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

@@ -1,0 +1,56 @@
+- name: Service diagnostics
+  group: Platform_Diagnostics
+  description: "L2 diagnostics runbook: adds a note to the PagerDuty incident, then runs Service Status against the MySQL, Tomcat and SSH nodes (filtered by the service node attribute)."
+  uuid: 5e785f0c-633d-4281-9ded-30b933c8d2a0
+  loglevel: INFO
+  executionEnabled: true
+  options:
+    - name: pd_api_key
+      storagePath: keys/pd/api_key
+      secure: true
+      valueExposed: true
+      hidden: true
+    - name: pd_incident_id
+  sequence:
+    keepgoing: false
+    strategy: ruleset
+    commands:
+      - type: pd-note-step
+        nodeStep: false
+        configuration:
+          api_token: "${option.pd_api_key}"
+          email: "automation@example.com"
+          incident_id: "${option.pd_incident_id}"
+          note: "Gathering diagnostics: ${job.url}#output"
+      - description: review-db-status
+        jobref:
+          name: Service Status
+          group: Platform_Diagnostics
+          nodefilters:
+            filter: "service:mysql"
+      - description: review-tomcat-status
+        jobref:
+          name: Service Status
+          group: Platform_Diagnostics
+          nodefilters:
+            filter: "service: tomcat"
+      - description: review-ssh-status
+        jobref:
+          name: Service Status
+          group: Platform_Diagnostics
+          nodefilters:
+            filter: "service: ssh"
+    pluginConfig:
+      WorkflowStrategy:
+        ruleset:
+          rules: |-
+            [1] unless:!option.pd_incident_id
+            [*] run-after:1
+      LogFilter:
+        - type: progress-badges
+          config:
+            color: Green
+            doNothing: "false"
+            mute: "true"
+            regex: is/srunning
+            text: Status

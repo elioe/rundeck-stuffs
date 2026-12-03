@@ -1,0 +1,19 @@
+- name: "Jira: get issue (step)"
+  group: "Jira"
+  description: "Reads a Jira issue and prints it as JSON from a workflow step."
+  uuid: 52d1bce8-8dc7-4ad2-b082-40a427295a9d
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - exec: echo Testing
+      - type: jira-get-issue
+        nodeStep: false
+        configuration:
+          issueKey: OPS-1
+          json display: "true"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

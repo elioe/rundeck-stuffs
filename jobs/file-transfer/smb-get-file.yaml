@@ -1,0 +1,37 @@
+- name: "SMB get file"
+  group: "File_Transfer"
+  description: "Downloads a file from an SMB share to each node with smbclient."
+  uuid: a6d7a8b7-1da4-43d6-be26-cd9c0937b202
+  loglevel: INFO
+  executionEnabled: true
+  nodefilters:
+    filter: ".*"
+  nodesSelectedByDefault: true
+  dispatch:
+    threadcount: 1
+    keepgoing: false
+    rankOrder: ascending
+  options:
+    - name: smb_server
+      required: true
+    - name: smb_share
+      required: true
+    - name: smb_user
+      required: true
+    - name: smb_password
+      storagePath: keys/example/smb_password
+      secure: true
+      valueExposed: true
+      hidden: true
+    - name: file
+      required: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - script: |-
+          #!/bin/bash
+          smbclient "//${RD_OPTION_SMB_SERVER}/${RD_OPTION_SMB_SHARE}/" -U"${RD_OPTION_SMB_USER}%${RD_OPTION_SMB_PASSWORD}" -c "get ${RD_OPTION_FILE}"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

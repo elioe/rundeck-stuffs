@@ -1,0 +1,27 @@
+- name: "File upload option"
+  description: "Shows every way to read a file option: $RD_OPTION_UPLOAD, $RD_FILE_UPLOAD, and the @file.upload@, @file.upload.fileName@ and @file.upload.sha@ script tokens."
+  uuid: a9bedf64-f73e-4fbc-b0d1-55778146098e
+  loglevel: INFO
+  executionEnabled: true
+  options:
+    - name: upload
+      type: file
+      required: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - script: |-
+          echo $RD_OPTION_UPLOAD
+          echo $RD_FILE_UPLOAD
+          echo
+          echo
+          echo 'start @ form vars'  
+          echo
+          echo @file.upload@
+          echo @file.upload.fileName@
+          echo @file.upload.sha@
+          echo
+          echo 'end of @ vars'
+
+      - exec: "echo ${file.upload}"

@@ -1,0 +1,18 @@
+- name: "Jira: comment issue (notification)"
+  group: "Jira"
+  description: "Adds a comment to an existing Jira issue when the job succeeds, through the Jira *comment issue* notification."
+  uuid: ae5dee6a-f921-4c77-baaa-ce323091b81b
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - exec: echo testing Jira SaaS
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}
+  notification:
+    onsuccess:
+      jira-comment-issue:
+        issue_key: OPS-1

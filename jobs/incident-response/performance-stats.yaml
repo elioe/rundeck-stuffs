@@ -1,0 +1,48 @@
+- name: Performance_Stats
+  group: Platform_Diagnostics
+  description: "Collects performance data from every node (vmstat, mpstat, free, sar -u, sar -n DEV) and posts a link to the execution as a note on the PagerDuty incident."
+  uuid: a8d03283-ec9c-4ee6-a6bc-01e54dbea7d5
+  loglevel: INFO
+  executionEnabled: true
+  nodefilters:
+    filter: ".*"
+  nodesSelectedByDefault: true
+  dispatch:
+    threadcount: 1
+    keepgoing: true
+    rankOrder: ascending
+  options:
+    - name: api_key
+      storagePath: keys/pd/api_key
+      secure: true
+      valueExposed: true
+      hidden: true
+    - name: pd_incident_id
+  sequence:
+    keepgoing: false
+    strategy: ruleset
+    commands:
+      - description: Update PagerDuty Incident
+        type: pd-note-step
+        nodeStep: false
+        configuration:
+          api_token: "${option.api_key}"
+          email: "automation@example.com"
+          incident_id: "${option.pd_incident_id}"
+          note: "Running performance_stats: ${job.url}#show"
+      - description: Report virtual memory statistics
+        exec: vmstat 1 5
+      - description: Report processors related statistics.
+        exec: mpstat -P ALL 1 2
+      - description: Display amount of free and used memory in the system
+        exec: "free -h "
+      - description: Report CPU utilization
+        exec: sar -u 1 5
+      - description: Display memory and network statistics
+        exec: sar -n DEV 1 3
+    pluginConfig:
+      WorkflowStrategy:
+        ruleset:
+          rules: |-
+            [1] unless:!option.pd_incident_id
+            [*] run-in-sequence

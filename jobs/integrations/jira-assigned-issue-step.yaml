@@ -1,0 +1,19 @@
+- name: "Jira: assigned issues (step)"
+  group: "Jira"
+  description: "Checks the issues assigned to a user from a workflow step, without failing the job when there are none (fail: false)."
+  uuid: 81dff979-643e-4072-930e-1face9afa303
+  loglevel: INFO
+  executionEnabled: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - exec: echo Testing
+      - type: jira-assigned-issue
+        nodeStep: false
+        configuration:
+          assignee: automation-user
+          fail: "false"
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}

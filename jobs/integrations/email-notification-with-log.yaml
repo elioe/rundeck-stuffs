@@ -1,0 +1,34 @@
+- name: "Email notification with log"
+  group: "Notifications"
+  description: "Runs a command on the nodes and sends an email on success and on failure with the execution log attached and inline."
+  uuid: 816c2087-c20c-4c4a-93f8-1ce9830881d8
+  loglevel: INFO
+  executionEnabled: true
+  nodefilters:
+    filter: "tags: linux"
+  nodesSelectedByDefault: true
+  dispatch:
+    threadcount: 1
+    keepgoing: false
+    rankOrder: ascending
+  sequence:
+    keepgoing: false
+    strategy: parallel
+    commands:
+      - exec: ls -lrt
+    pluginConfig:
+      WorkflowStrategy:
+        node-first: {}
+  notification:
+    onfailure:
+      email:
+        recipients: "ops@example.com"
+        subject: test notification
+        attachLog: true
+        attachLogInline: true
+    onsuccess:
+      email:
+        recipients: "ops@example.com"
+        subject: test notification
+        attachLog: true
+        attachLogInline: true
