@@ -1,7 +1,7 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Job de un solo paso (echo) usado como muestra de exportación de definiciones.</description>
+    <description>Single-step job (echo) used as a sample of exporting job definitions.</description>
     <executionEnabled>true</executionEnabled>
     <id>486d0dd3-a8ba-4278-8062-34c818b0c301</id>
     <loglevel>INFO</loglevel>

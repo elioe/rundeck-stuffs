@@ -7,7 +7,7 @@
       </options>
     </context>
     <defaultTab>nodes</defaultTab>
-    <description>Pese al nombre, no borra jobs: con la CLI rd deshabilita los jobs del proyecto cuyo nombre contiene la palabra de la opción contains y mata sus ejecuciones en curso.</description>
+    <description>Despite the name, it does not delete jobs: using the rd CLI it disables the project's jobs whose name contains the word given in option contains, and kills their running executions.</description>
     <executionEnabled>true</executionEnabled>
     <group>BulkActions</group>
     <id>d685fcf9-7a75-4fd8-9ead-1a6e475c35b1</id>

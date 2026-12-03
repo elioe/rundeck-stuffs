@@ -1,7 +1,7 @@
 <joblist>
   <job>
     <defaultTab>output</defaultTab>
-    <description>Job objetivo cuyo cron reescribe conditional-cron-updater. Está programado el primer domingo del mes a las 00:30 e imprime «It's working» con la fecha.</description>
+    <description>Target job whose schedule is rewritten by conditional-cron-updater. Scheduled for the first Sunday of the month at 00:30; prints "It's working" and the date.</description>
     <executionEnabled>true</executionEnabled>
     <group>ConditionalCron</group>
     <id>5569276c-b6c0-4c7f-a9f0-aaad31cd1f03</id>

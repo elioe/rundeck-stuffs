@@ -7,7 +7,7 @@
       </options>
     </context>
     <defaultTab>output</defaultTab>
-    <description>Limpieza de las pruebas de ACL: borra todas las ACL de sistema, elimina los proyectos project-* y restaura realm.properties desde el respaldo.</description>
+    <description>Cleanup for the ACL tests: deletes all system ACLs, removes the project-* projects and restores realm.properties from the backup.</description>
     <dispatch>
       <excludePrecedence>true</excludePrecedence>
       <keepgoing>false</keepgoing>

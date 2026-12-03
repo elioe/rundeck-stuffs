@@ -1,7 +1,7 @@
 <joblist>
   <job>
     <defaultTab>output</defaultTab>
-    <description>Hace GET a httpbin.org/json, convierte .slideshow a CSV con json-mapper (@csv) y escribe la cabecera y la fila en $HOME/output.csv con fin de línea CRLF.</description>
+    <description>GETs httpbin.org/json, converts .slideshow to CSV with json-mapper (@csv) and writes the header and row to $HOME/output.csv with CRLF line endings.</description>
     <executionEnabled>true</executionEnabled>
     <group>ApiCalls</group>
     <id>79bcc68b-0f1e-41db-b85d-a20087163ff1</id>

@@ -13,7 +13,7 @@
       </options>
     </context>
     <defaultTab>output</defaultTab>
-    <description>Igual que la variante original, pero las reglas comunes (nodos, jobs, keys compartidas) van en un único global.aclpolicy con group: [.*]. Por proyecto solo se sube la lectura del proyecto y su ruta de keys.</description>
+    <description>Same as the original variant, but the shared rules (nodes, jobs, shared keys) go into a single global.aclpolicy with group: [.*]. Per project it only uploads project read access and its key path.</description>
     <dispatch>
       <excludePrecedence>true</excludePrecedence>
       <keepgoing>false</keepgoing>

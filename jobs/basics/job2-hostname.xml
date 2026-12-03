@@ -1,7 +1,7 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Ejecuta hostname. Es idéntico a Job1 salvo por el UUID.</description>
+    <description>Runs hostname. Identical to Job1 except for the UUID.</description>
     <executionEnabled>true</executionEnabled>
     <id>3f166621-ef46-48b8-b985-0e37b4533ab1</id>
     <loglevel>INFO</loglevel>

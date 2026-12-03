@@ -6,7 +6,7 @@
       </options>
     </context>
     <defaultTab>nodes</defaultTab>
-    <description>Runbook de remediación de MariaDB con PagerDuty: revisa el servicio, consulta el incidente y deja notas, reinicia solo si no está active, espera el puerto 3306, valida con una consulta SQL y resuelve el incidente.</description>
+    <description>MariaDB remediation runbook with PagerDuty: checks the service, fetches the incident and adds notes, restarts only if the service is not active, waits for port 3306, validates with a SQL query and resolves the incident.</description>
     <dispatch>
       <excludePrecedence>true</excludePrecedence>
       <keepgoing>false</keepgoing>

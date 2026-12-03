@@ -1,7 +1,7 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Plantilla de importProjects.sh: ejecuta hostname y espera 5 ciclos de 1 minuto. Corre cada 5 minutos con un desfase YYYY que sustituye el script.</description>
+    <description>Template used by importProjects.sh: runs hostname and waits 5 cycles of 1 minute. Runs every 5 minutes with a YYYY offset that the script replaces.</description>
     <executionEnabled>true</executionEnabled>
     <loglevel>INFO</loglevel>
     <name>JobXXXX</name>

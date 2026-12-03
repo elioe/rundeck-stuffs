@@ -1,40 +1,40 @@
-# HTTP y API
+# HTTP & API
 
-Llamadas HTTP con el plugin HTTP Request, transformación de JSON y uso de la API de Rundeck.
+HTTP calls with the HTTP Request plugin, JSON transformation and the Rundeck API.
 
-| Archivo | Job en Rundeck | Origen |
+| File | Rundeck job name | Source |
 |---|---|---|
-| [`http-request-node-step.xml`](http-request-node-step.xml) | HttpRequest_NodeStep | [Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ApiCalls/HttpRequest_NodeStep.xml) |
-| [`http-request-workflow-step.xml`](http-request-workflow-step.xml) | HttpRequest_WorkflowStep | [Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ApiCalls/HttpRequest_WorkflowStep.xml) |
-| [`json-to-csv.xml`](json-to-csv.xml) | JSONtoCSV | [Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ApiCalls/JSONtoCSV.xml) |
-| [`user-password-login.xml`](user-password-login.xml) | UserPasswordLogin | [Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ApiCalls/UserPasswordLogin.xml) |
-| [`run-job-via-api.xml`](run-job-via-api.xml) | ApiCall | [Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/RemoteMultiValueOption/ApiCall.xml) |
-| [`remote-multivalue-option.xml`](remote-multivalue-option.xml) | RemoteMultiValueOptionTest | [Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/RemoteMultiValueOption/RemoteMultiValueOptionTest.xml) |
+| [`http-request-node-step.xml`](http-request-node-step.xml) | HttpRequest_NodeStep | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ApiCalls/HttpRequest_NodeStep.xml) |
+| [`http-request-workflow-step.xml`](http-request-workflow-step.xml) | HttpRequest_WorkflowStep | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ApiCalls/HttpRequest_WorkflowStep.xml) |
+| [`json-to-csv.xml`](json-to-csv.xml) | JSONtoCSV | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ApiCalls/JSONtoCSV.xml) |
+| [`user-password-login.xml`](user-password-login.xml) | UserPasswordLogin | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ApiCalls/UserPasswordLogin.xml) |
+| [`run-job-via-api.xml`](run-job-via-api.xml) | ApiCall | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/RemoteMultiValueOption/ApiCall.xml) |
+| [`remote-multivalue-option.xml`](remote-multivalue-option.xml) | RemoteMultiValueOptionTest | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/RemoteMultiValueOption/RemoteMultiValueOptionTest.xml) |
 
 ## `http-request-node-step.xml`
 
-Encadena llamadas HTTP: guarda `originUrl` como dato con un script de nodo, hace GET a `/json` (httpbin), convierte `.slideshow` en variables con json-mapper y hace POST a `targetUrl/post` armando el body con ellas. Avisa por email en éxito o fallo.
+Chains HTTP calls: stores `originUrl` as data with a node script, GETs `/json` (httpbin), maps `.slideshow` into variables with json-mapper and POSTs to `targetUrl/post` with a body built from them. Sends email on success or failure.
 
-> **Nota:** El GET referencia el dato con sufijo de nodo (`${data.OriginURL@node01.rundeck.local}`). Requiere el plugin HTTP Request (edu.ohio.ais) y el log filter json-mapper.
+> **Note:** The GET references the data with a node suffix (`${data.OriginURL@node01.rundeck.local}`). Requires the HTTP Request plugin (edu.ohio.ais) and the json-mapper log filter.
 
 ## `http-request-workflow-step.xml`
 
-Igual que HttpRequest_NodeStep, pero captura `originUrl` con un script local (workflow step), así que el dato se usa sin sufijo de nodo. No envía notificaciones.
+Same as HttpRequest_NodeStep, but captures `originUrl` with a local script (workflow step), so the data is referenced without a node suffix. No notifications.
 
 ## `json-to-csv.xml`
 
-Hace GET a `httpbin.org/json`, convierte `.slideshow` a CSV con json-mapper (`@csv`) y escribe la cabecera y la fila en `$HOME/output.csv` con fin de línea CRLF.
+GETs `httpbin.org/json`, converts `.slideshow` to CSV with json-mapper (`@csv`) and writes the header and row to `$HOME/output.csv` with CRLF line endings.
 
 ## `user-password-login.xml`
 
-Prueba el login de Rundeck con usuario y contraseña haciendo POST a `/j_security_check` (credenciales de ejemplo `user1`/`user`).
+Tests Rundeck username/password login by POSTing to `/j_security_check` (sample credentials `user1`/`user`).
 
 ## `run-job-via-api.xml`
 
-Lanza otro job (opción `jobUUID`) con `POST /api/<v>/job/<id>/run` usando el plugin HTTP Request y un token de API.
+Triggers another job (option `jobUUID`) with `POST /api/<v>/job/<id>/run` using the HTTP Request plugin and an API token.
 
 ## `remote-multivalue-option.xml`
 
-Muestra una opción multivalor con valores remotos (`valuesUrl`), valores forzados y delimitador `,`. El paso solo hace `echo HELLO`.
+Shows a multi-valued option with remote values (`valuesUrl`), enforced values and a `,` delimiter. The step only runs `echo HELLO`.
 
-> **Nota:** Necesita un endpoint que devuelva la lista de valores (en el original, `node01.rundeck.local:1234/index.php`).
+> **Note:** Needs an endpoint that returns the list of values (originally `node01.rundeck.local:1234/index.php`).

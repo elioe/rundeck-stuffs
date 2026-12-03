@@ -13,7 +13,7 @@
       </options>
     </context>
     <defaultTab>output</defaultTab>
-    <description>Prueba de rendimiento de ACLs: crea N proyectos project-&lt;i&gt; vía API, importa un job de ejemplo en cada uno, sube por proyecto una ACL de sistema completa (nodos, jobs, proyecto y Key Storage) y agrega usuarios user&lt;i&gt; a /etc/rundeck/realm.properties tras respaldarlo. Variante «original»: repite todas las reglas en cada proyecto.</description>
+    <description>ACL performance test: creates N projects project-&lt;i&gt; via the API, imports a sample job into each, uploads a full system ACL per project (nodes, jobs, project and Key Storage) and appends users user&lt;i&gt; to /etc/rundeck/realm.properties after backing it up. "Original" variant: every rule is repeated per project.</description>
     <dispatch>
       <excludePrecedence>true</excludePrecedence>
       <keepgoing>false</keepgoing>

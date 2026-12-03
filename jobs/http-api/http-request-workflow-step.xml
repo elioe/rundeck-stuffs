@@ -7,7 +7,7 @@
       </options>
     </context>
     <defaultTab>output</defaultTab>
-    <description>Igual que HttpRequest_NodeStep, pero captura originUrl con un script local (workflow step), así que el dato se usa sin sufijo de nodo. No envía notificaciones.</description>
+    <description>Same as HttpRequest_NodeStep, but captures originUrl with a local script (workflow step), so the data is referenced without a node suffix. No notifications.</description>
     <executionEnabled>true</executionEnabled>
     <group>ApiCalls</group>
     <id>137fc14f-3c87-4e7b-a63c-5bc35b3b327c</id>

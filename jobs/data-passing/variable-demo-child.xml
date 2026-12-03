@@ -1,7 +1,7 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Job hijo de VariableDemo: imprime la opción hostname, genera data.newvar=foo con el patrón RUNDECK:DATA: y lo exporta como export.newvar para el job padre.</description>
+    <description>Child job of VariableDemo: prints the hostname option, generates data.newvar=foo with the RUNDECK:DATA: pattern and exports it as export.newvar for the parent job.</description>
     <executionEnabled>true</executionEnabled>
     <id>2cb521b7-0dde-4644-aff0-dce5c2d52199</id>
     <loglevel>DEBUG</loglevel>

@@ -7,7 +7,7 @@
       </options>
     </context>
     <defaultTab>output</defaultTab>
-    <description>Encadena llamadas HTTP: guarda originUrl como dato con un script de nodo, hace GET a /json (httpbin), convierte .slideshow en variables con json-mapper y hace POST a targetUrl/post armando el body con ellas. Avisa por email en éxito o fallo.</description>
+    <description>Chains HTTP calls: stores originUrl as data with a node script, GETs /json (httpbin), maps .slideshow into variables with json-mapper and POSTs to targetUrl/post with a body built from them. Sends email on success or failure.</description>
     <executionEnabled>true</executionEnabled>
     <group>ApiCalls</group>
     <id>38636d83-97eb-40dc-b4c2-e521bc122acb</id>

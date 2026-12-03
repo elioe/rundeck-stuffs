@@ -1,18 +1,18 @@
-# Programación (cron)
+# Scheduling
 
-Patrones de programación que el cron de Quartz no expresa directamente.
+Scheduling patterns that a plain Quartz cron expression cannot express.
 
-| Archivo | Job en Rundeck | Origen |
+| File | Rundeck job name | Source |
 |---|---|---|
-| [`conditional-cron-updater.xml`](conditional-cron-updater.xml) | Cron | [Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ConditionalCron/Cron.xml) |
-| [`conditional-cron-main-job.xml`](conditional-cron-main-job.xml) | MainJob | [Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ConditionalCron/MainJob.xml) |
+| [`conditional-cron-updater.xml`](conditional-cron-updater.xml) | Cron | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ConditionalCron/Cron.xml) |
+| [`conditional-cron-main-job.xml`](conditional-cron-main-job.xml) | MainJob | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ConditionalCron/MainJob.xml) |
 
 ## `conditional-cron-updater.xml`
 
-Corre el día 1 de cada mes a las 00:00, descarga vía API la definición de MainJob y reescribe su cron: si el día 1 es domingo, lo pasa al día 8; si no, al primer domingo (`1#1`). Después reimporta el job con `dupeOption=update`. Así consigue «primer domingo del mes, salvo que sea día 1».
+Runs on day 1 of each month at 00:00, downloads MainJob's definition via the API and rewrites its schedule: if day 1 is a Sunday, it moves it to day 8; otherwise to the first Sunday (`1#1`). Then re-imports the job with `dupeOption=update`. The result is "first Sunday of the month, unless it is day 1".
 
-> **Nota:** Apunta al UUID de `conditional-cron-main-job.xml` (`5569276c-…`); importa ambos en el mismo proyecto.
+> **Note:** Points at the UUID of `conditional-cron-main-job.xml` (`5569276c-…`); import both into the same project.
 
 ## `conditional-cron-main-job.xml`
 
-Job objetivo cuyo cron reescribe `conditional-cron-updater`. Está programado el primer domingo del mes a las 00:30 e imprime «It's working» con la fecha.
+Target job whose schedule is rewritten by `conditional-cron-updater`. Scheduled for the first Sunday of the month at 00:30; prints "It's working" and the date.

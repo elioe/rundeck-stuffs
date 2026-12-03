@@ -1,44 +1,44 @@
-# Administración de Rundeck
+# Rundeck administration
 
-Gestión del propio Rundeck vía API/CLI: ACLs, proyectos, usuarios, respaldo y acciones masivas.
+Managing Rundeck itself through its API/CLI: ACLs, projects, users, backups and bulk actions.
 
-| Archivo | Job en Rundeck | Origen |
+| File | Rundeck job name | Source |
 |---|---|---|
-| [`acl-perf-create-global-original.xml`](acl-perf-create-global-original.xml) | create_projects_and_assign_acl_globally_original | [Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ACL_PERFORMANCE_TESTS/create_projects_and_assign_acl_globally_original.xml) |
-| [`acl-perf-create-global-simplified.xml`](acl-perf-create-global-simplified.xml) | create_projects_and_assign_acl_globally_simplified | [Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ACL_PERFORMANCE_TESTS/create_projects_and_assign_acl_globally_simplified.xml) |
-| [`acl-perf-create-on-project.xml`](acl-perf-create-on-project.xml) | create_projects_and_assign_acl_on_project | [Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ACL_PERFORMANCE_TESTS/create_projects_and_assign_acl_on_project.xml) |
-| [`acl-perf-destroy-everything.xml`](acl-perf-destroy-everything.xml) | destroy_everything | [Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ACL_PERFORMANCE_TESTS/destroy_everything.xml) |
-| [`download-acl-policies.xml`](download-acl-policies.xml) | DownloadACLpolicies | [Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/Backup/DownloadACLpolicies.xml) |
-| [`remove-all-jobs-from-a-project.xml`](remove-all-jobs-from-a-project.xml) | RemoveAllJobsFromAProject | [Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/BulkActions/RemoveAllJobsFromAProject.xml) |
+| [`acl-perf-create-global-original.xml`](acl-perf-create-global-original.xml) | create_projects_and_assign_acl_globally_original | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ACL_PERFORMANCE_TESTS/create_projects_and_assign_acl_globally_original.xml) |
+| [`acl-perf-create-global-simplified.xml`](acl-perf-create-global-simplified.xml) | create_projects_and_assign_acl_globally_simplified | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ACL_PERFORMANCE_TESTS/create_projects_and_assign_acl_globally_simplified.xml) |
+| [`acl-perf-create-on-project.xml`](acl-perf-create-on-project.xml) | create_projects_and_assign_acl_on_project | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ACL_PERFORMANCE_TESTS/create_projects_and_assign_acl_on_project.xml) |
+| [`acl-perf-destroy-everything.xml`](acl-perf-destroy-everything.xml) | destroy_everything | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/ACL_PERFORMANCE_TESTS/destroy_everything.xml) |
+| [`download-acl-policies.xml`](download-acl-policies.xml) | DownloadACLpolicies | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/Backup/DownloadACLpolicies.xml) |
+| [`remove-all-jobs-from-a-project.xml`](remove-all-jobs-from-a-project.xml) | RemoveAllJobsFromAProject | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/BulkActions/RemoveAllJobsFromAProject.xml) |
 
 ## `acl-perf-create-global-original.xml`
 
-Prueba de rendimiento de ACLs: crea N proyectos `project-<i>` vía API, importa un job de ejemplo en cada uno, sube por proyecto una ACL de sistema completa (nodos, jobs, proyecto y Key Storage) y agrega usuarios `user<i>` a `/etc/rundeck/realm.properties` tras respaldarlo. Variante «original»: repite todas las reglas en cada proyecto.
+ACL performance test: creates N projects `project-<i>` via the API, imports a sample job into each, uploads a full system ACL per project (nodes, jobs, project and Key Storage) and appends users `user<i>` to `/etc/rundeck/realm.properties` after backing it up. "Original" variant: every rule is repeated per project.
 
-> **Nota:** Modifica `realm.properties` en el nodo destino. Úsalo solo en laboratorio y límpialo con `acl-perf-destroy-everything.xml`.
+> **Note:** Modifies `realm.properties` on the target node. Lab use only; clean up with `acl-perf-destroy-everything.xml`.
 
 ## `acl-perf-create-global-simplified.xml`
 
-Igual que la variante original, pero las reglas comunes (nodos, jobs, keys compartidas) van en un único `global.aclpolicy` con `group: [.*]`. Por proyecto solo se sube la lectura del proyecto y su ruta de keys.
+Same as the original variant, but the shared rules (nodes, jobs, shared keys) go into a single `global.aclpolicy` with `group: [.*]`. Per project it only uploads project read access and its key path.
 
 ## `acl-perf-create-on-project.xml`
 
-Variante que carga las reglas de nodos y jobs como ACL de proyecto (`/project/<p>/acl`), la lectura del proyecto y sus keys como ACL de sistema por proyecto, y las keys compartidas en un `keys.aclpolicy` global.
+Variant that loads node and job rules as project ACLs (`/project/<p>/acl`), project read and key access as a per-project system ACL, and the shared keys in a global `keys.aclpolicy`.
 
 ## `acl-perf-destroy-everything.xml`
 
-Limpieza de las pruebas de ACL: borra todas las ACL de sistema, elimina los proyectos `project-*` y restaura `realm.properties` desde el respaldo.
+Cleanup for the ACL tests: deletes all system ACLs, removes the `project-*` projects and restores `realm.properties` from the backup.
 
-> **Nota:** ⚠️ Destructivo: elimina **todas** las ACL de sistema, no solo las creadas por las pruebas.
+> **Note:** ⚠️ Destructive: deletes **all** system ACLs, not only the ones created by the tests.
 
 ## `download-acl-policies.xml`
 
-Respaldo: lista las ACL de sistema vía API y descarga cada una en YAML a `$HOME/ACL` del servidor Rundeck.
+Backup: lists the system ACLs via the API and downloads each one as YAML into `$HOME/ACL` on the Rundeck server.
 
-> **Nota:** Requiere `jq` y un token de API con permiso de lectura de ACLs.
+> **Note:** Requires `jq` and an API token allowed to read ACLs.
 
 ## `remove-all-jobs-from-a-project.xml`
 
-Pese al nombre, no borra jobs: con la CLI `rd` deshabilita los jobs del proyecto cuyo nombre contiene la palabra de la opción `contains` y mata sus ejecuciones en curso.
+Despite the name, it does not delete jobs: using the `rd` CLI it disables the project's jobs whose name contains the word given in option `contains`, and kills their running executions.
 
-> **Nota:** Usa `admin/admin` y la ruta `/home/rundeck/rd-1.1.7` fijas en el script. El bucle `while [ -n $(...) ]` no entrecomilla la sustitución, así que puede quedarse en bucle infinito cuando ya no hay ejecuciones.
+> **Note:** Hardcodes `admin/admin` and the path `/home/rundeck/rd-1.1.7`. The `while [ -n $(...) ]` loop does not quote the substitution, so it can loop forever once no executions are left.

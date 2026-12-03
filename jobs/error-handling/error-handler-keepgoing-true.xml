@@ -1,7 +1,7 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Con keepgoing=true: el paso 1 falla (exit 1), corre el error handler y el workflow sigue con el paso 2. Se usó para reproducir un posible bug de error handlers.</description>
+    <description>With keepgoing=true: step 1 fails (exit 1), the error handler runs and the workflow continues to step 2. Used to reproduce a suspected error-handler bug.</description>
     <executionEnabled>true</executionEnabled>
     <group>ErrorHandlerBug</group>
     <id>a3270aae-9c11-4ca3-9e01-1dc706fafc97</id>

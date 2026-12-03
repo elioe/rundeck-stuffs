@@ -12,7 +12,7 @@
       </options>
     </context>
     <defaultTab>summary</defaultTab>
-    <description>Respaldo: lista las ACL de sistema vía API y descarga cada una en YAML a $HOME/ACL del servidor Rundeck.</description>
+    <description>Backup: lists the system ACLs via the API and downloads each one as YAML into $HOME/ACL on the Rundeck server.</description>
     <executionEnabled>true</executionEnabled>
     <group>Backup</group>
     <id>999ceaf0-8e39-409f-982b-6a1d9b22ec0e</id>

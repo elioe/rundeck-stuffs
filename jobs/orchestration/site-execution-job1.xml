@@ -1,7 +1,7 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Job destino de ejemplo (echo JOB1) que admite ejecuciones múltiples y corre en todos los nodos. Se lanza en remoto desde site-execution-main.</description>
+    <description>Sample target job (echo JOB1) that allows multiple executions and runs on all nodes. Triggered remotely by site-execution-main.</description>
     <dispatch>
       <excludePrecedence>true</excludePrecedence>
       <keepgoing>false</keepgoing>

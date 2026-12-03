@@ -1,7 +1,7 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>El mismo job con keepgoing=false: tras fallar el paso 1 y correr el handler, el job se detiene y el paso 2 no se ejecuta. Sirve de comparación con BugJob.</description>
+    <description>Same job with keepgoing=false: after step 1 fails and the handler runs, the job stops and step 2 never runs. Baseline to compare with BugJob.</description>
     <executionEnabled>true</executionEnabled>
     <group>ErrorHandlerBug</group>
     <id>296f29d9-51a4-48bb-9651-bb3739270502</id>

@@ -1,7 +1,7 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Filtra los nodos por tag con la variable global ${globals.site} y la imprime. Muestra cómo dirigir un job a un sitio usando variables globales del proyecto.</description>
+    <description>Filters nodes by tag with the global variable ${globals.site} and prints it. Shows how to target a site using project global variables.</description>
     <dispatch>
       <excludePrecedence>true</excludePrecedence>
       <keepgoing>false</keepgoing>

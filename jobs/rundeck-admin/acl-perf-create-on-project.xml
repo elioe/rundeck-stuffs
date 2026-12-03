@@ -13,7 +13,7 @@
       </options>
     </context>
     <defaultTab>output</defaultTab>
-    <description>Variante que carga las reglas de nodos y jobs como ACL de proyecto (/project/&lt;p&gt;/acl), la lectura del proyecto y sus keys como ACL de sistema por proyecto, y las keys compartidas en un keys.aclpolicy global.</description>
+    <description>Variant that loads node and job rules as project ACLs (/project/&lt;p&gt;/acl), project read and key access as a per-project system ACL, and the shared keys in a global keys.aclpolicy.</description>
     <dispatch>
       <excludePrecedence>true</excludePrecedence>
       <keepgoing>false</keepgoing>

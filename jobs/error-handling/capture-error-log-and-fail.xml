@@ -6,7 +6,7 @@
       </options>
     </context>
     <defaultTab>output</defaultTab>
-    <description>Detecta la cadena ERROR en la salida de un script, la exporta como export.ERROR y, con estrategia ruleset, fuerza el fallo del job (flow-control). Permite fallar el job aunque el script termine con código 0.</description>
+    <description>Detects the string ERROR in a script's output, exports it as export.ERROR and, with the ruleset strategy, forces the job to fail (flow-control). Lets a job fail even when the script exits with code 0.</description>
     <executionEnabled>true</executionEnabled>
     <group>RuleSets</group>
     <id>8aeccf97-1550-450f-9493-e42d8fb1d855</id>

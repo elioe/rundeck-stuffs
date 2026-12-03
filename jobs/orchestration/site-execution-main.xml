@@ -8,7 +8,7 @@
       </options>
     </context>
     <defaultTab>nodes</defaultTab>
-    <description>Ejecución multi-sitio: según la opción region (us/uk/cn) elige el servidor Rundeck remoto (node01/02/03), lanza ahí vía API el job elegido filtrando nodos por el tag de la región, espera el resultado (result-executions) y muestra su salida.</description>
+    <description>Multi-site execution: based on option region (us/uk/cn) it picks the remote Rundeck server (node01/02/03), triggers the chosen job there via the API filtering nodes by the region tag, waits for the result (result-executions) and shows its output.</description>
     <executionEnabled>true</executionEnabled>
     <group>SiteExecution</group>
     <id>fb49556d-0048-4032-a832-aee77095cf74</id>

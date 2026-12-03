@@ -1,7 +1,7 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Job padre: captura el hostname del nodo como dato, lo usa en un script, lo exporta (export.hostname), se lo pasa al job hijo VariableDemoChild como -hostname e imprime export.newvar, el valor que devuelve el hijo.</description>
+    <description>Parent job: captures the node hostname as data, uses it in a script, exports it (export.hostname), passes it to the child job VariableDemoChild as -hostname, then prints export.newvar, the value returned by the child.</description>
     <dispatch>
       <excludePrecedence>true</excludePrecedence>
       <keepgoing>false</keepgoing>

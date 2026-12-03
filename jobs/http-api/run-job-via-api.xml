@@ -13,7 +13,7 @@
       </options>
     </context>
     <defaultTab>nodes</defaultTab>
-    <description>Lanza otro job (opción jobUUID) con POST /api/&lt;v&gt;/job/&lt;id&gt;/run usando el plugin HTTP Request y un token de API.</description>
+    <description>Triggers another job (option jobUUID) with POST /api/&lt;v&gt;/job/&lt;id&gt;/run using the HTTP Request plugin and an API token.</description>
     <executionEnabled>true</executionEnabled>
     <group>RemoteMultiValueOption</group>
     <id>2e38a3e2-9617-41df-99e0-ad2da560ed38</id>

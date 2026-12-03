@@ -1,7 +1,7 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Ejecuta hostname -a (alias del host) en el nodo dbhost. Grupo Rundeck: nodeactions.</description>
+    <description>Runs hostname -a (host aliases) on node dbhost. Rundeck group: nodeactions.</description>
     <dispatch>
       <excludePrecedence>true</excludePrecedence>
       <keepgoing>false</keepgoing>

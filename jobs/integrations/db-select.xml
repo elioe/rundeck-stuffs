@@ -1,7 +1,7 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Ejecuta select * from jimmy; contra la base MariaDB testing con el plugin SQL Runner. La contraseña sale de Key Storage (keys/dbpass).</description>
+    <description>Runs select * from jimmy; against MariaDB database testing with the SQL Runner plugin. The password comes from Key Storage (keys/dbpass).</description>
     <executionEnabled>true</executionEnabled>
     <id>aa6c96c6-509b-46fd-958a-4dab7f761907</id>
     <loglevel>INFO</loglevel>

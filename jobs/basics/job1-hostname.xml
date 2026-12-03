@@ -1,7 +1,7 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Ejecuta hostname. Es idéntico a Job2 salvo por el UUID; sirve de relleno para pruebas de importación o referencias.</description>
+    <description>Runs hostname. Identical to Job2 except for the UUID; handy as a filler job for import or job-reference tests.</description>
     <executionEnabled>true</executionEnabled>
     <id>f077e5ce-102e-4321-bcc0-434d81223780</id>
     <loglevel>INFO</loglevel>

@@ -1,7 +1,7 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Crea un Job de Kubernetes (batch/v1, imagen perl) en el namespace rundeck que calcula π con 2000 dígitos, espera a que termine mostrando su log y luego lo elimina.</description>
+    <description>Creates a Kubernetes Job (batch/v1, perl image) in namespace rundeck that computes π to 2000 digits, waits for it to finish while streaming its log, then deletes it.</description>
     <executionEnabled>true</executionEnabled>
     <id>ccf9fab5-046d-4dad-a3d1-44df0f76fb8b</id>
     <loglevel>INFO</loglevel>

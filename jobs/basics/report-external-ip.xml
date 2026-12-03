@@ -1,7 +1,7 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Lista el directorio de trabajo (ls -la). El nombre promete reportar la IP externa vía ifconfig.co, pero esa lógica no está implementada.</description>
+    <description>Lists the working directory (ls -la). The name promises to report the external IP via ifconfig.co, but that logic is not implemented.</description>
     <executionEnabled>true</executionEnabled>
     <id>f82c54ed-8a58-4e35-ab30-4e92d9169794</id>
     <loglevel>INFO</loglevel>

@@ -1,7 +1,7 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Ejecuta echo "Hello, world!" en los nodos seleccionados. Sirve como prueba mínima de ejecución.</description>
+    <description>Runs echo "Hello, world!" on the selected nodes. Minimal execution smoke test.</description>
     <executionEnabled>true</executionEnabled>
     <id>1b1f2d09-a976-45dc-9560-a7e0868d1394</id>
     <loglevel>INFO</loglevel>
