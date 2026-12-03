@@ -1,8 +1,8 @@
 # rundeck-stuffs
 
-A catalog of [Rundeck](https://www.rundeck.com/) job definitions, organized by category, with a short description of what each job does, what it needs, and what to watch out for before importing it.
+A curated collection of [Rundeck](https://www.rundeck.com/) resources: job definitions, ready-to-run Docker and Kubernetes environments, and scripts for the Rundeck API. Everything is organized by topic and documented, so you can see what each file does, what it needs, and what to watch out for before using it.
 
-The jobs come from two public repositories (see [Sources and attribution](#sources-and-attribution)). They were copied rather than forked, the files were renamed to be readable, each job's `<description>` field was filled in, and tokens and other sensitive data were replaced with placeholders.
+The initial content comes from two public repositories (see [Sources and attribution](#sources-and-attribution)). It was copied rather than forked, files were renamed to be readable, every job's `<description>` field was filled in, and tokens and other sensitive data were replaced with placeholders.
 
 ## Layout
 
