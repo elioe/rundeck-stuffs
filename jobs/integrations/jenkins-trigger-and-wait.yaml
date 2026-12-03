@@ -1,7 +1,7 @@
 - name: "Jenkins: trigger Stage and Deploy and wait"
   group: "Jenkins"
   description: "Triggers two parameterized Jenkins jobs in order (Stage, then Deploy) through the Jenkins REST API, waits for each new build number, polls until the build finishes, and fails the Rundeck job if a build does not succeed or does not carry the Stage ID that Rundeck generated. Runs daily at 04:00."
-  uuid: Slbos_201-QA-CsgAsaCommon-cdp-stage-and-deploy
+  uuid: 4080a501-5af2-4807-960c-f76db5f124f1
   loglevel: INFO
   executionEnabled: true
   schedule:
