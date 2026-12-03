@@ -1,0 +1,118 @@
+- name: "Jenkins: trigger Stage and Deploy and wait"
+  group: "Jenkins"
+  description: "Triggers two parameterized Jenkins jobs in order (Stage, then Deploy) through the Jenkins REST API, waits for each new build number, polls until the build finishes, and fails the Rundeck job if a build does not succeed or does not carry the Stage ID that Rundeck generated. Runs daily at 04:00."
+  uuid: Slbos_201-QA-CsgAsaCommon-cdp-stage-and-deploy
+  loglevel: INFO
+  executionEnabled: true
+  schedule:
+    time:
+      hour: "04"
+      minute: "00"
+      seconds: "0"
+    month: "*"
+    year: "*"
+    weekday:
+      day: "*"
+  scheduleEnabled: true
+  options:
+    - name: pipeline
+      description: Provide Pipeline name.
+      value: my-pipeline
+    - name: channel
+      description: Provide Pipeline Channel name.
+      value: QA
+    - name: user-id
+      description: User ID for Jenkins server.
+      value: svc-rundeck
+    - name: authentication-token
+      description: Provide Authentication Token.
+      storagePath: keys/jenkins/api_token
+      secure: true
+      valueExposed: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - script: |-
+          #!/bin/bash
+          set -ex
+
+          GEN_STAGE_ID=$(date +'auto-%Y%m%d-%H%M')
+
+          # function to trigger Jenkins Job
+          trigger_job() {
+
+              # checking build number for previous build.
+              BUILD_STATUS=null
+              JOB_URL="https://jenkins.example.com/view/$RD_OPTION_PIPELINE/job/$RD_OPTION_PIPELINE%20$RD_OPTION_CHANNEL%20$1"
+              JOB_STATUS_URL="${JOB_URL}/lastBuild/api/json"
+              BUILD_NUMBER=$(curl -s $JOB_STATUS_URL | jq '.id')
+              BUILD_NUMBER=("${BUILD_NUMBER[@]//\"/}")
+              : " Previous Build Number : $BUILD_NUMBER "
+
+              # Triggering build.
+              curl -s -X \
+          	 POST "https://jenkins.example.com/view/$RD_OPTION_PIPELINE/job/$RD_OPTION_PIPELINE%20$RD_OPTION_CHANNEL%20$1/buildWithParameters?cause=cdp-stage-and-deploy&Stage%20ID=$GEN_STAGE_ID" \
+          	 --user $RD_OPTION_USER_ID:$RD_OPTION_AUTHENTICATION_TOKEN
+              TEMP=$((BUILD_NUMBER+1))
+
+              # Looping until build is increment plus one.
+              set +x
+              JOB_STATUS_URL="${JOB_URL}/lastBuild/api/json"
+              until [ "$BUILD_NUMBER" == "$TEMP" ]; do
+                  sleep 5
+                  echo "Getting Latest Build Number (Last: $BUILD_NUMBER, Looking for: $TEMP)"
+                  BUILD_NUMBER=$(curl -s $JOB_STATUS_URL | jq '.id')
+                  BUILD_NUMBER=("${BUILD_NUMBER[@]//\"/}")
+              done
+              echo "Build number: $BUILD_NUMBER"
+
+              # Looping until getting build status
+              JOB_BUILD_URL="${JOB_URL}/$BUILD_NUMBER/api/json"
+              until [ "$BUILD_STATUS" == "SUCCESS" -o "$BUILD_STATUS" == "FAILURE" -o "$BUILD_STATUS" == "ABORTED" -o "$BUILD_STATUS" == "UNSTABLE" -o "$BUILD_STATUS" == "NOT_BUILT" ]; do
+                  sleep 60
+                  echo "Getting build status for job #$BUILD_NUMBER"
+                  BUILD_STATUS=$(curl -s $JOB_BUILD_URL | jq '.result')
+                  BUILD_STATUS=("${BUILD_STATUS[@]//\"/}")
+                  echo "Build status: $BUILD_STATUS"
+              done
+              set -x
+
+              # Getting Stage ID passed to Build.
+              STAGE_ID=$(curl -s $JOB_BUILD_URL | jq -r '.actions[] | select(._class=="hudson.model.ParametersAction").parameters[] | select(.name=="Stage ID").value' )
+              : "Stage ID: $STAGE_ID"
+
+              # Rundeck Job will exit if build status is not success
+              if [ "$BUILD_STATUS" != "SUCCESS" ]; then
+                  : "Jenkins Job failed."
+                  exit 1
+              fi
+
+              # Rundeck Job will exit if stage ids are diffrent.
+              if [ "$GEN_STAGE_ID" != "$STAGE_ID" ]; then
+                  : "Wrong Stage ID '$STAGE_ID' returned from last Jenkins build"
+                  exit 1
+              fi
+          }
+
+          # FIXME this also needs to use trigger_job(), but trigger_job needs to
+          # be more generalized
+          # Get channel contents before
+          # curl -s -X POST "https://jenkins.example.com/view/General/job/List%20Channel%20Contents/buildWithParameters?cause=cdp-stage-and-deploy&Pipeline=$RD_OPTION_PIPELINE&Channel=$RD_OPTION_CHANNEL&Show%20All=true" \
+          #     --user $RD_OPTION_USER_ID:$RD_OPTION_AUTHENTICATION_TOKEN
+
+          # Trigeering Jenkins Stage Job
+          trigger_job Stage
+          # Triggering Jenkins Deploy Job
+          trigger_job Deploy
+
+          # Get channel contents after
+          # curl -s -X POST "https://jenkins.example.com/view/General/job/List%20Channel%20Contents/buildWithParameters?cause=cdp-stage-and-deploy&Pipeline=$RD_OPTION_PIPELINE&Channel=$RD_OPTION_CHANNEL&Show%20All=true" \
+          #     --user $RD_OPTION_USER_ID:$RD_OPTION_AUTHENTICATION_TOKEN
+
+    pluginConfig:
+      LogFilter:
+        - config:
+            color: green
+            replacement: "[SECURE]"
+          type: mask-passwords

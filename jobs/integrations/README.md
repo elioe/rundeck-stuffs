@@ -16,6 +16,7 @@ Jobs that rely on external plugins: Ansible, Kubernetes, SQL Runner, PagerDuty.
 | [`ansible-playbook-password-auth.yaml`](ansible-playbook-password-auth.yaml) | Ansible playbook with password auth | Own lab |
 | [`email-notification-globals.yaml`](email-notification-globals.yaml) | Email subject with global variable | Own lab |
 | [`email-notification-with-log.yaml`](email-notification-with-log.yaml) | Email notification with log | Own lab |
+| [`jenkins-trigger-and-wait.yaml`](jenkins-trigger-and-wait.yaml) | Jenkins: trigger Stage and Deploy and wait | Own lab |
 | [`jira-assigned-issue-step.yaml`](jira-assigned-issue-step.yaml) | Jira: assigned issues (step) | Own lab |
 | [`jira-check-issue-step.yaml`](jira-check-issue-step.yaml) | Jira: check issue exists (step) | Own lab |
 | [`jira-comment-issue-notification.yaml`](jira-comment-issue-notification.yaml) | Jira: comment issue (notification) | Own lab |
@@ -100,6 +101,12 @@ Sends an email on success and failure whose subject combines the project global 
 Runs a command on the nodes and sends an email on success and on failure with the execution log attached and inline.
 
 > **Note:** Requires SMTP settings in `rundeck-config.properties`.
+
+## `jenkins-trigger-and-wait.yaml`
+
+Triggers two parameterized Jenkins jobs in order (Stage, then Deploy) through the Jenkins REST API, waits for each new build number, polls until the build finishes, and fails the Rundeck job if a build does not succeed or does not carry the Stage ID that Rundeck generated. Runs daily at 04:00.
+
+> **Note:** Requires curl and jq on the node. The Jenkins API token comes from Key Storage and is masked in the log. Job URLs follow the pattern view/<pipeline>/job/<pipeline> <channel> <Stage|Deploy>; adapt them to your Jenkins layout.
 
 ## `jira-assigned-issue-step.yaml`
 

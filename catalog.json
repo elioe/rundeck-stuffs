@@ -775,6 +775,15 @@
   },
   {
     "category": "integrations",
+    "file": "jobs/integrations/jenkins-trigger-and-wait.yaml",
+    "job": "Jenkins: trigger Stage and Deploy and wait",
+    "description": "Triggers two parameterized Jenkins jobs in order (Stage, then Deploy) through the Jenkins REST API, waits for each new build number, polls until the build finishes, and fails the Rundeck job if a build does not succeed or does not carry the Stage ID that Rundeck generated. Runs daily at 04:00.",
+    "notes": "Requires curl and jq on the node. The Jenkins API token comes from Key Storage and is masked in the log. Job URLs follow the pattern view/<pipeline>/job/<pipeline> <channel> <Stage|Deploy>; adapt them to your Jenkins layout.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "integrations",
     "file": "jobs/integrations/jira-assigned-issue-step.yaml",
     "job": "Jira: assigned issues (step)",
     "description": "Checks the issues assigned to a user from a workflow step, without failing the job when there are none (`fail: false`).",
