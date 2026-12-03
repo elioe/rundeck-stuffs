@@ -92,6 +92,6 @@ Cada README de categoría enlaza al archivo original exacto. Los cambios respect
 
 ## Licencia
 
-Los archivos que vienen de **Rundeck-Scripts** son obra derivada de un proyecto GPL-3.0 y se distribuyen bajo la misma licencia ([LICENSE](LICENSE)).
+Este repositorio se distribuye bajo la [GNU General Public License v3.0](LICENSE) (GPL-3.0). Esto incluye la documentación, el catálogo y los archivos derivados de **Rundeck-Scripts**, que ya era GPL-3.0.
 
 Los archivos que vienen de **rundeckplayground** no tienen licencia en su repositorio de origen, así que sus derechos siguen siendo de su autor. Se incluyen con fines de referencia y documentación, con atribución.
