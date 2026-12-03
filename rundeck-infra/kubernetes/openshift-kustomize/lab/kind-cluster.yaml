@@ -1,0 +1,28 @@
+# LAB ONLY: three-node kind cluster (1 control plane + 2 workers).
+# Each worker runs one Rundeck server (required anti-affinity, as in production).
+# The same host folder (/tmp/rundeck-lab/rundeck-logs, create it first) is mounted
+# in both workers at /data/rundeck-logs, so both Rundeck servers share the
+# execution logs, like the NFS export in production.
+# The HAProxy load balancer is published on the laptop at:
+#   https://localhost:8443        Rundeck through the load balancer
+#   http://localhost:8404/stats   HAProxy statistics page
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: rundeck-lab
+nodes:
+- role: control-plane
+  extraPortMappings:
+  - {containerPort: 30443, hostPort: 8443, protocol: TCP}
+  - {containerPort: 30404, hostPort: 8404, protocol: TCP}
+- role: worker
+  labels:
+    rundeck: "true"
+  extraMounts:
+  - hostPath: /tmp/rundeck-lab/rundeck-logs
+    containerPath: /data/rundeck-logs
+- role: worker
+  labels:
+    rundeck: "true"
+  extraMounts:
+  - hostPath: /tmp/rundeck-lab/rundeck-logs
+    containerPath: /data/rundeck-logs

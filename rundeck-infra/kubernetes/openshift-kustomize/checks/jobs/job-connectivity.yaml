@@ -1,0 +1,30 @@
+# checks/job-connectivity.yaml (DNS, firewall and network policies)
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: rundeck-check-connectivity
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: {app.kubernetes.io/part-of: rundeck}
+    spec:
+      restartPolicy: Never
+      securityContext: {runAsNonRoot: true, seccompProfile: {type: RuntimeDefault}}
+      containers:
+      - name: check
+        image: rundeck/enterprise:6.3.0
+        securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+        env:
+        - name: TARGETS                   # one host:port per line
+          value: >-
+            <PG_HOST>:<PG_PORT>
+            <VAULT_HOST>:<VAULT_PORT>
+            <IDENTITY_HOST>:<IDENTITY_PORT>
+        command: [bash, -c]
+        args:
+        - |
+          for t in $TARGETS; do h=${t%:*}; p=${t##*:}
+            if timeout 5 bash -c "</dev/tcp/$h/$p"; then echo "OK   $t"; else echo "FAIL $t"; fi
+          done

@@ -1,0 +1,27 @@
+# checks/job-logs.yaml (the NFS volume is writable from a labelled node)
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: rundeck-check-logs
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: {app.kubernetes.io/part-of: rundeck}
+    spec:
+      restartPolicy: Never
+      nodeSelector: {rundeck: "true"}
+      securityContext: {runAsNonRoot: true, seccompProfile: {type: RuntimeDefault}}
+      containers:
+      - name: check
+        image: rundeck/enterprise:6.3.0
+        securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+        command: [bash, -c]
+        args:
+        - touch /logs/.rundeck-check && rm /logs/.rundeck-check && echo "NFS OK"
+        volumeMounts:
+        - {name: logs, mountPath: /logs}
+      volumes:
+      - name: logs
+        persistentVolumeClaim: {claimName: rundeck-logs}

@@ -1,0 +1,3 @@
+# lab secrets and data
+lb/certs/
+rundeck/license/*.key

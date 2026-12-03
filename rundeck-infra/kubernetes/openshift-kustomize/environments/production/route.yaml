@@ -1,0 +1,16 @@
+# environments/production/route.yaml (no certificate or key in the bundle)
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: rundeck
+  annotations:
+    router.openshift.io/cookie_name: RUNDECK_MEMBER
+    haproxy.router.openshift.io/timeout: 5m
+    haproxy.router.openshift.io/hsts_header: max-age=31536000
+spec:
+  host: <RUNDECK_HOSTNAME>
+  to: {kind: Service, name: rundeck}
+  port: {targetPort: http}
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

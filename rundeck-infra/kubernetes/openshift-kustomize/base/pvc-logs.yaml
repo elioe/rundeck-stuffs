@@ -1,0 +1,10 @@
+# base/pvc-logs.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: rundeck-logs
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: ""
+  volumeName: rundeck-logs
+  resources: {requests: {storage: 100Gi}}

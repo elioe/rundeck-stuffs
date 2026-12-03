@@ -1,0 +1,13 @@
+# cluster/pv-logs-nfs.yaml (cluster-scoped)
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: rundeck-logs
+spec:
+  capacity: {storage: 100Gi}
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  mountOptions: [nfsvers=4.1]
+  nfs:
+    server: <NFS_SERVER>
+    path: <NFS_EXPORT_PATH>

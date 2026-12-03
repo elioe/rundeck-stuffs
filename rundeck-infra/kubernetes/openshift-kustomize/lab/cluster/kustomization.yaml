@@ -1,0 +1,7 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# LAB ONLY. Replaces cluster/: no EgressIP (OpenShift only) and a hostPath
+# volume inside the kind nodes instead of the NFS export.
+resources:
+- namespace.yaml
+- pv-logs-hostpath.yaml

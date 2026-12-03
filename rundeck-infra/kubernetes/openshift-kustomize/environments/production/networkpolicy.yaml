@@ -1,0 +1,70 @@
+# environments/production/networkpolicy.yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: default-deny}
+spec: {podSelector: {}, policyTypes: [Ingress, Egress]}
+---
+# OpenShift router to Rundeck pods (Enterprise Runner traffic also arrives this way)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: allow-router}
+spec:
+  podSelector: {matchLabels: {app: rundeck}}
+  policyTypes: [Ingress]
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels: {policy-group.network.openshift.io/ingress: ""}
+    ports:
+    - {protocol: TCP, port: 4440}
+---
+# Server to server (precaution)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: allow-rundeck-members}
+spec:
+  podSelector: {matchLabels: {app: rundeck}}
+  policyTypes: [Ingress, Egress]
+  ingress:
+  - from:
+    - podSelector: {matchLabels: {app: rundeck}}
+    ports:
+    - {protocol: TCP, port: 4440}
+  egress:
+  - to:
+    - podSelector: {matchLabels: {app: rundeck}}
+    ports:
+    - {protocol: TCP, port: 4440}
+---
+# DNS and the external services: PostgreSQL, Vault, LDAP/AD.
+# Applies to the Rundeck pods and to the check Jobs (label part-of: rundeck).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: allow-rundeck-egress}
+spec:
+  podSelector: {matchLabels: {app.kubernetes.io/part-of: rundeck}}
+  policyTypes: [Egress]
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels: {kubernetes.io/metadata.name: openshift-dns}
+    ports:
+    - {protocol: UDP, port: 5353}
+    - {protocol: TCP, port: 5353}
+  - to:
+    - ipBlock: {cidr: <PG_CIDR>}
+    ports:
+    - {protocol: TCP, port: <PG_PORT>}
+  - to:
+    - ipBlock: {cidr: <VAULT_CIDR>}
+    ports:
+    - {protocol: TCP, port: <VAULT_PORT>}
+  - to:
+    - ipBlock: {cidr: <IDENTITY_CIDR>}
+    ports:
+    - {protocol: TCP, port: <IDENTITY_PORT>}
+  # Optional: uncomment if email notifications are used
+  # - to:
+  #   - ipBlock: {cidr: <SMTP_CIDR>}
+  #   ports:
+  #   - {protocol: TCP, port: 587}

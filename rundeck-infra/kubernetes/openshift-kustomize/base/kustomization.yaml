@@ -1,0 +1,18 @@
+# base/kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: rundeck
+resources:
+- serviceaccount.yaml
+- service.yaml
+- pdb.yaml
+- pvc-logs.yaml
+generatorOptions:
+  disableNameSuffixHash: true
+configMapGenerator:
+- name: rundeck-settings
+  envs: [settings.env]
+- name: rundeck-vault-remco
+  files:
+  - vault/rundeck-config-vault.properties
+  - vault/rundeck-config-vault.properties.toml

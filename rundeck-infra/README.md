@@ -15,6 +15,9 @@ Environments to run Rundeck locally or on Kubernetes, mostly for labs, testing a
 | [`docker/runner`](docker/runner/) | A standalone Enterprise Runner that connects to an existing Rundeck. |
 | [`docker/sudo-test`](docker/sudo-test/) | Rundeck + an SSH node with a sudo rule, to test sudo / run-as. |
 | [`docker/sleep-test`](docker/sleep-test/) | A dummy long-running container that writes output every minute for 90 minutes. |
+| [`docker/rundeck-ssl`](docker/rundeck-ssl/) | Rundeck serving HTTPS directly with a self-signed keystore, + MySQL. |
+| [`docker/bastion-ha`](docker/bastion-ha/) | Rundeck + OpenSSH Bastion plugin, two bastion hosts behind HAProxy (active/backup) and two target nodes. |
+| [`docker/vault-dev`](docker/vault-dev/) | HashiCorp Vault in dev mode with sample secrets for the Vault Key Storage plugin. |
 
 Every environment reads its settings from `.env`. Only `.env.example` is committed:
 
@@ -33,4 +36,18 @@ The passwords in `.env.example` (`rundeckpassword`, `Pa$$w0rd!`, `miniopassword`
 | [`kubernetes/all-in-one`](kubernetes/all-in-one/) | Rundeck + MySQL inside the cluster, one file each. |
 | [`kubernetes/azure`](kubernetes/azure/) | Split manifests for AKS: Azure Files storage, MySQL, and a Rundeck deployment that can point to Azure Database for MySQL. |
 | [`kubernetes/runner`](kubernetes/runner/) | An Enterprise Runner deployment. |
+| [`kubernetes/openshift-kustomize`](kubernetes/openshift-kustomize/) | Two-member Rundeck Enterprise cluster for OpenShift with Kustomize: external PostgreSQL, Vault AppRole, NFS logs, Route, NetworkPolicies, EgressIP, plus a kind-based local lab. |
 | [`kubernetes/aks-notes.md`](kubernetes/aks-notes.md) | Command notes to create the AKS cluster, container registry and ingress controller. |
+
+## Supporting services
+
+Generic services used alongside Rundeck in these labs live in [**docker-stuffs**](https://github.com/elioe/docker-stuffs):
+
+| Service | Use with Rundeck |
+|---|---|
+| [MySQL 5.7](https://github.com/elioe/docker-stuffs/tree/main/mysql-5.7) | Rundeck database |
+| [SQL Server 2017](https://github.com/elioe/docker-stuffs/tree/main/mssql-2017) | Rundeck database |
+| [MinIO](https://github.com/elioe/docker-stuffs/tree/main/minio) | S3 execution-log storage |
+| [OpenLDAP](https://github.com/elioe/docker-stuffs/tree/main/openldap) | LDAP sign-in |
+| [nginx load balancer](https://github.com/elioe/docker-stuffs/tree/main/nginx-lb) | Load balancer in front of a Rundeck cluster |
+| [Ubuntu SSH nodes](https://github.com/elioe/docker-stuffs/tree/main/ubuntu-ssh-nodes) | Target nodes for jobs |

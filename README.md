@@ -16,7 +16,7 @@ catalog.json        Machine-readable index of jobs/ (file, job name, description
 | Folder | Contents |
 |---|---|
 | [`jobs/`](jobs/) | Job definitions (XML/YAML) you can import into a Rundeck project. |
-| [`rundeck-infra/`](rundeck-infra/) | Ready-to-run environments: single node, cluster with load balancer and S3 log storage, Oracle backend, Enterprise Runner, test nodes, and Kubernetes manifests. |
+| [`rundeck-infra/`](rundeck-infra/) | Ready-to-run environments: single node, cluster with load balancer and S3 log storage, Oracle backend, HTTPS, Enterprise Runner, SSH bastion HA, Vault, test nodes, and Kubernetes and OpenShift manifests. |
 | [`scripts/`](scripts/) | Bash, Python and PowerShell scripts that call the Rundeck API (export/import, tokens, metrics, ACLs) plus bulk-test and ops helpers. |
 
 Each folder and sub-folder has its own `README.md` with a description of every file.

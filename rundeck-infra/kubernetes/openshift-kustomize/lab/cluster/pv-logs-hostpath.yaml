@@ -1,0 +1,15 @@
+# LAB ONLY: simulates the shared NFS export. kind-cluster.yaml mounts the
+# same host folder (/tmp/rundeck-lab/rundeck-logs) at /data/rundeck-logs in both
+# workers, so the two Rundeck servers on different nodes share the logs.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: rundeck-logs
+spec:
+  capacity: {storage: 100Gi}
+  accessModes: [ReadWriteMany]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  hostPath:
+    path: /data/rundeck-logs
+    type: DirectoryOrCreate

@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ../../member
+nameSuffix: -b
+commonAnnotations:
+  argocd.argoproj.io/sync-wave: "2"       # GitOps: A starts and is healthy before B
+patches:
+- target:
+    kind: Deployment
+  patch: |-
+    - op: add
+      path: /spec/selector/matchLabels/member
+      value: b
+    - op: add
+      path: /spec/template/metadata/labels/member
+      value: b
+    - op: replace
+      path: /spec/template/spec/containers/0/env/0/valueFrom/configMapKeyRef/key
+      value: RUNDECK_B_UUID

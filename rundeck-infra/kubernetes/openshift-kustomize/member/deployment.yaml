@@ -1,0 +1,111 @@
+# member/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rundeck
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: rundeck
+  template:
+    metadata:
+      labels:
+        app: rundeck
+        app.kubernetes.io/part-of: rundeck
+    spec:
+      serviceAccountName: rundeck
+      terminationGracePeriodSeconds: 120
+      nodeSelector:
+        rundeck: "true"                   # labelled nodes allowed on the NFS export
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchLabels:
+                app: rundeck
+            topologyKey: kubernetes.io/hostname
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+      - name: rundeck
+        image: rundeck/enterprise:6.3.0   # registry set in environments/production
+        imagePullPolicy: IfNotPresent
+        ports:
+        - {name: http, containerPort: 4440}
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities: {drop: [ALL]}
+        envFrom:
+        - configMapRef: {name: rundeck-settings}     # base + environment settings
+        env:
+        # Identity: the key is replaced per member (members/a, members/b)
+        - name: RUNDECK_SERVER_UUID
+          valueFrom: {configMapKeyRef: {name: rundeck-identities, key: RUNDECK_MEMBER_UUID}}
+        # External PostgreSQL
+        - name: RUNDECK_DATABASE_USERNAME
+          valueFrom: {secretKeyRef: {name: rundeck-db, key: username}}
+        - name: RUNDECK_DATABASE_PASSWORD
+          valueFrom: {secretKeyRef: {name: rundeck-db, key: password}}
+        # External HashiCorp Vault, AppRole, rendered by the remco template
+        - name: RUNDECK_VAULT_APPROLEID
+          valueFrom: {secretKeyRef: {name: rundeck-vault, key: roleId}}
+        - name: RUNDECK_VAULT_APPROLESECRETID
+          valueFrom: {secretKeyRef: {name: rundeck-vault, key: secretId}}
+        # Encryption of Rundeck project configuration in the database
+        - name: RUNDECK_CONFIG_STORAGE_CONVERTER_1_CONFIG_PASSWORD
+          valueFrom: {secretKeyRef: {name: rundeck-config-encryption, key: password}}
+        # LDAP bind password (LDAP sign-in only)
+        - name: RUNDECK_JAAS_LDAP_BINDPASSWORD
+          valueFrom: {secretKeyRef: {name: rundeck-ldap, key: bindPassword, optional: true}}
+        resources:
+          requests: {cpu: "4", memory: 16Gi}
+          limits:   {cpu: "8", memory: 16Gi}
+        startupProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 10
+          failureThreshold: 90
+        readinessProbe:
+          httpGet: {path: /user/login, port: http}
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+        livenessProbe:
+          tcpSocket: {port: http}
+          periodSeconds: 30
+          failureThreshold: 5
+        volumeMounts:
+        - name: license
+          mountPath: /home/rundeck/etc/rundeckpro-license.key
+          subPath: rundeckpro-license.key
+          readOnly: true
+        - name: authentication
+          mountPath: /home/rundeck/server/config/realm.properties
+          subPath: realm.properties
+          readOnly: true
+        - name: vault-remco
+          mountPath: /etc/remco/templates/rundeck-config-vault.properties
+          subPath: rundeck-config-vault.properties
+        - name: vault-remco
+          mountPath: /etc/remco/resources.d/rundeck-config-vault.properties.toml
+          subPath: rundeck-config-vault.properties.toml
+        - name: internal-ca
+          mountPath: /etc/rundeck/vault-ca.pem
+          subPath: vault-ca.pem
+          readOnly: true
+        - name: logs
+          mountPath: /home/rundeck/var/logs
+      volumes:
+      - name: license
+        secret: {secretName: rundeck-license, defaultMode: 0440}
+      - name: authentication
+        secret: {secretName: rundeck-auth, defaultMode: 0440}
+      - name: vault-remco
+        configMap: {name: rundeck-vault-remco}
+      - name: internal-ca
+        configMap: {name: rundeck-ca, optional: true}
+      - name: logs
+        persistentVolumeClaim: {claimName: rundeck-logs}

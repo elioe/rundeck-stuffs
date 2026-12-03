@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# LAB ONLY: HAProxy load balancer in front of rundeck-a and rundeck-b.
+# The config and certificate get a hash suffix, so a change to haproxy.cfg
+# restarts HAProxy automatically when re-applied.
+namespace: rundeck
+resources:
+- member-services.yaml
+- haproxy.yaml
+configMapGenerator:
+- name: rundeck-lb-config
+  files:
+  - haproxy.cfg
+secretGenerator:
+- name: rundeck-lb-cert
+  files:
+  - rundeck.pem=certs/rundeck.pem

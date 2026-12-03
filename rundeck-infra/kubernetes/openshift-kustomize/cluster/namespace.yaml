@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: rundeck
+  labels:
+    egress: rundeck                       # selects the EgressIP (cluster/egressip.yaml)
+  annotations:
+    openshift.io/display-name: Rundeck Enterprise
+    argocd.argoproj.io/sync-wave: "-1"

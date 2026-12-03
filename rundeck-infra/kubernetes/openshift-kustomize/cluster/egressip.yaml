@@ -1,0 +1,11 @@
+# cluster/egressip.yaml (OVN-Kubernetes)
+apiVersion: k8s.ovn.org/v1
+kind: EgressIP
+metadata:
+  name: rundeck
+spec:
+  egressIPs:
+  - <EGRESS_IP>
+  namespaceSelector:
+    matchLabels:
+      egress: rundeck

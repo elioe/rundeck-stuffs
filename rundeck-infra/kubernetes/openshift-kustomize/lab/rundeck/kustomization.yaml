@@ -1,0 +1,44 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# LAB ONLY. Plays the role of environments/production on a three-node kind cluster:
+# - uses the same base/ and members/ as production: two Rundeck servers,
+#   one per worker node (required anti-affinity)
+# - no Route (OpenShift only): an HAProxy load balancer (../lb) does its job
+# - no NetworkPolicy (kind's default network does not enforce them)
+# - secrets generated here with lab values (in production they come from secrets-templates/)
+# - small CPU and memory and a fixed user ID
+namespace: rundeck
+resources:
+- ../../base
+- ../../members/a
+- ../../members/b
+- ../lb
+generatorOptions:
+  disableNameSuffixHash: true
+configMapGenerator:
+- name: rundeck-settings
+  behavior: merge
+  envs: [settings.env]
+- name: rundeck-identities
+  envs: [identities.env]
+secretGenerator:
+- name: rundeck-license
+  files:
+  - rundeckpro-license.key=license/rundeckpro-license.key
+- name: rundeck-db
+  literals: [username=rundeck, password=rundeck-lab]
+- name: rundeck-vault
+  literals: [roleId=lab-rundeck-role-id, secretId=lab-rundeck-secret-id]
+- name: rundeck-config-encryption
+  literals: [password=lab-config-encryption-password]
+- name: rundeck-auth
+  files:
+  - realm.properties=realm.properties
+images:
+- name: rundeck/enterprise
+  newTag: 6.3.0
+patches:
+- target:
+    kind: Deployment
+    name: rundeck-[ab]                    # only the two Rundeck servers, not HAProxy
+  path: patch-deployment.yaml

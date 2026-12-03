@@ -43,3 +43,7 @@ Copied from [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts
 5. **Bug fix**: `scripts/bulk/import-projects/importProjects.sh` imported jobs into a project with a hardcoded user prefix; it now uses `$projectName`.
 
 Lab default passwords (`rundeckpassword`, `Pa$$w0rd!`, `admin/admin`, …) were left as they are.
+
+## Original content
+
+`rundeck-infra/docker/rundeck-ssl`, `rundeck-infra/docker/bastion-ha`, `rundeck-infra/docker/vault-dev` and `rundeck-infra/kubernetes/openshift-kustomize` are the repository owner's own labs. `bastion-ha` builds on the demo environment of [rundeck-plugins/openssh-bastion-node-execution](https://github.com/rundeck-plugins/openssh-bastion-node-execution) (HAProxy and the second bastion were added); the plugin itself is downloaded from its release at build time, and `yaml-text-source.zip` is an Apache 2.0 Rundeck plugin. License keys, SSH keys and TLS keys are never committed: each environment has a script or instructions to generate or provide them.

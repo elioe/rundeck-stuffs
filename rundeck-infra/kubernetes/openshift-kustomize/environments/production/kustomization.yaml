@@ -1,0 +1,23 @@
+# environments/production/kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: rundeck
+resources:
+- ../../base
+- ../../members/a
+- ../../members/b
+- route.yaml
+- networkpolicy.yaml
+generatorOptions:
+  disableNameSuffixHash: true
+configMapGenerator:
+- name: rundeck-settings
+  behavior: merge
+  envs: [settings.env]
+- name: rundeck-identities
+  envs: [identities.env]
+images:
+- name: rundeck/enterprise
+  newName: <REGISTRY>/rundeck/enterprise
+  newTag: 6.3.0
+  # digest: <IMAGE_DIGEST>      # recommended: pin the exact mirrored image

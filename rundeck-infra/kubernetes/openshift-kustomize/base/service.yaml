@@ -1,0 +1,8 @@
+# base/service.yaml
+apiVersion: v1
+kind: Service
+metadata: {name: rundeck}
+spec:
+  selector: {app: rundeck}
+  ports:
+  - {name: http, port: 4440, targetPort: http}
