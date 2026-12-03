@@ -10,6 +10,7 @@ Part of the content comes from two public repositories and the rest from the own
 jobs/               Rundeck job definitions, by category
 rundeck-infra/      Docker Compose and Kubernetes environments to run Rundeck
 scripts/            Standalone scripts for the Rundeck API and related tooling
+config-examples/    Node definitions, ACL policies, email templates and other snippets
 catalog.json        Machine-readable index of jobs/ (file, job name, description, source)
 ```
 
@@ -17,6 +18,7 @@ catalog.json        Machine-readable index of jobs/ (file, job name, description
 |---|---|
 | [`jobs/`](jobs/) | Job definitions (XML/YAML) you can import into a Rundeck project. |
 | [`rundeck-infra/`](rundeck-infra/) | Ready-to-run environments: single node, cluster with load balancer and S3 log storage, Oracle backend, HTTPS, Enterprise Runner, SSH bastion HA, Vault, test nodes, and Kubernetes and OpenShift manifests. |
+| [`config-examples/`](config-examples/) | Node definitions (SSH/sudo passwords from options or Key Storage), an ACL policy, HTML email templates and a sample playbook. |
 | [`scripts/`](scripts/) | Bash, Python and PowerShell scripts that call the Rundeck API (export/import, tokens, metrics, ACLs) plus bulk-test and ops helpers. |
 
 Each folder and sub-folder has its own `README.md` with a description of every file.

@@ -1,0 +1,56 @@
+---
+by:
+  group: user
+description: Allow [read, configure] for project
+for:
+  project:
+  - allow:
+    - read
+    - configure
+    match:
+      name: my-project
+context:
+  application: rundeck
+
+---
+by:
+  group: user
+description: Allow [read, run, runAs] for job
+for:
+  job:
+  - allow:
+    - read
+    - run
+    - runAs
+    match:
+      name: job1
+context:
+  project: my-project
+
+---
+by:
+  group: user
+description: Allow [read, run, runAs, view] for adhoc
+for:
+  adhoc:
+  - allow:
+    - read
+    - run
+    - runAs
+    - view
+context:
+  project: my-project
+
+---
+by:
+  group: user
+description: Allow [read, run] for node
+for:
+  node:
+  - allow:
+    - read
+    - run
+    equals:
+      nodename: node1
+context:
+  project: my-project

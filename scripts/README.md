@@ -9,7 +9,8 @@ Standalone scripts for Rundeck administration and lab work: API clients, bulk/lo
 | [`rundeck-api/jobs-and-executions/`](rundeck-api/jobs-and-executions/) | Rundeck API: jobs and executions: `execute-first-sunday-except-day-1.sh`, `get-execution-details.sh`, `get-successful-nodes.sh`, `print-forecast.sh`, `run-job.sh` |
 | [`bulk/import-acls/`](bulk/import-acls/) | Bulk: ACL import: `import-acl.sh` |
 | [`bulk/import-projects/`](bulk/import-projects/) | Bulk: project and job import: `importProjects.sh`, `removeProjects.sh`, `JobXXXX.yaml` |
-| [`server-ops/`](server-ops/) | Server operations: `balancer.sh`, `rundeckd-aws`, `web-server-nodes.py` |
+| [`bulk/load-test/`](bulk/load-test/) | Bulk: load test (own): `create-acls.sh`, `create-projects.sh`, `delete-projects.sh`, `delete-all-acls.sh` |
+| [`server-ops/`](server-ops/) | Server operations: `balancer.sh`, `rundeckd-aws`, `add-realm-users.sh`, `web-server-nodes.py` |
 | [`vmware/`](vmware/) | VMware vCenter: `vcenter-api-test.sh`, `BulkCreateVMsvCenter.ps1` |
 | [`active-directory/`](active-directory/) | Active Directory: `BulkCreateUsersAndGroups.ps1` |
 
