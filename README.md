@@ -7,6 +7,23 @@ The jobs come from two public repositories (see [Sources and attribution](#sourc
 ## Layout
 
 ```
+jobs/               Rundeck job definitions, by category
+rundeck-infra/      Docker Compose and Kubernetes environments to run Rundeck
+scripts/            Standalone scripts for the Rundeck API and related tooling
+catalog.json        Machine-readable index of jobs/ (file, job name, description, source)
+```
+
+| Folder | Contents |
+|---|---|
+| [`jobs/`](jobs/) | Job definitions (XML/YAML) you can import into a Rundeck project. |
+| [`rundeck-infra/`](rundeck-infra/) | Ready-to-run environments: single node, cluster with load balancer and S3 log storage, Oracle backend, Enterprise Runner, test nodes, and Kubernetes manifests. |
+| [`scripts/`](scripts/) | Bash, Python and PowerShell scripts that call the Rundeck API (export/import, tokens, metrics, ACLs) plus bulk-test and ops helpers. |
+
+Each folder and sub-folder has its own `README.md` with a description of every file.
+
+### Job categories
+
+```
 jobs/
 ├── basics/         Basics
 ├── data-passing/   Data passing
@@ -16,13 +33,9 @@ jobs/
 ├── orchestration/  Multi-site orchestration
 ├── error-handling/ Error handling
 ├── integrations/   Integrations
-├── templates/      Templates
-catalog.json        Machine-readable index (file, job name, description, source)
 ```
 
-Each folder has its own `README.md` with the full description and notes for every job.
-
-## Index
+## Job index
 
 | Category | File | Description |
 |---|---|---|
@@ -61,8 +74,6 @@ Each folder has its own `README.md` with the full description and notes for ever
 | [Error handling](jobs/error-handling/) | [`error-handler-keepgoing-true.xml`](jobs/error-handling/error-handler-keepgoing-true.xml) | With `keepgoing=true`: step 1 fails (`exit 1`), the error handler runs and the workflow continues to step 2. |
 | [Error handling](jobs/error-handling/) | [`error-handler-keepgoing-false.xml`](jobs/error-handling/error-handler-keepgoing-false.xml) | Same job with `keepgoing=false`: after step 1 fails and the handler runs, the job stops and step 2 never runs. |
 | [Error handling](jobs/error-handling/) | [`capture-error-log-and-fail.xml`](jobs/error-handling/capture-error-log-and-fail.xml) | Detects the string `ERROR` in a script's output, exports it as `export.ERROR` and, with the ruleset strategy, forces the job to fail (flow-control). |
-| [Templates](jobs/templates/) | [`JobXXXX.xml`](jobs/templates/JobXXXX.xml) | Template used by `importProjects.sh`: runs `hostname` and waits 5 cycles of 1 minute. |
-| [Templates](jobs/templates/) | [`JobXXXX.yaml`](jobs/templates/JobXXXX.yaml) | The same JobXXXX template in YAML format. |
 
 ## Importing a job
 
@@ -88,10 +99,12 @@ Before importing:
 | [khudgins/rundeckplayground](https://github.com/khudgins/rundeckplayground) | Keith Hudgins | `6444dcb` | None declared |
 | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts) | g3nsvrv | `1cd8ffd` | GPL-3.0 |
 
-Each category README links to the exact upstream file. Changes from the originals are listed in [NOTICE.md](NOTICE.md).
+Each category README links to the exact upstream file. Changes from the originals (renames, sanitized values, skipped files) are listed in [NOTICE.md](NOTICE.md).
 
 ## License
 
 This repository is distributed under the [GNU General Public License v3.0](LICENSE) (GPL-3.0). This covers the documentation, the catalog and the files derived from **Rundeck-Scripts**, which was already GPL-3.0.
+
+The Oracle Database Dockerfile and helper scripts in `rundeck-infra/docker/rundeck-oracle/oracle/` come from [oracle/docker-images](https://github.com/oracle/docker-images) and keep their original **UPL 1.0** license header.
 
 Files from **rundeckplayground** have no license in their source repository, so their author retains all rights. They are included for reference and documentation purposes, with attribution.

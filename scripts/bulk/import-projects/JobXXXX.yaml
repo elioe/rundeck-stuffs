@@ -1,5 +1,5 @@
 - defaultTab: nodes
-  description: "The same JobXXXX template in YAML format."
+  description: ''
   executionEnabled: true
   loglevel: INFO
   name: JobXXXX

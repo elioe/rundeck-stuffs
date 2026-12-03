@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: enterprise-runner
+  namespace: rundeck
+  labels:
+    app: enterprise-runner
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: enterprise-runner
+      cluster: rundeck
+  template:
+    metadata:
+      labels:
+        app: enterprise-runner
+        cluster: rundeck
+    spec:
+      containers:
+      - image: rundeckpro/runner:5.7.0
+        imagePullPolicy: Always
+        name: enterprise-runner
+        env:
+        - name: RUNNER_RUNDECK_CLIENT_ID
+          value: "CHANGE_ME_RUNNER_ID"
+        - name: RUNNER_RUNDECK_SERVER_TOKEN
+          value: "CHANGE_ME_RUNNER_TOKEN"
+        - name: RUNNER_RUNDECK_SERVER_URL
+          value: "https://rundeck.example.com"
+      restartPolicy: Always

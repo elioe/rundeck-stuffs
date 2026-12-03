@@ -1,0 +1,4 @@
+.env
+rundeck-infra/docker/rundeck-oracle/rundeck/lib/*.jar
+rundeck-infra/docker/rundeck-war-testing/rundeck/rundeck.war
+rundeck-infra/docker/rundeck-war-testing/mysql/dump.sql.gz

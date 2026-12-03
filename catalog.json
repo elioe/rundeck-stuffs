@@ -313,23 +313,5 @@
     "notes": "Requires the ruleset strategy (Rundeck Enterprise / PagerDuty Process Automation).",
     "source": "g3nsvrv/Rundeck-Scripts",
     "upstream": "https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/JobExamples/RuleSets/CaptureErrorLogAndFail.xml"
-  },
-  {
-    "category": "templates",
-    "file": "jobs/templates/JobXXXX.xml",
-    "job": "JobXXXX",
-    "description": "Template used by `importProjects.sh`: runs `hostname` and waits 5 cycles of 1 minute. Runs every 5 minutes with a `YYYY` offset that the script replaces.",
-    "notes": "Not importable as-is: `XXXX` and `YYYY` are placeholders.",
-    "source": "g3nsvrv/Rundeck-Scripts",
-    "upstream": "https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/Scripts/rundeck/bulk/import_projects/JobXXXX.xml"
-  },
-  {
-    "category": "templates",
-    "file": "jobs/templates/JobXXXX.yaml",
-    "job": "JobXXXX",
-    "description": "The same JobXXXX template in YAML format.",
-    "notes": "Not importable as-is.",
-    "source": "g3nsvrv/Rundeck-Scripts",
-    "upstream": "https://github.com/g3nsvrv/Rundeck-Scripts/blob/1cd8ffd0c83295f91b172654476f7a76ee62501f/Scripts/rundeck/bulk/import_projects/JobXXXX.yaml"
   }
 ]

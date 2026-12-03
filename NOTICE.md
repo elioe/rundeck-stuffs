@@ -22,3 +22,24 @@ The files under `jobs/` were copied from the source repositories at the commits 
    - `rundeckplayground/Test job-22da04a9-3825-4160-aa0b-966fd6430478.xml`: older 2-step version of `data-passing/capture-external-ip.xml`
 
 Everything else (steps, options, plugins and UUIDs) is identical to the original.
+
+## rundeck-infra/ and scripts/
+
+Copied from [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/tree/1cd8ffd0c83295f91b172654476f7a76ee62501f) (`Docker/`, `Kubernetes/`, `Scripts/`) with these changes:
+
+1. **Layout**: reorganized into `rundeck-infra/docker`, `rundeck-infra/kubernetes` and `scripts/<topic>`. Folders were renamed (for example `rundeck-single-docker` → `rundeck-single`, `api_token` → `token-auth`), and extension-less scripts in `Scripts/jobs/` got a `.sh` extension and, where the old name was misleading, a new name (listed in each README).
+2. **`.env` → `.env.example`** in every Docker environment; `.env` is git-ignored.
+3. **Not included**:
+   - `Docker/rundeck-oracle-18c/rundeck/lib/ojdbc8.jar`: Oracle's JDBC driver, under Oracle's license. Download instructions are in `rundeck-infra/docker/rundeck-oracle/README.md`.
+   - `Docker/rundeck-oracle-18c/oracle/`: an older copy of the Oracle Dockerfiles; the newer `18.4.0/` copy (the one `.env` used) is kept as `oracle/`.
+   - `Scripts/rundeck/bulk/import_projects/JobXXXX.*` were previously under `jobs/templates/`; they now sit next to the script that uses them.
+4. **Sensitive data replaced with placeholders**:
+   - Enterprise Runner ID and token in `kubernetes/runner/runner.yaml` and `create-runner.sh` → `CHANGE_ME_RUNNER_ID` / `CHANGE_ME_RUNNER_TOKEN`
+   - API tokens in `print-forecast.sh` and `execute-first-sunday-except-day-1.sh` → `CHANGE_ME_API_TOKEN`
+   - Internal Rundeck URL, public IPs and Azure database host in the Kubernetes manifests → `rundeck.example.com` / `my-mysql-server.mysql.database.azure.com`
+   - Ticket- and customer-derived names (namespaces, resource groups, labels, vCenter folder and VM prefix, project name) → `rundeck`, `my-resource-group`, `lab`, `rundeck-vms`, `rundeck-vm-`, `my-project`
+   - Private vCenter IP → `vcenter.example.local`
+   - `kubernetes/aks-notes.md` was rewritten from `Kubernetes/kubernetes-install.txt` with variables instead of the original registry, resource group and cluster names, and the retired Helm `stable` repo replaced by `ingress-nginx`.
+5. **Bug fix**: `scripts/bulk/import-projects/importProjects.sh` imported jobs into a project with a hardcoded user prefix; it now uses `$projectName`.
+
+Lab default passwords (`rundeckpassword`, `Pa$$w0rd!`, `admin/admin`, …) were left as they are.
