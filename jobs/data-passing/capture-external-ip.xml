@@ -1,0 +1,46 @@
+<joblist>
+  <job>
+    <defaultTab>nodes</defaultTab>
+    <description>Obtiene la IPv4 pública con curl ifconfig.co, la captura como data.MYIPV4 (log filter key-value-data), la reutiliza en un script inline (@data.MYIPV4@) con un progress badge y termina con un echo.</description>
+    <executionEnabled>true</executionEnabled>
+    <id>22da04a9-3825-4160-aa0b-966fd6430478</id>
+    <loglevel>INFO</loglevel>
+    <name>Test job</name>
+    <nodeFilterEditable>false</nodeFilterEditable>
+    <plugins />
+    <scheduleEnabled>true</scheduleEnabled>
+    <schedules />
+    <sequence keepgoing='false' strategy='node-first'>
+      <command>
+        <exec>curl -4 -s "ifconfig.co"</exec>
+        <plugins>
+          <LogFilter type='key-value-data'>
+            <config>
+              <logData>true</logData>
+              <name>MYIPV4</name>
+              <regex>^(\d+\.\d+\.\d+\.\d+)$</regex>
+            </config>
+          </LogFilter>
+        </plugins>
+      </command>
+      <command>
+        <plugins>
+          <LogFilter type='progress-badges'>
+            <config>
+              <doNothing>false</doNothing>
+              <mute>true</mute>
+              <regex>^(\d+\.\d+\.\d+\.\d+)$</regex>
+              <text>foo ${node.name}</text>
+            </config>
+          </LogFilter>
+        </plugins>
+        <script><![CDATA[echo @data.MYIPV4@]]></script>
+        <scriptargs />
+      </command>
+      <command>
+        <exec>echo "foo"</exec>
+      </command>
+    </sequence>
+    <uuid>22da04a9-3825-4160-aa0b-966fd6430478</uuid>
+  </job>
+</joblist>

@@ -1,0 +1,20 @@
+<joblist>
+  <job>
+    <defaultTab>nodes</defaultTab>
+    <description>Ejecuta echo "Hello, world!" en los nodos seleccionados. Sirve como prueba mínima de ejecución.</description>
+    <executionEnabled>true</executionEnabled>
+    <id>1b1f2d09-a976-45dc-9560-a7e0868d1394</id>
+    <loglevel>INFO</loglevel>
+    <name>Hello World</name>
+    <nodeFilterEditable>false</nodeFilterEditable>
+    <plugins />
+    <scheduleEnabled>true</scheduleEnabled>
+    <schedules />
+    <sequence keepgoing='false' strategy='node-first'>
+      <command>
+        <exec>echo "Hello, world!"</exec>
+      </command>
+    </sequence>
+    <uuid>1b1f2d09-a976-45dc-9560-a7e0868d1394</uuid>
+  </job>
+</joblist>
