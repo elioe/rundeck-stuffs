@@ -1,7 +1,53 @@
 <joblist>
   <job>
     <defaultTab>output</defaultTab>
-    <description>Runs on day 1 of each month at 00:00, downloads MainJob's definition via the API and rewrites its schedule: if day 1 is a Sunday, it moves it to day 8; otherwise to the first Sunday (1#1). Then re-imports the job with dupeOption=update. The result is "first Sunday of the month, unless it is day 1".</description>
+    <description><![CDATA[On day 1 of each month, rewrites MainJob's schedule to the first Sunday, or to day 8 when day 1 is a Sunday.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | Cron |
+| Can be executed | true |
+| Can be scheduled | true (day 1 of each month at 00:00) |
+| Description | - Downloads `MainJob`'s definition (XML) through the Rundeck API<br>- If day 1 is a Sunday, changes the schedule to day of month 8; otherwise, in the first week, to the first Sunday (`1#1`)<br>- Re-imports the definition with `dupeOption=update`, then deletes the temporary file<br>- Implements a schedule cron cannot express on its own: "first Sunday, unless it is day 1" |
+
+**Author**: g3nsvrv ([g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts))
+
+---
+
+**Job Prerequisites**
+
+- `MainJob` in the same project; set its UUID in `rundeckJobid`
+- An API token (replace `CHANGE_ME_API_TOKEN`) with read and import rights on the project
+- `curl` and GNU `sed` on the node, API reachable at `http://localhost:4440`
+
+**Options**
+
+None
+
+**External Endpoints**
+
+- Rundeck API v17: `GET /job/{id}` and `POST /project/{project}/jobs/import?dupeOption=update`
+
+**Steps**
+
+- Shell inline script:
+  - Get the weekday and day of month (an `opts` variable allows testing with another date)
+  - Download the job definition to `$HOME/cron.tmp`
+  - Rewrite the `<weekday>`/`<dayofmonth>` and `<month>` elements with `sed`
+  - Import the updated definition and remove the temporary file
+  - Print the date
+
+**Technical Details**
+
+- Language: sh (inline script), curl, sed
+- Step Types: one node step (inline script)
+- Schedule: `0 0 0 1 * ? *`
+- Referenced jobs: modifies `MainJob` through the API (not a job reference); plugins and log filters: none
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <executionEnabled>true</executionEnabled>
     <group>ConditionalCron</group>
     <id>011f3fcb-c4f1-46dc-96bc-0e9f56a2c112</id>

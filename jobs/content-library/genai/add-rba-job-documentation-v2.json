@@ -1,0 +1,180 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "Documents a job with Claude through the Anthropic API (prompt v2) and re-imports it with the new description.\n![](https://img.shields.io/badge/Claude-Documented-D97757)\n\n**Information**\n\n| Field | Value |\n|-------|-------|\n| Job Name | add-rba-job-documentation-v2 |\n| Can be executed | true |\n| Can be scheduled | true (no schedule defined) |\n| Description | - General version of `add-rba-job-documentation`: calls the Anthropic Messages API directly instead of AWS Bedrock<br>- Exports the selected job's definition, sends it to Claude with the v2 documentation prompt and writes the returned Markdown into the job's `description`<br>- v2 format: one-line summary first (shown in the job list), \"Claude Documented\" badge, no last-modified date, author when known, disclaimer kept<br>- Model and effort are options; streaming, refusal and truncation checks, and server-side fallbacks are built in<br>- Re-imports the updated definition, so the job is documented in place |\n\n---\n\n**Job Prerequisites**\n\n- Python 3 with the `anthropic` package on the node (`pip install anthropic`)\n- An Anthropic API key in Key Storage at `keys/project/content-library/anthropic-api-key`\n- The `functions/` jobs `get-rba-api-version`, `export-job-definition` and `import-job-definition`, and the option value files produced by `rba-data-option-local`\n- Network access to `api.anthropic.com`\n\n**Options**\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| project | Project where job definition is located | true | false | None | Values from `rba-data-option-local-project.json` |\n| job | UUID of job to document | true | false | None | Values from `rba-data-option-local-job-content-library.json` |\n| anthropic-api-key | Anthropic API key (Key Storage password) | true | true | Key Storage `keys/project/content-library/anthropic-api-key` | Exposed to the script as an environment variable |\n| model | Claude model ID | true | false | claude-opus-5-5 | claude-opus-5-5, claude-sonnet-5-5, claude-haiku-5-5 |\n| effort | Effort level | true | false | medium | Enforced: low, medium, high |\n\n**External Endpoints**\n\n- Anthropic Messages API (`api.anthropic.com`)\n- Runbook Automation / Rundeck API (through the referenced function jobs)\n\n**Steps**\n\n- Job reference `functions/get-rba-api-version`\n- Job reference `functions/export-job-definition` (imports options)\n- Python script: send the definition and the v2 prompt to Claude (streaming), check the stop reason, replace the description and print the updated definition on one line\n- Export the captured definition as `export.job-documentation`\n- Python script: save it to `<job name>-<execution id>`\n- Job reference `functions/import-job-definition` with that file\n\n**Technical Details**\n\n- Language: Python 3 (`anthropic` SDK)\n- Step Types: workflow steps (job references, export-var) and node steps (Python scripts)\n- The prompt is kept in `genai/prompts/job-documentation-v2.md`\n- Log filters: key-value-data-multilines; plugins: export-var; execution lifecycle: roi-metrics; referenced jobs: `get-rba-api-version`, `export-job-definition`, `import-job-definition`\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "genai",
+    "id": "5b0c1d6e-8f2a-4c3b-9e7d-2a6f4b8c1d30",
+    "loglevel": "INFO",
+    "multipleExecutions": true,
+    "name": "add-rba-job-documentation-v2",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "Project where job definition is located",
+        "name": "project",
+        "required": true,
+        "type": "text",
+        "valuesUrl": "file:${globals.workdir}/rba-data-option-local-project.json"
+      },
+      {
+        "description": "UUID of job to document",
+        "name": "job",
+        "required": true,
+        "type": "text",
+        "valuesUrl": "file:${globals.workdir}/rba-data-option-local-job-content-library.json"
+      },
+      {
+        "name": "anthropic-api-key",
+        "description": "Anthropic API key (Key Storage password)",
+        "required": true,
+        "secure": true,
+        "valueExposed": true,
+        "storagePath": "keys/project/content-library/anthropic-api-key"
+      },
+      {
+        "name": "model",
+        "description": "Claude model ID",
+        "value": "claude-opus-5-5",
+        "required": true,
+        "values": [
+          "claude-opus-5-5",
+          "claude-sonnet-5-5",
+          "claude-haiku-5-5"
+        ],
+        "valuesListDelimiter": ","
+      },
+      {
+        "name": "effort",
+        "description": "Effort level: higher is more thorough and uses more tokens",
+        "value": "medium",
+        "required": true,
+        "enforced": true,
+        "values": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "valuesListDelimiter": ","
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "runnerSelector": {
+      "runnerFilterMode": "LOCAL",
+      "runnerFilterType": "LOCAL_RUNNER"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "jobref": {
+            "group": "functions",
+            "name": "get-rba-api-version",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "9d4d709e-6b98-405c-b94f-98753249779f"
+          }
+        },
+        {
+          "jobref": {
+            "group": "functions",
+            "importOptions": true,
+            "name": "export-job-definition",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "68c2ee78-360d-42b3-a595-dd5a8408c8d1"
+          }
+        },
+        {
+          "description": "add-job-documentation",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "true",
+                  "name": "job-documentation",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          },
+          "script": "import os\nimport sys\nimport json\nimport anthropic\n\nmodel = \"@option.model@\"\neffort = \"@option.effort@\"\njobDefinition = \"\"\"@export.export-job-definition@\"\"\"\nprompt = \"\"\"\nYou are a professional enterprise automation documentation generator.\nYour purpose is to create clear, structured documentation for automation jobs.\nYou will only return the complete markdown description ready to be inserted into the description field of the job definition.\n\nAnalyze the provided job definition (JSON, YAML or XML), focusing on the script and command fields and the overall job structure.\nDiscard any existing description fields.\nIgnore any group references.\nOnly state what the job definition shows; do not invent values, endpoints or requirements.\n\nMarkdown Structure:\n- First line: one plain-text sentence (no markdown, under 160 characters) summarizing what the job does. Rundeck shows this line in the job list.\n- Second line: ![](https://img.shields.io/badge/Claude-Documented-D97757)\n- **Information**: Add a blank line and below create a table with the following fields:\n  - Job Name: Extract from job definition\n  - Can be executed: Extract executionEnabled status\n  - Can be scheduled: Extract scheduleEnabled status, and the schedule if one is defined\n  - Description: Provide a comprehensive overview of what the job does, highlighting the purpose and main functionality; put each point on a new item separated by <br>- .\n- **Author**: Include if available, otherwise skip.\n- Line with a 3 hyphen string: ---\n- **Job Prerequisites**: List all requirements needed before running this job (environments, plugins, Key Storage entries, permissions, tools on the node, etc.).\n- **Options**: Create a table with columns: Name, Description, Required, Secure, Default, Notes. Include all user-enterable variables. Write \"None\" instead of the table if the job has no options.\n- **External Endpoints**: List all external systems, APIs, or services this job interacts with. Write \"None\" if there are none.\n- **Steps**: Provide a detailed bullet-point list of all steps the job performs, in order, including error handlers.\n- **Technical Details**: Identify programming languages, runtimes, or frameworks used. Identify from the job definition if the steps used (Step Types) are workflow steps or node steps and add the name of the referenced jobs, plugins and log filters used.\n- **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.\n\nFormatting Rules:\n- All section headings must be bolded with double asterisks.\n- Wrap the description in the information section to fit into the screen and no need to use scroll.\n- Use dashes consistently for lists.\n- Format tables properly with markdown syntax; escape any | inside a cell as \\|.\n- Do not include any source code; short command names, file paths or option names in backticks are fine.\n- Refer to the script as \"Automation Job\" throughout the documentation.\n- Do not add any text before or after the markdown response.\n- Replace any instances of '\\n' with proper line breaks.\n\nJob Definition:\n\"\"\" + jobDefinition\n\n# The key comes from the secure option (Key Storage), exposed to the script as an environment variable.\nclient = anthropic.Anthropic(api_key=os.environ[\"RD_OPTION_ANTHROPIC_API_KEY\"])\n\ntry:\n    # Stream so long job definitions and long documents do not hit HTTP timeouts.\n    # \"fallbacks: default\" retries on another model if the request is declined.\n    with client.beta.messages.stream(\n        model=model,\n        max_tokens=16000,\n        output_config={\"effort\": effort},\n        betas=[\"server-side-fallback-2026-07-01\"],\n        fallbacks=\"default\",\n        messages=[{\"role\": \"user\", \"content\": prompt}],\n    ) as stream:\n        response = stream.get_final_message()\n\n    if response.stop_reason == \"refusal\":\n        print(\"The model declined to document this job.\", file=sys.stderr)\n        sys.exit(1)\n    if response.stop_reason == \"max_tokens\":\n        print(\"The documentation was cut off (max_tokens).\", file=sys.stderr)\n        sys.exit(1)\n\n    generatedDescription = \"\".join(b.text for b in response.content if b.type == \"text\").strip()\n\n    jobDefinition = json.loads(jobDefinition)\n    jobDefinition[0][\"description\"] = generatedDescription\n    # One line, so the key-value-data-multilines log filter captures it whole.\n    print(repr(json.dumps(jobDefinition))[1:-1])\n\nexcept anthropic.APIStatusError as e:\n    print(f\"Anthropic API error {e.status_code}: {e.message}\", file=sys.stderr)\n    sys.exit(1)\nexcept anthropic.APIConnectionError as e:\n    print(f\"Could not reach the Anthropic API: {e}\", file=sys.stderr)\n    sys.exit(1)\n",
+          "scriptInterpreter": "python"
+        },
+        {
+          "configuration": {
+            "export": "job-documentation",
+            "group": "export",
+            "value": "${data.job-documentation*}"
+          },
+          "nodeStep": false,
+          "type": "export-var"
+        },
+        {
+          "description": "save-job-definition",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "script": "with open(\"@job.name@-@job.execid@\", \"w\") as f:\n    f.write('''@export.job-documentation@''')",
+          "scriptInterpreter": "python"
+        },
+        {
+          "jobref": {
+            "args": "-job-definition-path ${job.name}-${job.execid}",
+            "group": "functions",
+            "importOptions": true,
+            "name": "import-job-definition",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "d611a837-7429-4f09-9120-e1a5f4bb9e20"
+          }
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "documentation,genai,claude,job,runbook-automation",
+    "uuid": "5b0c1d6e-8f2a-4c3b-9e7d-2a6f4b8c1d30"
+  }
+]

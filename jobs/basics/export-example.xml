@@ -1,7 +1,45 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Single-step job (echo) used as a sample of exporting job definitions.</description>
+    <description><![CDATA[Single-step job that echoes a message, used as a sample job definition export.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | Export example |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Sample Automation Job kept to show what an exported job definition looks like<br>- Prints `This is an example` on the node it runs on |
+
+**Author**: Keith Hudgins ([khudgins/rundeckplayground](https://github.com/khudgins/rundeckplayground))
+
+---
+
+**Job Prerequisites**
+
+- A Rundeck project; no node filter, so it runs on the server node
+
+**Options**
+
+None
+
+**External Endpoints**
+
+None
+
+**Steps**
+
+- Run the command `echo "This is an example"`
+
+**Technical Details**
+
+- Language: shell command
+- Step Types: one node step (command)
+- Referenced jobs, plugins and log filters: none
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <executionEnabled>true</executionEnabled>
     <id>486d0dd3-a8ba-4278-8062-34c818b0c301</id>
     <loglevel>INFO</loglevel>

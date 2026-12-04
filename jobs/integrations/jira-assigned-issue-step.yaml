@@ -1,6 +1,45 @@
 - name: "Jira: assigned issues (step)"
   group: "Jira"
-  description: "Checks the issues assigned to a user from a workflow step, without failing the job when there are none (fail: false)."
+  description: |-
+    Lists the Jira issues assigned to a user with the Jira "assigned issues" workflow step.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Jira: assigned issues (step) |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Prints a test line, then queries Jira for the issues assigned to `automation-user`<br>- Does not fail when nothing is found (`fail: false`)<br>- Part of a set of jobs that exercise each Jira plugin step and notification |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Jira plugin for Rundeck, with the Jira URL and credentials configured at project or framework level
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - Jira REST API
+
+    **Steps**
+
+    - Run `echo Testing`
+    - Jira assigned issues: assignee `automation-user`
+
+    **Technical Details**
+
+    - Step Types: one node step (command) and one workflow step (`jira-assigned-issue`)
+    - Plugins: Jira; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 81dff979-643e-4072-930e-1face9afa303
   loglevel: INFO
   executionEnabled: true

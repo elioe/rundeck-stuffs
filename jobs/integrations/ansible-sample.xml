@@ -1,7 +1,46 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Runs playbook sample.yaml from /var/lib/rundeck/ansible with the Ansible workflow step, without become and without limiting to the job's nodes.</description>
+    <description><![CDATA[Runs the playbook `sample.yaml` from `/var/lib/rundeck/ansible` with the Ansible workflow step.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | Ansible Sample |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Runs a playbook stored in the Rundeck user's home (`/var/lib/rundeck/ansible`)<br>- No become, and no limit to Rundeck nodes |
+
+**Author**: Keith Hudgins ([khudgins/rundeckplayground](https://github.com/khudgins/rundeckplayground))
+
+---
+
+**Job Prerequisites**
+
+- Ansible plugin and Ansible on the Rundeck server
+- `sample.yaml` and an inventory in `/var/lib/rundeck/ansible`
+
+**Options**
+
+None
+
+**External Endpoints**
+
+- Hosts in the playbook's inventory
+
+**Steps**
+
+- Ansible playbook `sample.yaml`
+
+**Technical Details**
+
+- Language: Ansible playbook
+- Step Types: one workflow step (`AnsiblePlaybookWorkflowStep`)
+- Plugins: Ansible; referenced jobs and log filters: none
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <executionEnabled>true</executionEnabled>
     <id>3561f1f2-d267-4015-b89b-dcb0a3196478</id>
     <loglevel>INFO</loglevel>

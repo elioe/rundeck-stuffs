@@ -1,6 +1,47 @@
 - name: "Markdown download link"
   group: "Output"
-  description: "Creates a file and prints an HTML link to download it; the render-datatype log filter renders the output as Markdown, so the link is clickable in the execution log."
+  description: |-
+    Creates a file and prints a download link that the render-datatype filter turns into a clickable link.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Markdown download link |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Creates `/var/www/html/example.xls` on the node, in a folder published by a web server<br>- Prints an HTML anchor pointing to the file<br>- The render-datatype log filter renders the step output as Markdown, so the link is clickable in the execution log |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - A web server on the node serving `/var/www/html` (the link uses `http://files.example.com/example.xls`; adjust it to your host)
+    - Write permission on `/var/www/html` for the execution user
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - The web server that serves the generated file
+
+    **Steps**
+
+    - Inline script: create the file and print the HTML download link, rendered as Markdown in the log
+
+    **Technical Details**
+
+    - Language: shell (inline script)
+    - Step Types: one node step (inline script)
+    - Log filters: render-datatype (`text/x-markdown`)
+    - Referenced jobs and plugins: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 0444b855-9fcd-4df6-97b2-7a62fa6ba440
   loglevel: INFO
   executionEnabled: true

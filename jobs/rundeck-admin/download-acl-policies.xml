@@ -12,7 +12,50 @@
       </options>
     </context>
     <defaultTab>summary</defaultTab>
-    <description>Backup: lists the system ACLs via the API and downloads each one as YAML into $HOME/ACL on the Rundeck server.</description>
+    <description><![CDATA[Backs up every system ACL policy as YAML into `$HOME/ACL` on the Rundeck server.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | DownloadACLpolicies |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Lists the system ACLs through the API<br>- Downloads each one as YAML into `$HOME/ACL` (the Rundeck user's home)<br>- Prints the folder contents at the end<br>- Simple ACL backup, useful before upgrades or bulk changes |
+
+**Author**: g3nsvrv ([g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts))
+
+---
+
+**Job Prerequisites**
+
+- nixy local workflow step plugin; `curl` and `jq` on the Rundeck server
+- An API token with system ACL read access (replace `CHANGE_ME_API_TOKEN`)
+
+**Options**
+
+| Name | Description | Required | Secure | Default | Notes |
+|------|-------------|----------|--------|---------|-------|
+| apiToken | API token | true | false | CHANGE_ME_API_TOKEN | Plain option |
+| apiVersion | API version | true | false | 27 | Hidden |
+| rundeckServer | Rundeck base URL | false | false | http://localhost:4440 | Hidden |
+
+**External Endpoints**
+
+- Rundeck API: `GET /api/<v>/system/acl/` and `/system/acl/{name}`
+
+**Steps**
+
+- Local script: create `$HOME/ACL`, download every policy, list the files
+
+**Technical Details**
+
+- Language: Bash, curl, jq
+- Step Types: one workflow step (`nixy-local-workflow-step`)
+- Plugins: nixy-local-workflow-step; referenced jobs and log filters: none
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <executionEnabled>true</executionEnabled>
     <group>Backup</group>
     <id>999ceaf0-8e39-409f-982b-6a1d9b22ec0e</id>

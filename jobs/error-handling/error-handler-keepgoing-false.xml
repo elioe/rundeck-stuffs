@@ -1,7 +1,47 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Same job with keepgoing=false: after step 1 fails and the handler runs, the job stops and step 2 never runs. Baseline to compare with BugJob.</description>
+    <description><![CDATA[Baseline for error handlers with keepgoing=false: step 1 fails, its handler runs and the job stops.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | NormalJobBehaviour |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Step 1 fails on purpose (`exit 1`) and its error handler prints `ErrorHandler`<br>- Because the workflow does not keep going on failure, the job ends as failed and step 2 never runs<br>- Pair of `BugJob` (same steps with keepgoing=true), used to compare error-handler behavior |
+
+**Author**: g3nsvrv ([g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts))
+
+---
+
+**Job Prerequisites**
+
+- None beyond a Rundeck project
+
+**Options**
+
+None
+
+**External Endpoints**
+
+None
+
+**Steps**
+
+- Run `exit 1` (error handler: `echo ErrorHandler`)
+- Run `echo Running Step 2` (not reached)
+
+**Technical Details**
+
+- Language: shell commands
+- Step Types: two node steps (commands) with a command error handler
+- Workflow: node-first, keepgoing=false
+- Referenced jobs, plugins and log filters: none
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <executionEnabled>true</executionEnabled>
     <group>ErrorHandlerBug</group>
     <id>296f29d9-51a4-48bb-9651-bb3739270502</id>

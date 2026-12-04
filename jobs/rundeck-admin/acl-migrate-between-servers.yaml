@@ -1,6 +1,56 @@
 - name: "Migrate system ACLs to another server"
   group: "ACL_Migration"
-  description: "Downloads every system ACL policy from a source Rundeck server (API v24) into a temporary folder and uploads each one to a target server (API v40), then removes the folder. Written for 3.0.x → 3.4.x upgrades."
+  description: |-
+    Copies every system ACL policy from a source Rundeck server to a target server through both APIs.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Migrate system ACLs to another server |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Lists the system ACLs of the source server (API v24) and downloads each one into a temporary folder<br>- Uploads each `.aclpolicy` to the target server (API v40)<br>- Removes the temporary folder<br>- Written for 3.0.x → 3.4.x upgrades; works between any two servers |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - `curl` and `jq` on the node
+    - API tokens for both servers in Key Storage: `keys/rundeck/source_token`, `keys/rundeck/target_token`
+    - The temporary folder must not exist yet (the job stops if it does)
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | 3.0.xURL | Source Rundeck URL | false | false | http://localhost:4440 | |
+    | 3.0.xtoken | Source API token | true | true | Key Storage `keys/rundeck/source_token` | Exposed to the script |
+    | 3.4.xURL | Target Rundeck URL | false | false | http://rundeck-new.example.com:4440 | |
+    | 3.4.xtoken | Target API token | true | true | Key Storage `keys/rundeck/target_token` | Exposed to the script |
+    | jq_binary_location | Folder of the jq binary | false | false | /tmp | Not used: the script calls `jq` from the PATH |
+    | tmp_folder | Writable temporary folder | true | false | /tmp/exported-acls | |
+
+    **External Endpoints**
+
+    - Source Rundeck API: `GET /api/24/system/acl/`
+    - Target Rundeck API: `POST /api/40/system/acl/{name}`
+
+    **Steps**
+
+    - Bash inline script: create the temporary folder, download every system ACL, upload each one to the target
+    - Remove the temporary folder
+
+    **Technical Details**
+
+    - Language: Bash, curl, jq
+    - Step Types: two node steps (inline script, command)
+    - Referenced jobs, plugins and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 6f627fdd-5f37-4c14-9bc5-0bfea91988b6
   loglevel: INFO
   executionEnabled: true

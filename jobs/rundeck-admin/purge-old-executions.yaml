@@ -1,6 +1,46 @@
 - name: "Purge old executions"
   group: "Maintenance"
-  description: "Scheduled on day 21 of each month at 21:00: deletes executions older than 18 months with the Delete Executions step (keeping job and ad-hoc filters off)."
+  description: |-
+    On day 21 of each month at 21:00, deletes job executions older than 18 months.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Purge old executions |
+    | Can be executed | true |
+    | Can be scheduled | true (day 21 of each month at 21:00) |
+    | Description | - Uses the Delete Executions workflow step with `older: 18m`<br>- Keeps the database and log storage from growing without limit<br>- Job and ad-hoc filters are off, so it applies to all executions of the project that match the age |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Rundeck Enterprise / Runbook Automation (Delete Executions step)
+    - Permission to delete executions in the project
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    None
+
+    **Steps**
+
+    - Delete Executions: older than 18 months
+
+    **Technical Details**
+
+    - Step Types: one workflow step (`executions-delete`)
+    - Schedule: `0 00 21 21 * ? *`
+    - Plugins: executions-delete; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 627e05ef-dcc0-4a8d-8be2-bb4923d1a611
   loglevel: INFO
   executionEnabled: true

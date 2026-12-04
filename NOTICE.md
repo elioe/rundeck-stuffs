@@ -33,6 +33,10 @@ These jobs were rebuilt from the databases of local Rundeck test instances and V
 - Two job references in the incident-response set pointed at a group that did not exist (`Tomcat`, `Platform_Repair_Tomcat`); they were fixed to `Platform_Repair/Tomcat`.
 - Trivial jobs (single `ls`/`env`/`echo` steps) and duplicates were not published.
 
+## Job documentation (all categories)
+
+Every job definition outside `jobs/content-library/`, including third-party ones, now has a full Markdown description generated with Claude using the v2 documentation prompt (`jobs/content-library/genai/prompts/job-documentation-v2.md`): a one-line summary (shown in the Rundeck job list), a "Claude Documented" badge, an information table, author (upstream author for third-party jobs), prerequisites, options, external endpoints, steps, technical details and a disclaimer. Only the `description` field changed; steps, options and UUIDs are untouched. `scheduling/nightly-backup.yaml` also got a YAML fix (`filterExclude` value quoted; the file did not parse before).
+
 ## Content library (`jobs/content-library/`)
 
 Jobs from a Runbook Automation content library that the owner built with former colleagues, published in their original JSON format and group layout with these changes:

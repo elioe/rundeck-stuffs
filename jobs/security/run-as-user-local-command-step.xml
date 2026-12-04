@@ -6,7 +6,48 @@
       </options>
     </context>
     <defaultTab>output</defaultTab>
-    <description>Runs a local command as another user in the middle of a workflow dispatched to other nodes, with the Sudo Local Command workflow step.</description>
+    <description><![CDATA[Runs a command on the Rundeck server as another user, from a workflow step, while the job targets other nodes.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | Local-Command-WorkflowStep |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Uses the Sudo Local Command workflow step, which runs once on the Rundeck server as a configured user<br>- Greets the `name` option, then prints `whoami`, waits 10 seconds and prints the directory listing and kernel version<br>- Shows how to switch user for a local action inside a job dispatched to all nodes (`.*`) |
+
+**Author**: Elio Espinel
+
+---
+
+**Job Prerequisites**
+
+- The `sudo-local-command-step` plugin and its sudo configuration on the Rundeck server
+
+**Options**
+
+| Name | Description | Required | Secure | Default | Notes |
+|------|-------------|----------|--------|---------|-------|
+| name | Name to greet | true | false | World | |
+
+**External Endpoints**
+
+None
+
+**Steps**
+
+- Sudo Local Command: `echo "Hola <name>" && whoami && sleep 10 && ls -lrt && uname -a` (dry run off)
+
+**Technical Details**
+
+- Language: shell command
+- Step Types: one workflow step (`sudo-local-command-step`)
+- Node filter `.*`, 1 thread
+- Plugins: sudo-local-command-step; referenced jobs and log filters: none
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <dispatch>
       <excludePrecedence>true</excludePrecedence>
       <keepgoing>false</keepgoing>

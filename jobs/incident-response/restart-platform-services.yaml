@@ -1,6 +1,52 @@
 - name: Restart_Platform_Services
   group: Platform_Repair
-  description: "Repair runbook that PagerDuty can trigger: notes the start on the incident, restarts Tomcat (Restart_Service), re-checks with Service Status and notes the result."
+  description: |-
+    Repair runbook: notes the start on the PagerDuty incident, restarts Tomcat, checks the service and notes the result.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Restart_Platform_Services |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Meant to be triggered from PagerDuty (or by hand) during an incident<br>- Adds a "Restarting Services" note with the execution link to the incident<br>- Runs `Platform_Repair/Tomcat/Restart_Service`, then `Platform_Diagnostics/Service Status`<br>- Adds a "Service restart complete" note at the end<br>- Note steps are skipped when no incident ID is given |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Jobs `Restart_Service` (group `Platform_Repair/Tomcat`) and `Service Status` (group `Platform_Diagnostics`) in the same project
+    - PagerDuty step plugins and a REST API key at `keys/pd/api_key`; replace `automation@example.com`
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | pd_api_key | PagerDuty REST API key | false | true | Key Storage `keys/pd/api_key` | Hidden |
+    | pd_incident_id | PagerDuty incident ID | false | false | None | Empty: no notes are posted |
+
+    **External Endpoints**
+
+    - PagerDuty REST API (incident notes)
+
+    **Steps**
+
+    - PagerDuty note: restart started (with incident ID only)
+    - Job reference: `Platform_Repair/Tomcat/Restart_Service`
+    - Job reference: `Platform_Diagnostics/Service Status` (imports options)
+    - PagerDuty note: restart complete (with incident ID only)
+
+    **Technical Details**
+
+    - Step Types: workflow steps (`pd-note-step`, job references)
+    - Workflow strategy: ruleset (steps 1 and 4 run only with an incident ID)
+    - Referenced jobs: `Restart_Service`, `Service Status`; plugins: pd-note-step
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: d76f7b85-e17c-450c-a2ac-5098058d9253
   loglevel: INFO
   executionEnabled: true

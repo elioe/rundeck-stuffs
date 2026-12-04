@@ -1,6 +1,52 @@
 - name: "Ruleset: branch on an exported value"
   group: "Ruleset"
-  description: "Exports the rule option with export-var and runs step 4 when it equals ready, or step 5 otherwise."
+  description: |-
+    Ruleset branching: exports an option value and runs step 4 if it equals `ready`, otherwise step 5.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Ruleset: branch on an exported value |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Steps 1 and 2 print messages<br>- Step 3 exports the `rule` option as `export.rule`<br>- The ruleset runs step 4 when `export.rule` is `ready` and step 5 otherwise<br>- Minimal if/else pattern for workflows |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Rundeck Enterprise / Runbook Automation (ruleset strategy)
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | rule | Value that selects the branch | true | false | ready | |
+
+    **External Endpoints**
+
+    None
+
+    **Steps**
+
+    - `echo "step 1"`
+    - `echo "step 2"`
+    - Export `option.rule` as `export.rule`
+    - `echo "step 4"` (if `export.rule == ready`)
+    - `echo "step 5"` (if `export.rule != ready`)
+
+    **Technical Details**
+
+    - Language: shell commands
+    - Step Types: node steps (commands) and one workflow step (export-var)
+    - Workflow strategy: ruleset
+    - Plugins: export-var; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 81f815ce-6bc8-46c8-ac96-9df5e2758b75
   loglevel: INFO
   executionEnabled: true

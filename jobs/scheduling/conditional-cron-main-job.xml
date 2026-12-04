@@ -1,7 +1,46 @@
 <joblist>
   <job>
     <defaultTab>output</defaultTab>
-    <description>Target job whose schedule is rewritten by conditional-cron-updater. Scheduled for the first Sunday of the month at 00:30; prints "It's working" and the date.</description>
+    <description><![CDATA[Target job of the conditional-cron pattern: runs on the first Sunday of the month at 00:30 and prints the date.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | MainJob |
+| Can be executed | true |
+| Can be scheduled | true (first Sunday of each month at 00:30, cron `0 30 0 ? * 1#1 *`) |
+| Description | - Placeholder workload that prints `It's working` and the current date<br>- Its schedule is rewritten every month by the `Cron` job (`conditional-cron-updater`), which moves it to day 8 when day 1 is a Sunday<br>- Together they implement "first Sunday of the month, except when it is day 1", which plain cron cannot express |
+
+**Author**: g3nsvrv ([g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts))
+
+---
+
+**Job Prerequisites**
+
+- The `Cron` job in group `ConditionalCron`, configured with this job's UUID
+
+**Options**
+
+None
+
+**External Endpoints**
+
+None
+
+**Steps**
+
+- Shell inline script: print `It's working` and the date
+
+**Technical Details**
+
+- Language: sh (inline script, `.sh` extension)
+- Step Types: one node step (inline script)
+- Schedule: Quartz day-of-week `1#1` (first Sunday)
+- Referenced jobs, plugins and log filters: none
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <executionEnabled>true</executionEnabled>
     <group>ConditionalCron</group>
     <id>5569276c-b6c0-4c7f-a9f0-aaad31cd1f03</id>

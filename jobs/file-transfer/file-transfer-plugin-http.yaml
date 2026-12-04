@@ -1,6 +1,47 @@
 - name: "HTTP file transfer"
   group: "File_Transfer"
-  description: "Downloads a file from an HTTP server to a local folder on the node with the Enterprise File Transfer step (source authenticated with a private key, destination with a password, both from Key Storage)."
+  description: |-
+    Downloads a file over HTTP to a local folder on the node with the Enterprise File Transfer step.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | HTTP file transfer |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Downloads `http://files.example.com/job1.yml` into `file:///tmp/files/` on the node<br>- Source authentication uses a private key from Key Storage; destination uses a password from Key Storage<br>- No backups and no deletion of the source |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Rundeck Enterprise / Runbook Automation with the File Transfer plugin
+    - Key Storage entries `keys/http/source_key` and `keys/nodes/rundeck_password`
+    - Write access to `/tmp/files/` on the node
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - HTTP server `files.example.com`
+
+    **Steps**
+
+    - File Transfer: HTTP source to local file destination
+
+    **Technical Details**
+
+    - Step Types: one node step (`filetransfer` plugin)
+    - Workflow keeps going on failure
+    - Plugins: filetransfer; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 0bc55de2-911e-4417-b86f-4ee6bc762079
   loglevel: INFO
   executionEnabled: true

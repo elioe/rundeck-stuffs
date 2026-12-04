@@ -1,6 +1,46 @@
 - name: "Retry failed nodes"
   group: "Orchestration"
-  description: "Runs on all nodes in parallel (10 threads, keep going) with job retry set to 2 and the Enterprise Retry Failed Nodes execution lifecycle plugin, so retries only target the nodes that failed."
+  description: |-
+    Runs on all nodes in parallel and, on retry, targets only the nodes that failed (Retry Failed Nodes plugin).
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Retry failed nodes |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Runs `env` on every node, 10 at a time, continuing when a node fails<br>- Job retry is 2 and the Retry Failed Nodes execution lifecycle plugin is enabled<br>- Each retry runs only on the nodes that failed in the previous attempt |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Rundeck Enterprise / Runbook Automation (Retry Failed Nodes plugin)
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    None
+
+    **Steps**
+
+    - Run `env`
+
+    **Technical Details**
+
+    - Language: shell command
+    - Step Types: one node step (command)
+    - Node filter `.*`, 10 threads, keep going; retry `2`
+    - Plugins: ExecutionLifecycle `Retry-Failed-Nodes`; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: e08d6840-ba59-4a15-b63f-1eac2f8fac7a
   loglevel: INFO
   executionEnabled: true

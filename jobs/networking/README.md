@@ -11,18 +11,18 @@ SSH tunnels through a bastion and port checks.
 
 ## `check-port-from-bastion.yaml`
 
-From a bastion node, checks with `nc -z` (10 s timeout) whether a Windows server answers on the given port (for example 5985/5986 for WinRM).
+From the bastion node, checks with `nc -z` whether a Windows server answers on a given port.
 
 ## `ssh-tunnel-check.yaml`
 
-Checks through the SSH control socket that the tunnel opened by `Start SSH tunnel` is still up.
+Checks through the SSH control socket that the tunnel opened by "Start SSH tunnel" is still up.
 
 ## `ssh-tunnel-start.yaml`
 
-Opens a background SOCKS proxy (`-D 127.0.0.1:1234`) through a bastion host with an SSH control master (`ControlPath`), so other jobs can reuse it.
+Opens a background SOCKS proxy on 127.0.0.1:1234 through a bastion host, with an SSH control master for reuse.
 
 > **Note:** Run on the Rundeck server (local node). Set the bastion host and key path for your environment.
 
 ## `ssh-tunnel-stop.yaml`
 
-Closes the tunnel through its SSH control socket.
+Closes the SSH tunnel opened by "Start SSH tunnel" through its control socket.

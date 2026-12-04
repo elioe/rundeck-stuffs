@@ -1,6 +1,50 @@
 - name: "Resume on retry"
   group: "Orchestration"
-  description: "Five-step job with one retry and the Enterprise Resume execution lifecycle plugin (onRetry: true): step 4 (ll) fails, and the retry resumes from the failed step instead of starting over."
+  description: |-
+    Shows the Resume plugin: a retried execution continues from the failed step instead of starting over.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Resume on retry |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Five sequential commands; step 4 (`ll`) fails on systems without that alias<br>- Job retry is 1 and the Resume execution lifecycle plugin is set to resume on retry<br>- The retry skips the steps that already succeeded and starts at the failed one<br>- Useful for long workflows where re-running early steps is costly |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Rundeck Enterprise / Runbook Automation (Resume execution lifecycle plugin)
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    None
+
+    **Steps**
+
+    - `date`
+    - `env`
+    - `ls -lrt`
+    - `ll` (fails without the alias)
+    - `echo Test`
+
+    **Technical Details**
+
+    - Language: shell commands
+    - Step Types: five node steps (commands)
+    - Workflow strategy: sequential; retry `1`
+    - Plugins: ExecutionLifecycle `resume` (onRetry); referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 76dccd45-3ac3-400a-84da-0cc1cf2bbfb5
   loglevel: INFO
   executionEnabled: true

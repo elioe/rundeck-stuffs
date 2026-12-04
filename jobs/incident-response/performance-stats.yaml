@@ -1,6 +1,56 @@
 - name: Performance_Stats
   group: Platform_Diagnostics
-  description: "Collects performance data from every node (vmstat, mpstat, free, sar -u, sar -n DEV) and posts a link to the execution as a note on the PagerDuty incident."
+  description: |-
+    Collects CPU, memory and network statistics from every node and links the execution on the PagerDuty incident.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Performance_Stats |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Diagnostics runbook for an open incident<br>- If an incident ID is given, adds a note with a link to this execution<br>- On every node runs `vmstat`, `mpstat`, `free`, `sar -u` and `sar -n DEV` to capture CPU, memory and network activity<br>- Keeps going on other nodes when one fails |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - PagerDuty step plugins (Rundeck Enterprise / Runbook Automation) and a PagerDuty REST API key at `keys/pd/api_key`
+    - `sysstat` (`mpstat`, `sar`) and `procps` on the nodes
+    - Replace `automation@example.com` with a valid PagerDuty user email
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | api_key | PagerDuty REST API key | false | true | Key Storage `keys/pd/api_key` | Hidden |
+    | pd_incident_id | PagerDuty incident ID | false | false | None | When empty, the note step is skipped |
+
+    **External Endpoints**
+
+    - PagerDuty REST API (incident notes)
+
+    **Steps**
+
+    - PagerDuty note: `Running performance_stats: <execution URL>` (only with an incident ID)
+    - `vmstat 1 5`
+    - `mpstat -P ALL 1 2`
+    - `free -h`
+    - `sar -u 1 5`
+    - `sar -n DEV 1 3`
+
+    **Technical Details**
+
+    - Language: shell commands
+    - Step Types: one workflow step (`pd-note-step`) and five node steps (commands)
+    - Workflow strategy: ruleset (`[1] unless:!option.pd_incident_id`, rest in sequence); node filter `.*`, keep going on node failure
+    - Plugins: pd-note-step; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: a8d03283-ec9c-4ee6-a6bc-01e54dbea7d5
   loglevel: INFO
   executionEnabled: true

@@ -1,6 +1,45 @@
 - name: "S3 move file"
   group: "File_Transfer"
-  description: "Moves a local file from the node to an S3 bucket with the AWS CLI S3 mv node step."
+  description: |-
+    Moves a local file from the node to an S3 bucket with the AWS CLI S3 mv step.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | S3 move file |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Uploads `/tmp/file-to-upload` to `s3://my-bucket/` and removes the local copy (`aws s3 mv`)<br>- Uses an access key ID set in the step and the secret key from Key Storage |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Rundeck Enterprise / Runbook Automation AWS plugins and the AWS CLI on the node
+    - Replace `CHANGE_ME_ACCESS_KEY_ID` and store the secret key at `keys/aws/secret_access_key`
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - Amazon S3 (`us-east-2`)
+
+    **Steps**
+
+    - AWS S3 mv: `/tmp/file-to-upload` to `s3://my-bucket/`
+
+    **Technical Details**
+
+    - Step Types: one node step (`aws-cli-s3-mv-step`)
+    - Plugins: aws-cli-s3-mv-step; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 9ba60ae8-3c49-45a4-9074-d9f523518c82
   loglevel: INFO
   executionEnabled: true

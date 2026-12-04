@@ -8,7 +8,56 @@
       </options>
     </context>
     <defaultTab>nodes</defaultTab>
-    <description>Multi-site execution: based on option region (us/uk/cn) it picks the remote Rundeck server (node01/02/03), triggers the chosen job there via the API filtering nodes by the region tag, waits for the result (result-executions) and shows its output.</description>
+    <description><![CDATA[Multi-site orchestration: picks the Rundeck server for a region, runs a job there via the API, waits and shows its output.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | MainJob |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Maps the `region` option to a remote Rundeck server: `us` → `node01`, `uk` → `node02`, anything else → `node03`<br>- Runs the selected job on that server through `POST /api/27/job/{id}/run`, limited to nodes tagged with the region<br>- Waits for the remote execution to finish and fails if it failed<br>- Downloads the remote execution's log and renders it as JSON<br>- One control job that orchestrates work across several regional Rundeck instances |
+
+**Author**: g3nsvrv ([g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts))
+
+---
+
+**Job Prerequisites**
+
+- Rundeck Enterprise / Runbook Automation (result-executions step), HTTP Request step plugin, json-mapper and nixy local step plugins
+- Remote servers `node01/02/03.rundeck.local` on port 4440, with the target jobs imported
+- An API token valid on all of them (replace `CHANGE_ME_API_TOKEN`)
+- `/home/rundeck/list.json` on this server with the selectable job IDs
+
+**Options**
+
+| Name | Description | Required | Secure | Default | Notes |
+|------|-------------|----------|--------|---------|-------|
+| region | Target region | true | false | None | Enforced: cn, uk, us |
+| apiToken | API token for the remote servers | false | false | CHANGE_ME_API_TOKEN | Plain option; move it to Key Storage |
+| job | Job to run remotely | false | false | None | Enforced values from `file:/home/rundeck/list.json` |
+
+**External Endpoints**
+
+- Remote Rundeck APIs: `POST /api/27/job/{id}/run`, `GET /api/27/execution/{id}/output`
+
+**Steps**
+
+- Local script: choose the server for the region and capture `data.rundeckServer`
+- HTTP POST: run the job remotely with `filter=tags:<region>`; json-mapper stores the response (`data.id`)
+- Result Executions: wait for execution `data.id` and fail if it failed
+- HTTP GET: fetch the execution output, rendered as JSON
+
+**Technical Details**
+
+- Language: Bash (local script); HTTP via plugin
+- Step Types: workflow steps (nixy-local-workflow-step, two HTTP requests, result-executions)
+- Log filters: key-value-data, json-mapper, render-datatype
+- Plugins: nixy-local-workflow-step, HttpWorkflowStepPlugin, result-executions
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <executionEnabled>true</executionEnabled>
     <group>SiteExecution</group>
     <id>fb49556d-0048-4032-a832-aee77095cf74</id>

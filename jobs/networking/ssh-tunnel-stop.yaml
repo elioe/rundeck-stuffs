@@ -1,6 +1,45 @@
 - name: "Stop SSH tunnel"
   group: "SSH_Tunnel"
-  description: "Closes the tunnel through its SSH control socket."
+  description: |-
+    Closes the SSH tunnel opened by "Start SSH tunnel" through its control socket.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Stop SSH tunnel |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Sends `ssh -O stop` to the control master for `ec2-user@bastion.example.com`<br>- Closes the SOCKS proxy and prints `Tunnel is closed` |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - The tunnel started by `Start SSH tunnel` on the same node and as the same user
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - Bastion host `bastion.example.com`
+
+    **Steps**
+
+    - Run `ssh -O stop` with the control path `~/.ssh/ssh-%r@%h:%p`
+
+    **Technical Details**
+
+    - Language: shell command (OpenSSH)
+    - Step Types: one node step (command)
+    - Referenced jobs, plugins and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: ac8063d5-1deb-43a1-9850-feb514061616
   loglevel: INFO
   executionEnabled: true

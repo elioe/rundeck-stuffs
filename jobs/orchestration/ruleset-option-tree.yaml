@@ -1,6 +1,56 @@
 - name: "Ruleset: option tree (AND/OR)"
   group: "Ruleset"
-  description: "Ice-cream example of AND/OR conditions in a ruleset: two enforced options (Flavor and Topping) decide which of the serve steps run, with repeated rules acting as OR and multiple if: in one rule as AND."
+  description: |-
+    Ice-cream example of AND/OR ruleset conditions: two options decide which serve and topping steps run.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Ruleset: option tree (AND/OR) |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Steps 1 and 2 always run (get cones, go to the booth)<br>- One of steps 3–5 serves Vanilla, Chocolate or Both depending on `Flavor`<br>- Step 6 adds topping only when `Topping` is `yes`<br>- Step 7 wraps up and charges<br>- Repeating a rule for the same step works as OR; several `if:` in one rule work as AND |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Rundeck Enterprise / Runbook Automation (ruleset strategy)
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | Flavor | Ice-cream flavor | false | false | None | Enforced: Both, Chocolate, Vanilla |
+    | Topping | Add topping | false | false | None | Enforced: no, yes |
+
+    **External Endpoints**
+
+    None
+
+    **Steps**
+
+    - Get the cones (sleep 8)
+    - Go to the ice-cream booth
+    - Serve Vanilla (if Flavor is Vanilla)
+    - Serve Chocolate (if Flavor is Chocolate)
+    - Serve both flavors (if Flavor is Both)
+    - Add topping (if Topping is yes, after the serve step)
+    - Wrap up and charge
+
+    **Technical Details**
+
+    - Language: shell commands
+    - Step Types: seven node steps (commands)
+    - Workflow strategy: ruleset with `run-at-start`, `run-after` and combined `if:` conditions
+    - Note: as written, step 7 waits for step 6, so it is skipped when no topping is chosen
+    - Referenced jobs, plugins and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: a1db7331-c537-498d-b795-afc8e9d71ea1
   loglevel: INFO
   executionEnabled: true

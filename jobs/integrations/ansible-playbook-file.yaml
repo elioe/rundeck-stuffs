@@ -1,6 +1,46 @@
 - name: "Ansible playbook (file)"
   group: "Ansible"
-  description: "Runs an Ansible playbook file from the Rundeck server with the Ansible Playbook workflow step, without become and without limiting to the job's nodes."
+  description: |-
+    Runs the playbook `/etc/ansible/playbooks/play-test.yaml` with the Ansible workflow step, without limiting it to the job's nodes.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Ansible playbook (file) |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Runs a playbook file from the Rundeck server<br>- `ansible-disable-limit` is on, so the playbook's own `hosts` decide the targets instead of Rundeck's node list<br>- Sample playbook: `config-examples/ansible/play-test.yaml` |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Ansible plugin and Ansible on the Rundeck server
+    - The playbook at `/etc/ansible/playbooks/play-test.yaml` and an inventory in `/etc/ansible/`
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - Hosts in the playbook's inventory
+
+    **Steps**
+
+    - Ansible playbook `/etc/ansible/playbooks/play-test.yaml` (no become, no limit)
+
+    **Technical Details**
+
+    - Language: Ansible playbook
+    - Step Types: one workflow step (`AnsiblePlaybookWorkflowStep`)
+    - Plugins: Ansible; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 565c0747-4708-4c36-a956-f087d99f3a2a
   loglevel: INFO
   executionEnabled: true

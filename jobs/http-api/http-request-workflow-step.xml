@@ -7,7 +7,52 @@
       </options>
     </context>
     <defaultTab>output</defaultTab>
-    <description>Same as HttpRequest_NodeStep, but captures originUrl with a local script (workflow step), so the data is referenced without a node suffix. No notifications.</description>
+    <description><![CDATA[Same HTTP chain as HttpRequest_NodeStep, but captures the URL with a local workflow step, so no node suffix is needed.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | HttpRequest_WorkflowStep |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - A local (workflow-level) script prints `OriginURL=<originUrl>`, captured by a key-value-data filter<br>- Data from workflow steps is global, so it is referenced as `${data.OriginURL}` without a node name<br>- GETs `<originUrl>/json`, maps `.slideshow` with json-mapper and POSTs a body built from it to `<targetUrl>/post?something`<br>- Compare with `HttpRequest_NodeStep` to see node-scoped vs global data |
+
+**Author**: g3nsvrv ([g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts))
+
+---
+
+**Job Prerequisites**
+
+- HTTP Request step plugin, json-mapper log filter and the nixy local workflow step plugin
+
+**Options**
+
+| Name | Description | Required | Secure | Default | Notes |
+|------|-------------|----------|--------|---------|-------|
+| originUrl | Base URL to read JSON from | false | false | http://httpbin.org | |
+| targetUrl | Base URL to POST to | false | false | http://httpbin.org | |
+
+**External Endpoints**
+
+- `GET <originUrl>/json`
+- `POST <targetUrl>/post?something`
+
+**Steps**
+
+- Local script (nixy workflow step): print `OriginURL=<originUrl>`; the key-value-data filter stores it
+- Log Data step: print all captured data
+- HTTP GET `<OriginURL>/json`; json-mapper stores `.slideshow` keys and fields
+- HTTP POST with a JSON body pairing the keys with author, date and title
+
+**Technical Details**
+
+- Language: Bash (local script); HTTP via plugin
+- Step Types: four workflow steps (nixy-local-workflow-step, log-data-step, two HTTP requests)
+- Log filters: key-value-data, json-mapper; plugins: nixy-local-workflow-step, log-data-step, HttpWorkflowStepPlugin
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <executionEnabled>true</executionEnabled>
     <group>ApiCalls</group>
     <id>137fc14f-3c87-4e7b-a63c-5bc35b3b327c</id>

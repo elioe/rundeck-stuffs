@@ -1,5 +1,47 @@
 - name: "File upload option"
-  description: "Shows every way to read a file option: $RD_OPTION_UPLOAD, $RD_FILE_UPLOAD, and the @file.upload@, @file.upload.fileName@ and @file.upload.sha@ script tokens."
+  description: |-
+    Shows every way to read a file-type option: environment variables, `@file.*@` tokens and `${file.*}` references.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | File upload option |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Takes a required file upload option named `upload`<br>- Prints the uploaded file reference through `$RD_OPTION_UPLOAD` and `$RD_FILE_UPLOAD`<br>- Prints the `@file.upload@`, `@file.upload.fileName@` and `@file.upload.sha@` script tokens<br>- Prints `${file.upload}` from a command step<br>- Reference job for handling uploaded files in scripts |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - File upload options enabled (default file-upload plugin) on the Rundeck server
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | upload | File to upload | true | false | None | Type `file` |
+
+    **External Endpoints**
+
+    None
+
+    **Steps**
+
+    - Inline script: print the environment variables and the `@file.upload*@` tokens (path, original file name, SHA)
+    - Run `echo ${file.upload}`
+
+    **Technical Details**
+
+    - Language: shell (inline script and command)
+    - Step Types: two node steps
+    - Referenced jobs, plugins and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: a9bedf64-f73e-4fbc-b0d1-55778146098e
   loglevel: INFO
   executionEnabled: true

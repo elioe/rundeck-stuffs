@@ -1,7 +1,48 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Gets the public IPv4 with curl ifconfig.co, captures it as data.MYIPV4 (key-value-data log filter), reuses it in an inline script (@data.MYIPV4@) with a progress badge, and ends with an echo.</description>
+    <description><![CDATA[Gets the node's public IPv4 from ifconfig.co, captures it as job data and reuses it in a later script step.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | Test job |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Calls `ifconfig.co` with `curl -4` to get the node's public IPv4 address<br>- A key-value-data log filter captures the address as `data.MYIPV4`<br>- A second step reads it back with the `@data.MYIPV4@` script token, under a muted progress badge<br>- Shows how to pass data captured from one step's output to the next step |
+
+**Author**: Keith Hudgins ([khudgins/rundeckplayground](https://github.com/khudgins/rundeckplayground))
+
+---
+
+**Job Prerequisites**
+
+- `curl` on the node and outbound internet access to `ifconfig.co`
+
+**Options**
+
+None
+
+**External Endpoints**
+
+- `https://ifconfig.co` (public IP lookup)
+
+**Steps**
+
+- Run `curl -4 -s ifconfig.co`; the key-value-data filter stores an output line that looks like an IPv4 address as `data.MYIPV4`
+- Inline script: print `@data.MYIPV4@`; a progress-badges filter shows a badge with the node name and mutes the matching line
+- Run `echo "foo"`
+
+**Technical Details**
+
+- Language: shell commands and inline script
+- Step Types: three node steps (command, inline script, command)
+- Log filters: key-value-data, progress-badges
+- Referenced jobs and plugins: none
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <executionEnabled>true</executionEnabled>
     <id>22da04a9-3825-4160-aa0b-966fd6430478</id>
     <loglevel>INFO</loglevel>

@@ -1,6 +1,48 @@
 - name: "FTP file transfer"
   group: "File_Transfer"
-  description: "Transfers a file between two FTP endpoints with the Enterprise File Transfer step, using passwords from Key Storage for source and destination."
+  description: |-
+    Transfers a file between two FTP servers with the Enterprise File Transfer step and Key Storage passwords.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | FTP file transfer |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Copies `ftp://source.example.local/files/file_test.sh` to `ftp://dest.example.local/incoming`<br>- Authenticates both ends with user `ftpuser` and passwords from Key Storage<br>- No backups of the source or destination file, and the source is not deleted |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Rundeck Enterprise / Runbook Automation with the File Transfer plugin
+    - Passwords in Key Storage at `keys/ftp/source_password` and `keys/ftp/dest_password`
+    - Nodes tagged `linux` with network access to both FTP servers
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - Source FTP server `source.example.local`
+    - Destination FTP server `dest.example.local`
+
+    **Steps**
+
+    - File Transfer: FTP source to FTP destination with password authentication on both sides
+
+    **Technical Details**
+
+    - Step Types: one node step (`filetransfer` plugin)
+    - Node filter `tags: linux`, 1 thread
+    - Plugins: filetransfer; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 5fd7d713-66fc-4ac2-92f9-44da108cd187
   loglevel: INFO
   executionEnabled: true

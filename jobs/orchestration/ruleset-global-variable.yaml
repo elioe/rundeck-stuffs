@@ -1,6 +1,50 @@
 - name: "Ruleset: condition on a global variable"
   group: "Ruleset"
-  description: "Runs four steps in sequence, but step 3 only when the project global variable globals.number equals 1 (defined as project.globals.number=1 in the project configuration)."
+  description: |-
+    Ruleset that runs step 3 only when the project global variable `number` equals 1.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Ruleset: condition on a global variable |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Four echo steps run in sequence<br>- Step 3 has the condition `if:globals.number==1`<br>- Shows how a project-level setting (`project.globals.number`) can switch parts of a workflow on or off without editing the job |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Rundeck Enterprise / Runbook Automation (ruleset strategy)
+    - Project global variable `number` (`project.globals.number=1` to run step 3)
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    None
+
+    **Steps**
+
+    - `echo "First Step"`
+    - `echo "Second Step"`
+    - `echo "Third Step"` (only if `globals.number == 1`)
+    - `echo "Fourth Step"`
+
+    **Technical Details**
+
+    - Language: shell commands
+    - Step Types: four node steps (commands)
+    - Workflow strategy: ruleset
+    - Referenced jobs, plugins and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: f304b705-30b9-4ffc-9a9d-ac3345a318cf
   loglevel: INFO
   executionEnabled: true

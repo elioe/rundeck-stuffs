@@ -1,7 +1,49 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Creates a Kubernetes Job (batch/v1, perl image) in namespace rundeck that computes π to 2000 digits, waits for it to finish while streaming its log, then deletes it.</description>
+    <description><![CDATA[Creates a Kubernetes Job that computes π to 2000 digits, waits for it while streaming its log, then deletes it.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | Sample Kubernetes job |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Creates a `batch/v1` Job named `pi` in namespace `rundeck` with the `perl` image<br>- Waits for completion (every 10 s, up to 100 checks) and shows the pod log<br>- Deletes the Job at the end<br>- Classic Kubernetes example, run through the Rundeck Kubernetes plugin |
+
+**Author**: Keith Hudgins ([khudgins/rundeckplayground](https://github.com/khudgins/rundeckplayground))
+
+---
+
+**Job Prerequisites**
+
+- Rundeck Kubernetes plugin and the Python Kubernetes client on the node that runs the steps
+- Cluster access (kubeconfig or in-cluster credentials) allowed to manage Jobs in namespace `rundeck`
+
+**Options**
+
+None
+
+**External Endpoints**
+
+- Kubernetes API server
+
+**Steps**
+
+- Kubernetes Create Job: `pi`, command `perl -Mbignum=bpi -wle print(bpi(2000))`, restart policy Never
+- Kubernetes Wait Job: `pi`, show log
+- Kubernetes Delete Job: `pi`
+
+**Technical Details**
+
+- Language: Perl (inside the container); Kubernetes manifests built by the plugin
+- Step Types: three node steps (`Kubernetes-Create-Job`, `Kubernetes-Wait-Job`, `Kubernetes-Delete-Job`)
+- SSL verification disabled
+- Plugins: Kubernetes; referenced jobs and log filters: none
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <executionEnabled>true</executionEnabled>
     <id>ccf9fab5-046d-4dad-a3d1-44df0f76fb8b</id>
     <loglevel>INFO</loglevel>

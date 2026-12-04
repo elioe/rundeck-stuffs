@@ -13,28 +13,28 @@ HTTP calls with the HTTP Request plugin, JSON transformation and the Rundeck API
 
 ## `http-request-node-step.xml`
 
-Chains HTTP calls: stores `originUrl` as data with a node script, GETs `/json` (httpbin), maps `.slideshow` into variables with json-mapper and POSTs to `targetUrl/post` with a body built from them. Sends email on success or failure.
+Chains HTTP calls: captures a URL as node data, GETs JSON, maps fields with json-mapper and POSTs a body built from them.
 
 > **Note:** The GET references the data with a node suffix (`${data.OriginURL@node01.rundeck.local}`). Requires the HTTP Request plugin (edu.ohio.ais) and the json-mapper log filter.
 
 ## `http-request-workflow-step.xml`
 
-Same as HttpRequest_NodeStep, but captures `originUrl` with a local script (workflow step), so the data is referenced without a node suffix. No notifications.
+Same HTTP chain as HttpRequest_NodeStep, but captures the URL with a local workflow step, so no node suffix is needed.
 
 ## `json-to-csv.xml`
 
-GETs `httpbin.org/json`, converts `.slideshow` to CSV with json-mapper (`@csv`) and writes the header and row to `$HOME/output.csv` with CRLF line endings.
+GETs JSON from httpbin, converts it to CSV with json-mapper and writes `$HOME/output.csv` with CRLF line endings.
 
 ## `remote-multivalue-option.xml`
 
-Shows a multi-valued option with remote values (`valuesUrl`), enforced values and a `,` delimiter. The step only runs `echo HELLO`.
+Shows a multi-valued option whose allowed values come from a remote URL, with enforced values and a comma delimiter.
 
 > **Note:** Needs an endpoint that returns the list of values (originally `node01.rundeck.local:1234/index.php`).
 
 ## `run-job-via-api.xml`
 
-Triggers another job (option `jobUUID`) with `POST /api/<v>/job/<id>/run` using the HTTP Request plugin and an API token.
+Triggers another job through the Rundeck API (`POST /job/{id}/run`) with the HTTP Request step and an API token.
 
 ## `user-password-login.xml`
 
-Tests Rundeck username/password login by POSTing to `/j_security_check` (sample credentials `user1`/`user`).
+Tests Rundeck username/password login by POSTing sample credentials to `/j_security_check`.

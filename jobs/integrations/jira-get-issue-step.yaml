@@ -1,6 +1,45 @@
 - name: "Jira: get issue (step)"
   group: "Jira"
-  description: "Reads a Jira issue and prints it as JSON from a workflow step."
+  description: |-
+    Gets Jira issue OPS-1 and shows it as JSON with the Jira "get issue" workflow step.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Jira: get issue (step) |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Prints a test line, then reads issue `OPS-1` and displays it as JSON in the log<br>- Useful to see which fields can be mapped into job data |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Jira plugin configured with the Jira URL and credentials
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - Jira REST API
+
+    **Steps**
+
+    - Run `echo Testing`
+    - Jira get issue: `OPS-1`, JSON display on
+
+    **Technical Details**
+
+    - Step Types: one node step (command) and one workflow step (`jira-get-issue`)
+    - Plugins: Jira; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 52d1bce8-8dc7-4ad2-b082-40a427295a9d
   loglevel: INFO
   executionEnabled: true

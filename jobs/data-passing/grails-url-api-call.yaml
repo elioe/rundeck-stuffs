@@ -1,5 +1,50 @@
 - name: "Call API using server URL"
-  description: "Reads grails.serverURL from rundeck-config.properties, exports it as export.grail, and uses it to call the API (/executions/running) with a token from a secure option."
+  description: |-
+    Reads the server URL from rundeck-config.properties and calls the API with a Key Storage token.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Call API using server URL |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Reads `grails.serverURL` from `/etc/rundeck/rundeck-config.properties` on the Rundeck server<br>- Captures it as `data.grail` and exports it as `export.grail`<br>- Calls `GET <serverURL>/api/14/project/*/executions/running` with an API token from a hidden secure option<br>- Avoids hardcoding the server URL in jobs that call the Rundeck API |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Runs on the Rundeck server itself (reads its config file)
+    - An API token stored in Key Storage at `keys/example/api_token`
+    - `curl` on the node
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | api_token | Rundeck API token | false | true | Key Storage `keys/example/api_token` | Hidden; value exposed to scripts |
+
+    **External Endpoints**
+
+    - Rundeck API: `/api/14/project/*/executions/running`
+
+    **Steps**
+
+    - Bash inline script: print the value of `grails.serverURL`; a key-value-data filter stores it as `data.grail`
+    - Export `data.grail` as `export.grail`
+    - Run `curl` against the running-executions endpoint with the token header
+
+    **Technical Details**
+
+    - Language: Bash, curl
+    - Step Types: node steps (inline script, command) and one workflow step (export-var)
+    - Log filters: key-value-data; plugins: export-var
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: c6a90287-ca34-4f84-ac3f-2004f218138b
   loglevel: INFO
   executionEnabled: true

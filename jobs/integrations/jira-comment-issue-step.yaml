@@ -1,6 +1,46 @@
 - name: "Jira: comment issue (step)"
   group: "Jira"
-  description: "Comments on a Jira issue from a workflow step, with the job ID and name, using its own Jira URL, login and token from Key Storage."
+  description: |-
+    Adds a comment with the job ID and name to Jira issue OPS-1, authenticating with a Key Storage token.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Jira: comment issue (step) |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Prints a test line, then comments `${job.id} ${job.name}` on `OPS-1`<br>- The step carries its own Jira Cloud URL, login and API token path, so it does not depend on project-level Jira settings |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Jira comment step plugin
+    - Jira Cloud site (replace `https://your-domain.atlassian.net/`), user `automation@example.com` and an API token at `keys/jira/api_token`
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - Jira Cloud REST API
+
+    **Steps**
+
+    - Run `echo Testing`
+    - Jira comment: `${job.id} ${job.name}` on `OPS-1`
+
+    **Technical Details**
+
+    - Step Types: one node step (command) and one workflow step (`jira-comment-issue-step`)
+    - Plugins: Jira; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: f67ee09a-53a9-4c0d-986b-461ce437dd18
   loglevel: INFO
   executionEnabled: true

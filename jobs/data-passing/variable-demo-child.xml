@@ -1,7 +1,51 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Child job of VariableDemo: prints the hostname option, generates data.newvar=foo with the RUNDECK:DATA: pattern and exports it as export.newvar for the parent job.</description>
+    <description><![CDATA[Child of VariableDemo: prints the hostname it receives, generates `data.newvar` and exports it back to the parent.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | VariableDemoChild |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Called by `VariableDemo` with `-hostname <value>`<br>- Prints the received option value<br>- Emits `RUNDECK:DATA:newvar = foo`, which the key-value-data filter turns into `data.newvar`<br>- Exports it as `export.newvar`, so the parent job can read a value produced by the child |
+
+**Author**: Keith Hudgins ([khudgins/rundeckplayground](https://github.com/khudgins/rundeckplayground))
+
+---
+
+**Job Prerequisites**
+
+- Normally run through the parent job `VariableDemo`, which passes the `hostname` option
+
+**Options**
+
+| Name | Description | Required | Secure | Default | Notes |
+|------|-------------|----------|--------|---------|-------|
+| hostname | Host name passed by the parent job | false | false | None | Referenced as `${option.hostname}`; not declared in the job, so it only has a value when the parent passes it |
+
+**External Endpoints**
+
+None
+
+**Steps**
+
+- Print the `hostname` option
+- Print `RUNDECK:DATA:newvar = foo`; the key-value-data filter (RUNDECK:DATA pattern) stores `data.newvar`
+- Print the captured `data.newvar`
+- Export `data.newvar` as `export.newvar` (global export-var step)
+
+**Technical Details**
+
+- Language: shell commands
+- Step Types: three node steps (commands) and one workflow step (export-var)
+- Strategy: sequential
+- Log filters: key-value-data; plugins: export-var
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <executionEnabled>true</executionEnabled>
     <id>2cb521b7-0dde-4644-aff0-dce5c2d52199</id>
     <loglevel>DEBUG</loglevel>

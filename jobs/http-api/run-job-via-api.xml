@@ -13,7 +13,50 @@
       </options>
     </context>
     <defaultTab>nodes</defaultTab>
-    <description>Triggers another job (option jobUUID) with POST /api/&lt;v&gt;/job/&lt;id&gt;/run using the HTTP Request plugin and an API token.</description>
+    <description><![CDATA[Triggers another job through the Rundeck API (`POST /job/{id}/run`) with the HTTP Request step and an API token.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | ApiCall |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Sends `POST <rundeckServer>/api/<apiVersion>/job/<jobUUID>/run` with an `X-Rundeck-Auth-Token` header<br>- Prints the API response with the new execution<br>- Lets a job start another job (even in another project or server) without a job reference |
+
+**Author**: g3nsvrv ([g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts))
+
+---
+
+**Job Prerequisites**
+
+- HTTP Request step plugin
+- An API token allowed to run the target job (replace `CHANGE_ME_API_TOKEN`, or better, use a secure option from Key Storage)
+
+**Options**
+
+| Name | Description | Required | Secure | Default | Notes |
+|------|-------------|----------|--------|---------|-------|
+| rundeckServer | Rundeck base URL | false | false | http://localhost:4440 | Hidden |
+| apiToken | Rundeck API token | true | false | CHANGE_ME_API_TOKEN | Plain option; the token is visible in the UI |
+| apiVersion | API version | true | false | 27 | Hidden |
+| jobUUID | UUID of the job to run | true | false | e7a5118f-9c45-4c59-8f50-2a1df8cfa348 | |
+
+**External Endpoints**
+
+- Rundeck API: `POST /api/<version>/job/<id>/run`
+
+**Steps**
+
+- HTTP POST to the run-job endpoint and print the response
+
+**Technical Details**
+
+- Step Types: one workflow step (HTTP request)
+- Plugins: HttpWorkflowStepPlugin; referenced jobs and log filters: none
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <executionEnabled>true</executionEnabled>
     <group>RemoteMultiValueOption</group>
     <id>2e38a3e2-9617-41df-99e0-ad2da560ed38</id>

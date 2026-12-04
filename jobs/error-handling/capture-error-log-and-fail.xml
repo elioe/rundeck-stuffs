@@ -6,7 +6,51 @@
       </options>
     </context>
     <defaultTab>output</defaultTab>
-    <description>Detects the string ERROR in a script's output, exports it as export.ERROR and, with the ruleset strategy, forces the job to fail (flow-control). Lets a job fail even when the script exits with code 0.</description>
+    <description><![CDATA[Fails the job when a script prints ERROR, even if the script exits 0, using key-value data, export-var and a ruleset.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | CaptureErrorLogAndFail |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Runs a script that simulates an error message but exits successfully<br>- A key-value-data filter captures the word `ERROR` and the rest of the line as `data.ERROR`<br>- An export-var step makes it global as `export.ERROR`; its error handler reports when nothing was captured<br>- The ruleset strategy runs a flow-control step that fails and halts the job only when `export.ERROR` is set<br>- Pattern for failing jobs on log content instead of exit codes |
+
+**Author**: g3nsvrv ([g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts))
+
+---
+
+**Job Prerequisites**
+
+- Rundeck Enterprise / Runbook Automation (ruleset workflow strategy and flow-control step)
+
+**Options**
+
+| Name | Description | Required | Secure | Default | Notes |
+|------|-------------|----------|--------|---------|-------|
+| error | Text the script prints to simulate an error | false | false | None | Allowed value: `ERROR` |
+
+**External Endpoints**
+
+None
+
+**Steps**
+
+- Bash inline script: prints start and end lines plus `<error> An error has been occurred`; the key-value-data filter captures the ERROR line (error handler: `echo no funciona`)
+- Export `data.ERROR` as `export.ERROR` (error handler: `echo THERE IS NO ERROR`, keep going on success)
+- Flow control: fail and halt with status `AN ERROR HAS BEEN DETECTED`
+- Ruleset: steps run in sequence; step 1 at start, step 2 after step 1, step 3 only if `export.ERROR` is defined
+
+**Technical Details**
+
+- Language: Bash (inline script)
+- Step Types: one node step (inline script) and two workflow steps (export-var, flow-control)
+- Workflow strategy: ruleset; keep going on failure
+- Log filters: key-value-data; plugins: export-var, flow-control
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <executionEnabled>true</executionEnabled>
     <group>RuleSets</group>
     <id>8aeccf97-1550-450f-9493-e42d8fb1d855</id>

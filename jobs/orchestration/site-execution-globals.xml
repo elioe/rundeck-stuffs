@@ -1,7 +1,47 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Filters nodes by tag with the global variable ${globals.site} and prints it. Shows how to target a site using project global variables.</description>
+    <description><![CDATA[Targets the nodes of one site through a project global variable used in the node filter.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | newjob |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Node filter `tags: ${globals.site}` selects the nodes tagged with the site defined in the project's global variables<br>- Prints the site name on each node<br>- Lets the same job run against a different site in each project (or server) just by changing `project.globals.site` |
+
+**Author**: g3nsvrv ([g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts))
+
+---
+
+**Job Prerequisites**
+
+- Project global variable `site` (`project.globals.site=<tag>`)
+- Nodes tagged with that site name
+
+**Options**
+
+None
+
+**External Endpoints**
+
+None
+
+**Steps**
+
+- Run `echo ${globals.site}`
+
+**Technical Details**
+
+- Language: shell command
+- Step Types: one node step (command)
+- Node filter `tags: ${globals.site}`, 1 thread
+- Referenced jobs, plugins and log filters: none
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <dispatch>
       <excludePrecedence>true</excludePrecedence>
       <keepgoing>false</keepgoing>

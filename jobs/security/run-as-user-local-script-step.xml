@@ -6,7 +6,47 @@
       </options>
     </context>
     <defaultTab>output</defaultTab>
-    <description>Runs a local script as another user with the Sudo Local Script workflow step.</description>
+    <description><![CDATA[Runs a script on the Rundeck server as another user with the Sudo Local Script workflow step.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | Local-Script-WorkflowStep |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Uses the Sudo Local Script workflow step to run a multi-line script once on the Rundeck server as a configured user<br>- Greets the `name` option and prints `whoami`, the directory listing and the kernel version |
+
+**Author**: Elio Espinel
+
+---
+
+**Job Prerequisites**
+
+- The `sudo-local-script-step` plugin and its sudo configuration on the Rundeck server
+
+**Options**
+
+| Name | Description | Required | Secure | Default | Notes |
+|------|-------------|----------|--------|---------|-------|
+| name | Name to greet | true | false | World | |
+
+**External Endpoints**
+
+None
+
+**Steps**
+
+- Sudo Local Script: print `Hola <name>`, `whoami`, `ls -lrt`, `uname -a`
+
+**Technical Details**
+
+- Language: shell script
+- Step Types: one workflow step (`sudo-local-script-step`)
+- Plugins: sudo-local-script-step; referenced jobs and log filters: none
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <executionEnabled>true</executionEnabled>
     <group>WorfklowStep</group>
     <id>c3e3dcb4-dd01-4e78-8a0f-7ee58ddae4df</id>

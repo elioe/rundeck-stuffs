@@ -1,6 +1,52 @@
 - name: "Capture ERROR string and fail"
   group: "Error_Handling"
-  description: "Fuller version of capture-error-log-and-fail: a script prints an ERROR line, a key-value log filter captures it, export-var makes it global (its error handler reports when nothing was captured), a step prints the values, and a ruleset runs flow-control to fail the job only if an error was found."
+  description: |-
+    Captures an ERROR line from a script, exports it and uses a ruleset to fail the job only when an error was found.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Capture ERROR string and fail |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Fuller version of `CaptureErrorLogAndFail`<br>- A script runs several commands and prints a simulated `ERROR` message while still exiting 0<br>- A key-value-data filter captures the error, export-var makes it global (its error handler prints `NO ERROR WAS FOUND` when nothing was captured)<br>- A step prints the captured values<br>- A ruleset runs a flow-control step that fails and halts the job only when `export.ERROR` exists (Rundeck 3.1.0 or later) |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Rundeck Enterprise / Runbook Automation 3.1 or later (ruleset strategy and flow-control step)
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | error | Text the script prints to simulate an error | false | false | None | Allowed value: `ERROR` |
+
+    **External Endpoints**
+
+    None
+
+    **Steps**
+
+    - Inline script: run `dir`, `pwd`, `whoami` and echo lines, including `<error> This is an error message`; the key-value-data filter captures it as `data.ERROR`
+    - Export `data.ERROR` as `export.ERROR` (error handler: `echo NO ERROR WAS FOUND`)
+    - Print `export.ERROR` and `data.ERROR`
+    - Flow control: fail and halt with status `JOB FAILS. AN ERROR HAS BEEN DETECTED`
+    - Ruleset: steps in sequence; step 4 runs after step 3 only if `export.ERROR` is defined
+
+    **Technical Details**
+
+    - Language: shell (inline script and command)
+    - Step Types: node steps (inline script, command) and workflow steps (export-var, flow-control)
+    - Workflow strategy: ruleset; keep going on failure
+    - Log filters: key-value-data; plugins: export-var, flow-control
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 8aeccf97-1550-450f-9493-e42d8fb1d855
   loglevel: INFO
   executionEnabled: true

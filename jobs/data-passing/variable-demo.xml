@@ -1,7 +1,51 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Parent job: captures the node hostname as data, uses it in a script, exports it (export.hostname), passes it to the child job VariableDemoChild as -hostname, then prints export.newvar, the value returned by the child.</description>
+    <description><![CDATA[Parent job: captures the node hostname, passes it to VariableDemoChild and prints the value the child exports back.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | VariableDemo |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Captures `Target hostname: <host>` as `data.hostname` with a key-value-data filter<br>- Reuses it in an inline Bash script (`@data.hostname@`)<br>- Exports it as `export.hostname` and passes it to `VariableDemoChild` as `-hostname`<br>- Prints `export.newvar`, a value generated and exported by the child job<br>- End-to-end example of passing data between steps and between parent and child jobs |
+
+**Author**: Keith Hudgins ([khudgins/rundeckplayground](https://github.com/khudgins/rundeckplayground))
+
+---
+
+**Job Prerequisites**
+
+- `VariableDemoChild` imported in the same project
+- At least one node matching `.*`
+
+**Options**
+
+None
+
+**External Endpoints**
+
+None
+
+**Steps**
+
+- Print `Target hostname: <hostname>`; the key-value-data filter stores the value as `data.hostname`
+- Inline Bash script: print `@data.hostname@`
+- Export `data.hostname` as `export.hostname`
+- Run job reference `VariableDemoChild` with `-hostname ${export.hostname}`
+- Print `export.newvar`, returned by the child
+
+**Technical Details**
+
+- Language: shell commands and Bash inline script (`/bin/bash`)
+- Step Types: node steps (commands, inline script) and workflow steps (export-var, job reference)
+- Strategy: sequential; node filter `.*`, 1 thread
+- Referenced jobs: `VariableDemoChild`; log filters: key-value-data; plugins: export-var
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <dispatch>
       <excludePrecedence>true</excludePrecedence>
       <keepgoing>false</keepgoing>

@@ -1,6 +1,45 @@
 - name: "Jira: comment issue (notification)"
   group: "Jira"
-  description: "Adds a comment to an existing Jira issue when the job succeeds, through the Jira *comment issue* notification."
+  description: |-
+    Comments on Jira issue OPS-1 when the job succeeds, through the Jira comment notification.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Jira: comment issue (notification) |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Runs a test command<br>- On success, the Jira notification adds a comment with the execution details to `OPS-1` |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Jira notification plugin configured with the Jira URL and credentials
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - Jira REST API
+
+    **Steps**
+
+    - Run `echo testing Jira SaaS`
+
+    **Technical Details**
+
+    - Step Types: one node step (command)
+    - Notifications: `jira-comment-issue` on success (issue `OPS-1`)
+    - Plugins: Jira; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: ae5dee6a-f921-4c77-baaa-ce323091b81b
   loglevel: INFO
   executionEnabled: true

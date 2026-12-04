@@ -13,7 +13,54 @@
       </options>
     </context>
     <defaultTab>output</defaultTab>
-    <description>Variant that loads node and job rules as project ACLs (/project/&lt;p&gt;/acl), project read and key access as a per-project system ACL, and the shared keys in a global keys.aclpolicy.</description>
+    <description><![CDATA[ACL performance test variant: node and job rules as project ACLs, plus a small system ACL per project.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | create_projects_and_assign_acl_on_project |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Same flow as the other variants (projects, sample job, users)<br>- Loads node and job rules as project ACLs (`/project/<p>/acl`)<br>- Keeps project read and key access in a per-project system ACL and shared keys in a global `keys.aclpolicy`<br>- Compares project-scoped ACLs against system ACLs |
+
+**Author**: g3nsvrv ([g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts))
+
+---
+
+**Job Prerequisites**
+
+- Same as `create_projects_and_assign_acl_globally_original`
+
+**Options**
+
+| Name | Description | Required | Secure | Default | Notes |
+|------|-------------|----------|--------|---------|-------|
+| initialNumber | How many projects do you already have? | false | false | 0 | Digits only |
+| projectNumber | How many projects do you want to create? | false | false | 1 | Digits only |
+| RD_TOKEN | Admin API token | false | false | CHANGE_ME_API_TOKEN | Plain option |
+| RD_APIVERSION | API version | false | false | 33 | |
+
+**External Endpoints**
+
+- Rundeck API: create project, import jobs, project ACLs, system ACLs
+
+**Steps**
+
+- Local script: write the ACL files
+- Local script: write the sample job
+- Local node script: create projects, import the job, upload project and system ACLs, build user lines
+- Copy and append `realm.properties` (with backup), clean up
+
+**Technical Details**
+
+- Language: Bash, curl
+- Step Types: workflow and node steps (nixy local scripts, copyfile, commands, localexec)
+- Node filter `name: node02.rundeck.local`
+- Log filters: quiet-output; plugins: nixy-local-workflow-step, nixy-local-node-step, copyfile, localexec
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <dispatch>
       <excludePrecedence>true</excludePrecedence>
       <keepgoing>false</keepgoing>

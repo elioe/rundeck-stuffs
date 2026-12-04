@@ -1,7 +1,45 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Runs echo "Hello, world!" on the selected nodes. Minimal execution smoke test.</description>
+    <description><![CDATA[Prints "Hello, world!" on the selected nodes as a minimal execution smoke test.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | Hello World |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Classic first Automation Job: a single `echo` command<br>- Confirms that the project, node executor and logging work end to end |
+
+**Author**: Keith Hudgins ([khudgins/rundeckplayground](https://github.com/khudgins/rundeckplayground))
+
+---
+
+**Job Prerequisites**
+
+- A Rundeck project; with no node filter it runs on the server node
+
+**Options**
+
+None
+
+**External Endpoints**
+
+None
+
+**Steps**
+
+- Run `echo "Hello, world!"`
+
+**Technical Details**
+
+- Language: shell command
+- Step Types: one node step (command)
+- Referenced jobs, plugins and log filters: none
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <executionEnabled>true</executionEnabled>
     <id>1b1f2d09-a976-45dc-9560-a7e0868d1394</id>
     <loglevel>INFO</loglevel>

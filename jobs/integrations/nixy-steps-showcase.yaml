@@ -1,6 +1,56 @@
 - name: "Nixy steps showcase"
   group: "Nixy"
-  description: "Exercises the node steps of the Nixy plugin suites in one job: command try-until, file contains / exists / not exists, dos2unix, rotate and truncate, local node step, and the wait-for steps (directory, file, HTTP URL, ping, port open)."
+  description: |-
+    Runs one example of each nixy plugin step: retries, file checks and edits, local scripts and wait-for conditions.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Nixy steps showcase |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Catalog of the nixy node steps in one job, with keep going on failure so every step runs<br>- Covers: command retry, file contains, dos2unix, file exists / not exists, rotate, truncate, local script<br>- Wait-for steps: directory, file, HTTP URL, local ping and local port<br>- Use it to see each step's configuration and output |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - The nixy step plugins (rundeck-plugins/nixy-*)
+    - Test files under `/tmp/rundeck-test/` (`fileContains`, `dos2unix`)
+    - Adjust the URL `http://rundeck.example.local:4440` and hosts `192.0.2.24/25`
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - `http://rundeck.example.local:4440` (wait for HTTP)
+    - Hosts `192.0.2.25` (ping) and `192.0.2.24:4440` (port check)
+
+    **Steps**
+
+    - Try `ls` up to 3 times
+    - Check that `fileContains` contains `12345`
+    - Convert `dos2unix` to Unix line endings
+    - Check that `dos2unix` exists, then that it does not (one of the two fails on purpose)
+    - Rotate `dos2unix` with a date suffix
+    - Truncate `fileContains`
+    - Local script `ls -lrt`
+    - Wait for directory `/tmp/rundeck-test/`, then for file `fileContains`
+    - Wait for HTTP, local ping and local open port
+
+    **Technical Details**
+
+    - Step Types: thirteen node steps (nixy plugins)
+    - Workflow keeps going on failure
+    - Plugins: nixy-command-try-until, nixy-file-*, nixy-local-node-step, nixy-waitfor-*
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 92f6b909-5f4b-440f-9475-4039aa7c944c
   loglevel: INFO
   executionEnabled: true

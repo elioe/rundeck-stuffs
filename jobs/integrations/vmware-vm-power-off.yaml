@@ -1,6 +1,46 @@
 - name: "VMware: power off VM"
   group: "VMware"
-  description: "Powers off the VMs that match the node filter."
+  description: |-
+    Powers off the VMs that match the node filter (VM1) with the VMware power-operations node step.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | VMware: power off VM |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Targets node `VM1`, which must exist as a node (for example from the VMware resource model)<br>- Sends a power-off operation to vCenter/ESXi for each matching VM |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - VMware plugin; nodes that represent the VMs
+    - ESXi/vCenter at `https://esxi.example.local`, password at `keys/vmware/esxi_password`
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - VMware ESXi / vCenter API
+
+    **Steps**
+
+    - VMware power operation: `poweroff`
+
+    **Technical Details**
+
+    - Step Types: one node step (`vmware-vm-powerops`)
+    - Node filter `name: VM1`, 1 thread
+    - Plugins: VMware; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 1cc240c1-64bc-4f64-8132-ca1ea47e2ad2
   loglevel: INFO
   executionEnabled: true

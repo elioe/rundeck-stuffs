@@ -1,6 +1,46 @@
 - name: "SQL Runner query"
   group: "SQL"
-  description: "Runs show status; against a MySQL database with the SQL Runner node step, without committing."
+  description: |-
+    Runs `show status;` against a MySQL database with the SQL Runner step, without committing.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | SQL Runner query |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Connects to `db.example.local`, database `rundeck`, as `rundeckuser`<br>- Prints MySQL server status variables<br>- Quick health check of a MySQL backend |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - SQL Runner plugin and the MySQL JDBC driver (`com.mysql.jdbc.Driver`)
+    - Password at `keys/db/rundeck_password`
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - MySQL server `db.example.local`
+
+    **Steps**
+
+    - SQL Runner: `show status;`
+
+    **Technical Details**
+
+    - Language: SQL
+    - Step Types: one node step (`SQLRunnerNodeStepPlugin`)
+    - Plugins: SQL Runner; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 6c4f79c6-cef3-446f-a89b-d2247a0a476f
   loglevel: INFO
   executionEnabled: true

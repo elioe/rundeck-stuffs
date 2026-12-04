@@ -1,6 +1,50 @@
 - name: "Exported value in email subject"
   group: "Key_Value"
-  description: "Captures a script's output line, exports it with export-var, and uses ${export.message} in the subject of the success email, so the notification carries data produced by the job."
+  description: |-
+    Builds a message from an option, exports it and uses it in the subject of the success email.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Exported value in email subject |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Writes `<color> is my favorite color` from the selected option<br>- A key-value-data filter captures the line as `data.color`<br>- An export-var step exports it as `export.message`<br>- The on-success email uses `${export.message}` in its subject, so notifications can carry data produced during the run |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - SMTP settings configured on the Rundeck server for email notifications
+    - Replace the recipient `ops@example.com`
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | color | Favorite color | true | false | black | Enforced list: black, white, blue, red, green, yellow |
+
+    **External Endpoints**
+
+    - SMTP server used by Rundeck for the success notification
+
+    **Steps**
+
+    - Bash inline script: print `<color> is my favorite color`; the key-value-data filter stores it as `data.color`
+    - Export `data.color` as `export.message` (workflow step)
+
+    **Technical Details**
+
+    - Language: Bash (inline script)
+    - Step Types: one node step (inline script) and one workflow step (export-var)
+    - Notifications: email on success, subject `${job.name} and ${export.message}`, log attached as a file
+    - Log filters: key-value-data; plugins: export-var
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 7fb0303a-2189-4881-b366-b903cd159567
   loglevel: INFO
   executionEnabled: true

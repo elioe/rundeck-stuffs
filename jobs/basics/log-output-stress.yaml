@@ -1,6 +1,47 @@
 - name: "Log output stress"
   group: "Testing"
-  description: "Prints netstat -alv in an endless loop and allows multiple concurrent executions, to stress log streaming, log storage, log filters (for example mask-passwords) and the UI. Kill it manually."
+  description: |-
+    Prints `netstat -alv` in an endless loop to stress log streaming, log storage and log filters.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Log output stress |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Generates a continuous, high-volume log by running `netstat -alv` forever<br>- Allows multiple concurrent executions, to multiply the load<br>- Used to test log streaming in the UI, log storage, log filters (for example mask-passwords) and server behavior under heavy output<br>- Never ends on its own: kill it from the UI or the API |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - `netstat` (net-tools) installed on the node
+    - A test environment: the output grows without limit and can fill log storage
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    None
+
+    **Steps**
+
+    - Inline script: loop forever printing `netstat -alv`
+
+    **Technical Details**
+
+    - Language: Bash (inline script)
+    - Step Types: one node step (inline script)
+    - Multiple executions: enabled
+    - Referenced jobs, plugins and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: f46d2501-0c92-4a84-bbd6-82bf21f7b6ba
   loglevel: INFO
   executionEnabled: true

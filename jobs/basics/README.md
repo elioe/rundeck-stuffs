@@ -18,52 +18,52 @@ Minimal one-step jobs: connectivity smoke tests, import/export samples and fille
 
 ## `example-job.xml`
 
-Minimal job that runs `echo hi`.
+Minimal job that runs `echo hi` on the selected nodes.
 
 ## `export-example.xml`
 
-Single-step job (`echo`) used as a sample of exporting job definitions.
+Single-step job that echoes a message, used as a sample job definition export.
 
 ## `get-hostname.xml`
 
-Runs `hostname -a` (host aliases) on node `dbhost`. Rundeck group: `nodeactions`.
+Runs `hostname -a` on the node named dbhost to list its host aliases.
 
 ## `hello-world.xml`
 
-Runs `echo "Hello, world!"` on the selected nodes. Minimal execution smoke test.
+Prints "Hello, world!" on the selected nodes as a minimal execution smoke test.
 
 ## `job1-hostname.xml`
 
-Runs `hostname`. Identical to Job2 except for the UUID; handy as a filler job for import or job-reference tests.
+Runs `hostname`; a filler job (twin of Job2) for import and job-reference tests.
 
 ## `job2-hostname.xml`
 
-Runs `hostname`. Identical to Job1 except for the UUID.
+Runs `hostname`; a filler job (twin of Job1) for import and job-reference tests.
 
 ## `report-external-ip.xml`
 
-Lists the working directory (`ls -la`). The name promises to report the external IP via ifconfig.co, but that logic is not implemented.
+Lists the working directory with `ls -la`; the external-IP report its name promises is not implemented.
 
 > **Note:** Draft: the working version is `data-passing/capture-external-ip.xml`.
 
 ## `log-output-stress.yaml`
 
-Prints `netstat -alv` in an endless loop and allows multiple concurrent executions, to stress log streaming, log storage, log filters (for example mask-passwords) and the UI. Kill it manually.
+Prints `netstat -alv` in an endless loop to stress log streaming, log storage and log filters.
 
 > **Note:** Never stops on its own: set a job timeout or kill the execution.
 
 ## `long-running-counter.yaml`
 
-Counts from 1 to 180, one number per second (3 minutes). Handy to test kill, timeouts, live log streaming and concurrent executions. Has a disabled every-5-minutes schedule.
+Counts from 1 to 180, one number per second, to test kills, timeouts and live log streaming.
 
 ## `markdown-download-link.yaml`
 
-Creates a file and prints an HTML link to download it; the render-datatype log filter renders the output as Markdown, so the link is clickable in the execution log.
+Creates a file and prints a download link that the render-datatype filter turns into a clickable link.
 
 > **Note:** Point the link at a web server that serves the folder where the file is written.
 
 ## `windows-powershell-inline.yaml`
 
-Runs a command and an inline **PowerShell** script (`scriptInterpreter: powershell`, `.ps1` extension) on a Windows node through the Py-WinRM node executor.
+Runs a command and an inline PowerShell script on Windows nodes through the WinRM node executor.
 
 > **Note:** The node must use the Py-WinRM (or WinRM) node executor.

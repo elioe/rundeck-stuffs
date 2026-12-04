@@ -1,6 +1,47 @@
 - name: "Ansible playbook (node step)"
   group: "Ansible"
-  description: "Runs a playbook (/etc/ansible/date.yml) per node with the Ansible Playbook node step, for projects that use the Ansible resource model."
+  description: |-
+    Runs the playbook `/etc/ansible/date.yml` once per Linux node with the Ansible playbook node step.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Ansible playbook (node step) |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Node step version of the Ansible playbook: Rundeck iterates the nodes tagged `linux` and runs the playbook limited to each one<br>- Compare with the workflow-step versions, which run the playbook once for all hosts |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Ansible plugin and Ansible on the Rundeck server
+    - The playbook `/etc/ansible/date.yml`
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - The Linux nodes, over SSH (Ansible)
+
+    **Steps**
+
+    - Ansible playbook `/etc/ansible/date.yml` on each node
+
+    **Technical Details**
+
+    - Language: Ansible playbook
+    - Step Types: one node step (`AnsiblePlaybookWorflowNodeStep`)
+    - Node filter `tags: linux`, 1 thread
+    - Plugins: Ansible; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 6fc02973-54c8-4676-80d1-75c1b997651b
   loglevel: INFO
   executionEnabled: true

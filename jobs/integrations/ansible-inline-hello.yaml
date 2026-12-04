@@ -1,6 +1,46 @@
 - name: "Ansible inline hello (localhost)"
   group: "Ansible"
-  description: "Runs an inline Ansible playbook against localhost that prints a debug message, with no inventory or SSH needed. Smallest test that the Ansible plugin works."
+  description: |-
+    Runs an inline Ansible playbook against localhost that prints "Hello RunDeck!", as an Ansible plugin smoke test.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Ansible inline hello (localhost) |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Uses the Ansible inline playbook node step<br>- The playbook targets `localhost`, skips fact gathering and prints a debug message<br>- Quick check that the Ansible integration and the `ansible-playbook` binary work on the Rundeck server |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Ansible plugin (`com.batix.rundeck.plugins`) and Ansible installed where the step runs
+    - Ansible binaries reachable from `/bin` (the configured base directory path)
+
+    **Options**
+
+    None (the step names `option.password` as the SSH passphrase option, but the job does not declare it)
+
+    **External Endpoints**
+
+    None
+
+    **Steps**
+
+    - Ansible inline playbook (node step): debug `Hello RunDeck!` on localhost, extra var `hosts: localhost`
+
+    **Technical Details**
+
+    - Language: Ansible YAML (inline playbook)
+    - Step Types: one node step (`AnsiblePlaybookInlineWorkflowNodeStep`)
+    - Plugins: Ansible; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 062f6113-35f4-4a9b-834c-414bfaee0cb4
   loglevel: INFO
   executionEnabled: true

@@ -1,6 +1,53 @@
 - name: "Copy files by pattern"
   group: "File_Transfer"
-  description: "Copies the files that match a pattern (file_*.txt by default) from a source folder to a destination folder on the node."
+  description: |-
+    Copies the files that match a pattern from a source folder to a destination folder on the Linux nodes.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Copy files by pattern |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Runs on the nodes tagged `linux`<br>- Copies `<file_source>/<file_pattern>` to `<file_dest>` with `cp -f`, overwriting existing files<br>- Defaults copy `/tmp/source/file_*.txt` to `/tmp` |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Nodes tagged `linux`
+    - Read access to the source folder and write access to the destination for the execution user
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | file_dest | Destination folder | false | false | /tmp | |
+    | sshPassword | SSH password | true | true | None | Not used by the steps |
+    | file_pattern | Shell glob of the files to copy | false | false | file_*.txt | |
+    | file_source | Source folder | false | false | /tmp/source | |
+
+    **External Endpoints**
+
+    None
+
+    **Steps**
+
+    - Run `echo This is a Test`
+    - Run `cp -f <file_source>/<file_pattern> <file_dest>`
+
+    **Technical Details**
+
+    - Language: shell commands
+    - Step Types: two node steps (commands)
+    - Node filter `tags: linux`, 1 thread
+    - Referenced jobs, plugins and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 1c2e0b28-aa86-41bc-b42c-c9f3b2b399af
   loglevel: INFO
   executionEnabled: true

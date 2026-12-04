@@ -1,6 +1,51 @@
 - name: "Windows PowerShell inline script"
   group: "Windows"
-  description: "Runs a command and an inline PowerShell script (scriptInterpreter: powershell, .ps1 extension) on a Windows node through the Py-WinRM node executor."
+  description: |-
+    Runs a command and an inline PowerShell script on Windows nodes through the WinRM node executor.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Windows PowerShell inline script |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Targets nodes with `osFamily: windows`<br>- Runs a plain command (`echo hola`) and then an inline script executed by `powershell` with a `.ps1` extension<br>- Example of the `scriptInterpreter` and `fileExtension` settings needed for PowerShell on Windows nodes |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Windows nodes in the resource model with `osFamily: windows`
+    - A Windows node executor configured for those nodes (for example Py-WinRM) and its credentials
+    - PowerShell on the nodes
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | myname | Free-text value | false | false | None | Not used by the steps |
+
+    **External Endpoints**
+
+    - The Windows nodes, through WinRM
+
+    **Steps**
+
+    - Run the command `echo hola`
+    - Run an inline script (`echo bye`) with `powershell` as interpreter and a `.ps1` file extension
+
+    **Technical Details**
+
+    - Language: PowerShell
+    - Step Types: two node steps (command and inline script)
+    - Workflow: keeps going if a step fails; node dispatch with 1 thread
+    - Referenced jobs, plugins and log filters: none (node executor configured at project or node level)
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 043b4df9-d7f2-45f8-b3ee-9702dc9d198d
   loglevel: INFO
   executionEnabled: true

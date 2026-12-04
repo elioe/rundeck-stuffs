@@ -1,6 +1,54 @@
 - name: "Check remote file exists"
   group: "File_Transfer"
-  description: "Checks over SSH (sshpass) whether a file exists on a remote host, captures the result with a key-value log filter and exports it; the error handler reports a missing file."
+  description: |-
+    Checks over SSH whether a file exists on a remote host and exports the result for later steps.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Check remote file exists |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Connects to a remote host with `sshpass` + `ssh` using a user and a password from Key Storage<br>- Runs `stat` on the requested file and prints `Yes File exists` or `File does not exist`<br>- A key-value-data filter captures the positive answer as `data.Yes`, exported as `export.Yes`<br>- When nothing was captured, the export step fails and its error handler prints `File not exists` |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - `sshpass` and `ssh` on the node that runs the step
+    - The SSH password stored in Key Storage at `keys/example/ssh_password`
+    - Network access from the node to the remote host on port 22
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | host | Remote host name or IP | true | false | None | |
+    | ssh_user | SSH user on the remote host | true | false | None | |
+    | ssh_password | SSH password | false | true | Key Storage `keys/example/ssh_password` | Hidden; exposed to the script |
+    | file | Full path of the file to check | true | false | None | |
+
+    **External Endpoints**
+
+    - The remote host, over SSH
+
+    **Steps**
+
+    - Bash inline script: `sshpass ssh <user>@<host> stat <file>` (host key checking disabled) and print the result; the key-value-data filter captures `Yes`
+    - Export `data.Yes` as `export.Yes` (error handler: `echo File not exists`)
+
+    **Technical Details**
+
+    - Language: Bash (inline script), ssh, sshpass
+    - Step Types: one node step (inline script) and one workflow step (export-var)
+    - Log filters: key-value-data; plugins: export-var
+    - Note: `StrictHostKeyChecking=no` skips host verification; use known hosts in production
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: c86d1f65-3651-4cf2-927d-2702d762c8f7
   loglevel: INFO
   executionEnabled: true

@@ -1,6 +1,51 @@
 - name: Restart_Service
   group: Platform_Repair/Tomcat
-  description: "Restarts Tomcat by calling Stop_Service and Start_Service, with an optional PagerDuty note."
+  description: |-
+    Restarts Tomcat by calling Stop_Service and Start_Service, with an optional PagerDuty note.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Restart_Service |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Adds a "Restarting Tomcat" note to the PagerDuty incident when an incident ID is given<br>- Runs `Stop_Service`, then `Start_Service` from the same group<br>- Building block of `Restart_Platform_Services` |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - `Stop_Service` and `Start_Service` in group `Platform_Repair/Tomcat`
+    - PagerDuty step plugins and a REST API key at `keys/pd/api_key` for the note; replace `automation@example.com`
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | pd_api_key | PagerDuty REST API key | false | true | Key Storage `keys/pd/api_key` | Hidden |
+    | pd_incident_id | PagerDuty incident ID | false | false | None | Empty: the note step is skipped |
+
+    **External Endpoints**
+
+    - PagerDuty REST API (incident notes)
+
+    **Steps**
+
+    - PagerDuty note: restarting Tomcat (with incident ID only)
+    - Job reference `Platform_Repair/Tomcat/Stop_Service`
+    - Job reference `Platform_Repair/Tomcat/Start_Service`
+
+    **Technical Details**
+
+    - Step Types: workflow steps (`pd-note-step`, job references)
+    - Workflow strategy: ruleset
+    - Referenced jobs: `Stop_Service`, `Start_Service`; plugins: pd-note-step
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 7efa0cdd-d49a-4389-a216-1f12954a3526
   loglevel: INFO
   executionEnabled: true

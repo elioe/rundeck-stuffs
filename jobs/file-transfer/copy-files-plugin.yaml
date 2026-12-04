@@ -1,6 +1,46 @@
 - name: "Copy files to nodes"
   group: "File_Transfer"
-  description: "Copies a folder from the Rundeck server to the nodes recursively with the built-in copyfile node step."
+  description: |-
+    Copies `/var/rundeck/files/*` from the Rundeck server to `/tmp/copied_files/` on the Linux nodes with the Copy File step.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Copy files to nodes |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Uses the built-in Copy File node step to push files from the Rundeck server to each node<br>- Copies recursively and echoes each transferred file in the log<br>- Simple way to distribute files without scripts |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Files under `/var/rundeck/files/` on the Rundeck server
+    - Nodes tagged `linux`, reachable through the project's file copier (SCP by default)
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - The target nodes, through the file copier
+
+    **Steps**
+
+    - Copy File: source `/var/rundeck/files/*`, destination `/tmp/copied_files/`, recursive, echo on
+
+    **Technical Details**
+
+    - Step Types: one node step (`copyfile` plugin)
+    - Node filter `tags: linux`, 1 thread
+    - Plugins: copyfile; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: ba86435c-b905-4870-922d-8aa49e5000b3
   loglevel: INFO
   executionEnabled: true

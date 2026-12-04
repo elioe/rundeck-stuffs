@@ -1,6 +1,47 @@
 - name: "Email subject with global variable"
   group: "Notifications"
-  description: "Sends an email on success and failure whose subject combines the project global globals.env with the execution status, so one job template can notify per environment."
+  description: |-
+    Sends success and failure emails whose subject includes a project global variable and the execution status.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Email subject with global variable |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Runs `echo "test job"`<br>- Emails `ops@example.com` on success and failure with subject `${globals.env} ${execution.status}`<br>- Shows how a project global (for example `project.globals.env=PROD`) tags notifications by environment |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - SMTP configured on the Rundeck server
+    - Project global variable `env`
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - SMTP server
+
+    **Steps**
+
+    - Run `echo "test job"`
+
+    **Technical Details**
+
+    - Language: shell command
+    - Step Types: one node step (command)
+    - Notifications: email on success and on failure
+    - Referenced jobs, plugins and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 14eeedd3-b1ec-4a87-8bb2-a3af0fe459cb
   loglevel: INFO
   executionEnabled: true

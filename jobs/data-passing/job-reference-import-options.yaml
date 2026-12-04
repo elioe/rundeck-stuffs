@@ -1,6 +1,50 @@
 - name: "Job reference with imported options"
   group: "Job_Reference"
-  description: "Prints the nombre option, then calls child-job as a node step with import options, so the child receives the same option value without passing arguments."
+  description: |-
+    Prints an option and calls child-job as a node step with imported options, so the child gets the same value.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Job reference with imported options |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Prints `My name is: <nombre>` on the Linux nodes<br>- Calls `child-job` as a node step with *import options* enabled<br>- The child receives the `nombre` value without explicit arguments, because both jobs declare an option with the same name |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - `child-job` imported in group `Job_Reference` of the same project
+    - Nodes tagged `linux`
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | nombre | Name to print | false | false | None | Passed to the child through imported options |
+
+    **External Endpoints**
+
+    None
+
+    **Steps**
+
+    - Run `echo "My name is: ${option.nombre}"`
+    - Run job reference `Job_Reference/child-job` as a node step with imported options
+
+    **Technical Details**
+
+    - Language: shell command
+    - Step Types: node steps (command, job reference as node step)
+    - Node filter `tags: linux`, 1 thread
+    - Referenced jobs: `child-job`; plugins and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: e19fe00f-ce1b-479e-bba1-2c38f04cb936
   loglevel: INFO
   executionEnabled: true

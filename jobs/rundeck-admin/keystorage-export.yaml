@@ -1,6 +1,52 @@
 - name: "Key Storage export"
   group: "Key_Migration"
-  description: "Exports every password under a Key Storage path to a local file (path:value per line, mode 600), for migrations between Rundeck servers."
+  description: |-
+    Exports every password under a Key Storage path to a local file (`path:value`, mode 600) for migrations.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Key Storage export |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - The API cannot read password values, so the job builds a helper job with a secure option bound to each key<br>- For every key under the path, it imports the helper job, runs it and appends `path:value` to the export file<br>- Deletes the helper job and its executions at the end<br>- Pair with `Key Storage import` on the target server |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - `curl`, `jq` and `uuidgen` on the node
+    - An API token allowed to read keys and to import, run and delete jobs in this project
+    - Protect the export file: it holds the secrets in clear text
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | rd-token | Rundeck API token | true | true | None | Exposed to the script |
+    | sudo | sudo/su invocation string | false | false | None | Used as script interpreter |
+    | key-path | URI path. Append custom path if not root path. | true | false | keys/ | |
+    | export-filepath | File to export items | true | false | /tmp/keystorage.export | |
+
+    **External Endpoints**
+
+    - Rundeck API v36: list keys, import/run/delete jobs, delete executions
+
+    **Steps**
+
+    - Bash inline script: create the export file (600), loop over keys (import helper job, run it), clean up
+
+    **Technical Details**
+
+    - Language: Bash, curl, jq
+    - Step Types: one node step (inline script)
+    - Referenced jobs, plugins and log filters: none (the helper job is generated at runtime)
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 4fb0e214-8d9d-4363-ba9a-3146f1e75c6a
   loglevel: INFO
   executionEnabled: true

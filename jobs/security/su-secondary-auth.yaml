@@ -1,6 +1,54 @@
 - name: "Secondary authentication with su"
   group: "Sudo"
-  description: "Logs in over SSH with a password, then runs commands through su - <user>; Rundeck answers the su password prompt with a second secure option, as configured in the node (see config-examples/nodes/sudo-su-with-password-options.xml)."
+  description: |-
+    Logs in over SSH with a password and runs commands through `su - appuser`, answering the su prompt from a secure option.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Secondary authentication with su |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Targets the node `linux-sudo`, whose definition enables sudo/su password prompting and maps the passwords to the job options<br>- `sshPassword` authenticates the SSH login; `sudoPassword` answers the `su` password prompt<br>- Prints the job's node filter and node, runs `whoami` as `appuser` and writes a test file in `/tmp` as that user<br>- See `config-examples/nodes/sudo-su-with-password-options.xml` for the matching node attributes |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - A node named `linux-sudo` configured with `ssh-authentication: password`, `sudo-command-enabled` and the su prompt pattern
+    - Passwords in Key Storage at `keys/nodes/ssh_password` and `keys/nodes/su_password`
+    - A local account `appuser` on the node
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | sshPassword | SSH login password | true | true | Key Storage `keys/nodes/ssh_password` | Read by the node executor |
+    | sudoPassword | Password for the su prompt | true | true | Key Storage `keys/nodes/su_password` | Read by the node executor |
+
+    **External Endpoints**
+
+    - The `linux-sudo` node, over SSH
+
+    **Steps**
+
+    - Run `echo ${job.filter}`
+    - Run `echo ${job.name}-${node.name}`
+    - Run `su - appuser -c whoami`
+    - Run `su - appuser -c "cd /tmp && echo test > <job name>.txt"`
+
+    **Technical Details**
+
+    - Language: shell commands
+    - Step Types: four node steps (commands)
+    - Node filter `name: linux-sudo`, 1 thread
+    - Referenced jobs, plugins and log filters: none (su handling comes from the SSH node executor settings)
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: e8c2f1c3-e95c-4ebe-a868-a177366a1741
   loglevel: INFO
   executionEnabled: true

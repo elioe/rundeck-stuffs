@@ -1,6 +1,47 @@
 - name: "Wait for job"
   group: "Wait_For_Job"
-  description: "Waits until job1 has a Succeeded execution (checks every 10 s, up to 10 times) and halts otherwise, then continues. Uses the Enterprise *Wait for Job* step."
+  description: |-
+    Waits until job1 has a succeeded execution, checking every 10 s up to 10 times, then continues or halts.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Wait for job |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Uses the Wait for Job step to watch `job1` (by name and UUID)<br>- Succeeds when an execution with state `Succeeded` is found; checks every 10 seconds, up to 10 tries, including running executions<br>- Halts the job if the condition is not met<br>- Then prints `wait ready`: a simple cross-job dependency |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Rundeck Enterprise / Runbook Automation (Wait for Job step)
+    - `job1` (`wait-for-job-target`) imported with UUID `41f92e17-c6e5-4d76-be1a-b3df4e608974`
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    None
+
+    **Steps**
+
+    - Wait for Job: `job1`, state Succeeded, interval 10s, max 10 tries, halt otherwise
+    - Run `echo wait ready`
+
+    **Technical Details**
+
+    - Language: shell command
+    - Step Types: one workflow step (`wait-for-job`) and one node step (command)
+    - Plugins: wait-for-job; referenced jobs: `job1` (watched, not called)
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 54b95f64-85d6-42b4-876b-ffe7c5d7f74e
   loglevel: INFO
   executionEnabled: true

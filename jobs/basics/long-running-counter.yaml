@@ -1,5 +1,45 @@
 - name: "Long running counter"
-  description: "Counts from 1 to 180, one number per second (3 minutes). Handy to test kill, timeouts, live log streaming and concurrent executions. Has a disabled every-5-minutes schedule."
+  description: |-
+    Counts from 1 to 180, one number per second, to test kills, timeouts and live log streaming.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Long running counter |
+    | Can be executed | true |
+    | Can be scheduled | false (schedule defined: every 5 minutes, cron `0 */5 * ? * *`, disabled) |
+    | Description | - Runs for exactly 3 minutes, printing `Count - N` every second<br>- Predictable duration makes it useful to test killing executions, job timeouts, live log streaming and concurrent-execution limits<br>- Includes a disabled every-5-minutes schedule to test scheduling |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Bash on the node
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    None
+
+    **Steps**
+
+    - Inline script: loop from 1 to 180, print `Count - N` and sleep 1 second
+
+    **Technical Details**
+
+    - Language: Bash (inline script)
+    - Step Types: one node step (inline script)
+    - Schedule: every 5 minutes (disabled)
+    - Referenced jobs, plugins and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: fbca8e49-f6a9-49da-b168-f54e9caeac53
   loglevel: INFO
   executionEnabled: true

@@ -19,64 +19,64 @@ Triggering jobs on other Rundeck servers by region/site and collecting their res
 
 ## `site-execution-globals.xml`
 
-Filters nodes by tag with the global variable `${globals.site}` and prints it. Shows how to target a site using project global variables.
+Targets the nodes of one site through a project global variable used in the node filter.
 
 > **Note:** Original job name: `newjob`. Requires `globals.site` to be defined in the project configuration.
 
 ## `site-execution-job1.xml`
 
-Sample target job (`echo JOB1`) that allows multiple executions and runs on all nodes. Triggered remotely by site-execution-main.
+Sample target job for multi-site execution: prints JOB1 on all nodes and allows concurrent runs.
 
 ## `site-execution-job2.xml`
 
-Sample target job (`echo JOB2`), same as site-execution-job1.
+Sample target job for multi-site execution: prints JOB2 on all nodes and allows concurrent runs.
 
 ## `site-execution-main.xml`
 
-Multi-site execution: based on option `region` (us/uk/cn) it picks the remote Rundeck server (node01/02/03), triggers the chosen job there via the API filtering nodes by the region tag, waits for the result (`result-executions`) and shows its output.
+Multi-site orchestration: picks the Rundeck server for a region, runs a job there via the API, waits and shows its output.
 
 > **Note:** The job list comes from `file:/home/rundeck/list.json`. Requires the HTTP Request and result-executions plugins.
 
 ## `resume-on-retry.yaml`
 
-Five-step job with one retry and the Enterprise Resume execution lifecycle plugin (`onRetry: true`): step 4 (`ll`) fails, and the retry resumes from the failed step instead of starting over.
+Shows the Resume plugin: a retried execution continues from the failed step instead of starting over.
 
 > **Note:** Requires Rundeck Enterprise.
 
 ## `retry-failed-nodes.yaml`
 
-Runs on all nodes in parallel (10 threads, keep going) with job retry set to 2 and the Enterprise **Retry Failed Nodes** execution lifecycle plugin, so retries only target the nodes that failed.
+Runs on all nodes in parallel and, on retry, targets only the nodes that failed (Retry Failed Nodes plugin).
 
 ## `ruleset-branch-on-exported-value.yaml`
 
-Exports the `rule` option with `export-var` and runs step 4 when it equals `ready`, or step 5 otherwise.
+Ruleset branching: exports an option value and runs step 4 if it equals `ready`, otherwise step 5.
 
 > **Note:** Requires the ruleset strategy (Enterprise).
 
 ## `ruleset-global-variable.yaml`
 
-Runs four steps in sequence, but step 3 only when the project global variable `globals.number` equals 1 (defined as `project.globals.number=1` in the project configuration).
+Ruleset that runs step 3 only when the project global variable `number` equals 1.
 
 > **Note:** Requires the ruleset strategy (Enterprise).
 
 ## `ruleset-option-tree.yaml`
 
-Ice-cream example of AND/OR conditions in a ruleset: two enforced options (Flavor and Topping) decide which of the serve steps run, with repeated rules acting as OR and multiple `if:` in one rule as AND.
+Ice-cream example of AND/OR ruleset conditions: two options decide which serve and topping steps run.
 
 > **Note:** Requires the ruleset strategy (Enterprise).
 
 ## `ruleset-skip-steps-by-option.yaml`
 
-Ruleset workflow with seven steps where steps 2-4 only run when the `env` option is not `QA`; the rest always run in order.
+Ruleset that skips steps 2–4 when the environment option is QA and runs the rest in order.
 
 > **Note:** Requires the ruleset strategy (Enterprise).
 
 ## `wait-for-job-target.yaml`
 
-Target job for `Wait for job`: prints a message.
+Target job for "Wait for job": prints a test message every minute.
 
 ## `wait-for-job.yaml`
 
-Waits until `job1` has a **Succeeded** execution (checks every 10 s, up to 10 times) and halts otherwise, then continues. Uses the Enterprise *Wait for Job* step.
+Waits until job1 has a succeeded execution, checking every 10 s up to 10 times, then continues or halts.
 
 > **Note:** Points at `wait-for-job-target.yaml` by name and UUID; import both into the same project.

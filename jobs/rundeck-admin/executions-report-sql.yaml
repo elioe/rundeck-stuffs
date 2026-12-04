@@ -1,6 +1,52 @@
 - name: "Executions report (SQL)"
   group: "Reports"
-  description: "Queries the Rundeck database directly with SQL Runner and renders a Markdown table of executions (project, job, status, who killed it, start/end, user, arguments, ID) filtered by project, status and a date range."
+  description: |-
+    Queries the Rundeck database with SQL Runner and renders a Markdown table of executions by project, status and date range.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Executions report (SQL) |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Joins the `execution` and `scheduled_execution` tables of the Rundeck database<br>- Filters by project (SQL `LIKE`), status and a start-date range<br>- Returns project, job, status, who killed it, start/end dates, user, arguments and execution ID<br>- Rendered as Markdown in the log |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - SQL Runner plugin and MySQL JDBC driver
+    - Read access to the Rundeck MySQL database at `db.example.local` (schema of Rundeck 3.3); password at `keys/db/rundeck_password`
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | project | Project (SQL LIKE pattern, `%` for all) | false | false | None | |
+    | status | Execution status | true | false | succeeded | Enforced: failed, incomplete, succeeded |
+    | init_time | Start of the date range (T1) | true | false | None | For example `2021-01-01 00:00:00` |
+    | end_time | End of the date range (T2) | true | false | None | |
+
+    **External Endpoints**
+
+    - The Rundeck MySQL database
+
+    **Steps**
+
+    - SQL Runner: SELECT with the join and filters above
+
+    **Technical Details**
+
+    - Language: SQL (MySQL)
+    - Step Types: one node step (`SQLRunnerNodeStepPlugin`)
+    - Note: options are inserted into the SQL as text; use only with trusted users
+    - Log filters: render-datatype (Markdown); plugins: SQL Runner
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: bd32b088-bf06-4653-b1ea-aea22fbf3344
   loglevel: INFO
   executionEnabled: true

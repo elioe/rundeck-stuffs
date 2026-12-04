@@ -1,6 +1,47 @@
 - name: "Puppet apply"
   group: "Puppet"
-  description: "Applies a Puppet manifest (/etc/puppet/manifests/site.pp) on each node with sudo, using the Puppet Apply node step."
+  description: |-
+    Applies the Puppet manifest `/etc/puppet/manifests/site.pp` on the node with sudo.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Puppet apply |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Runs `puppet apply` with the site manifest through the Puppet apply node step<br>- Uses sudo, so the run can change system configuration |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Puppet apply step plugin
+    - Puppet agent and the manifest `/etc/puppet/manifests/site.pp` on the node
+    - Passwordless sudo for `puppet`
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    None
+
+    **Steps**
+
+    - Puppet apply: `/etc/puppet/manifests/site.pp` with sudo
+
+    **Technical Details**
+
+    - Language: Puppet DSL
+    - Step Types: one node step (`puppet-apply-step`)
+    - Plugins: puppet-apply-step; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 34e1ff34-2190-466e-9000-5be2ae8262ad
   loglevel: INFO
   executionEnabled: true

@@ -13,7 +13,58 @@
       </options>
     </context>
     <defaultTab>output</defaultTab>
-    <description>ACL performance test: creates N projects project-&lt;i&gt; via the API, imports a sample job into each, uploads a full system ACL per project (nodes, jobs, project and Key Storage) and appends users user&lt;i&gt; to /etc/rundeck/realm.properties after backing it up. "Original" variant: every rule is repeated per project.</description>
+    <description><![CDATA[ACL performance test: creates N projects with a sample job, a full system ACL per project and one user per project.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | create_projects_and_assign_acl_globally_original |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Builds an ACL template with eight rules per project: nodes, node resources, jobs (read/view/run), project read and Key Storage paths (shared and per project)<br>- Creates projects `project-<i>` through the API, imports a sample job into each and uploads the template as system ACL `project-<i>.aclpolicy`<br>- Generates users `user<i>` (group `project-<i>`) and appends them to `/etc/rundeck/realm.properties` after a backup<br>- Measures how Rundeck behaves with many projects and many system ACL files |
+
+**Author**: g3nsvrv ([g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts))
+
+---
+
+**Job Prerequisites**
+
+- nixy local step plugins; a test Rundeck server reachable as `node02.rundeck.local` (the job's node) on port 4440
+- An admin API token (replace `CHANGE_ME_API_TOKEN`)
+- File-based authentication (`realm.properties`) and write access to `/etc/rundeck` on that node
+- A test environment: the job creates many projects and ACLs; `destroy_everything` undoes it
+
+**Options**
+
+| Name | Description | Required | Secure | Default | Notes |
+|------|-------------|----------|--------|---------|-------|
+| initialNumber | How many projects do you already have? | false | false | 0 | Digits only |
+| projectNumber | How many projects do you want to create? | false | false | 1 | Digits only |
+| RD_TOKEN | Admin API token | false | false | CHANGE_ME_API_TOKEN | Plain option |
+| RD_APIVERSION | API version | false | false | 33 | |
+
+**External Endpoints**
+
+- Rundeck API: create project, import jobs, create system ACL
+
+**Steps**
+
+- Local script: write the ACL template `project.aclpolicy`
+- Local script: write a sample job `job.xml`
+- Local node script (output quieted): for each project number, create the project, import the job, upload the ACL and add a user line to a local `realm.properties`
+- Copy `realm.properties` to the node
+- Back up `/etc/rundeck/realm.properties`, append the new users, remove the temporary files (node and server)
+
+**Technical Details**
+
+- Language: Bash, curl
+- Step Types: workflow steps (nixy local scripts) and node steps (nixy local node step, copyfile, commands, localexec)
+- Node filter `name: node02.rundeck.local`
+- Log filters: quiet-output; plugins: nixy-local-workflow-step, nixy-local-node-step, copyfile, localexec
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <dispatch>
       <excludePrecedence>true</excludePrecedence>
       <keepgoing>false</keepgoing>

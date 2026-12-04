@@ -8,7 +8,47 @@
       </options>
     </context>
     <defaultTab>nodes</defaultTab>
-    <description>Shows a multi-valued option with remote values (valuesUrl), enforced values and a , delimiter. The step only runs echo HELLO.</description>
+    <description><![CDATA[Shows a multi-valued option whose allowed values come from a remote URL, with enforced values and a comma delimiter.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | RemoteMultiValueOptionTest |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - The option `MultiValueOption` loads its allowed values from `http://node01.rundeck.local:1234/index.php` (`valuesUrl`)<br>- Several values can be selected; they are joined with `,` and must come from the remote list<br>- The workflow only runs `echo HELLO`: the job exists to test remote option values in the UI and API |
+
+**Author**: g3nsvrv ([g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts))
+
+---
+
+**Job Prerequisites**
+
+- A web endpoint at `http://node01.rundeck.local:1234/index.php` that returns the option values as JSON (adjust the URL)
+
+**Options**
+
+| Name | Description | Required | Secure | Default | Notes |
+|------|-------------|----------|--------|---------|-------|
+| MultiValueOption | Some String | false | false | None | Remote values (`valuesUrl`), multi-valued, enforced, delimiter `,` |
+
+**External Endpoints**
+
+- The remote option values URL
+
+**Steps**
+
+- Run `echo HELLO`
+
+**Technical Details**
+
+- Language: shell command
+- Step Types: one node step (command)
+- Referenced jobs, plugins and log filters: none
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <executionEnabled>true</executionEnabled>
     <group>RemoteMultiValueOption</group>
     <id>e7a5118f-9c45-4c59-8f50-2a1df8cfa348</id>

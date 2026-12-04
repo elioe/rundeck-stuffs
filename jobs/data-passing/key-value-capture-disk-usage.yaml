@@ -1,6 +1,47 @@
 - name: "Capture disk usage as data"
   group: "Key_Value"
-  description: "Runs df -h and captures the line of one mount point (/loop4) with a key-value log filter, then prints it as ${data./loop4}. Shows how to turn a command's output into job data."
+  description: |-
+    Runs `df -h` and captures the line of one mount point as job data with a key-value log filter.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Capture disk usage as data |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Lists disk usage with `df -h`<br>- A key-value-data filter matches the line that contains `/loop4` and stores the rest of the line under the key `/loop4`<br>- Prints it with `${data./loop4}`<br>- Example of turning command output into job data; change the regex to capture another device or mount point |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - A device or mount named `loop4` on the node (or adapt the regex)
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    None
+
+    **Steps**
+
+    - Run `df -h`; the key-value-data filter captures the `/loop4` line
+    - Run `echo ${data./loop4}`
+
+    **Technical Details**
+
+    - Language: shell commands
+    - Step Types: two node steps (commands)
+    - Log filters: key-value-data
+    - Referenced jobs and plugins: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 8928cb28-a346-456e-ac3b-fd8bb485c878
   loglevel: INFO
   executionEnabled: true

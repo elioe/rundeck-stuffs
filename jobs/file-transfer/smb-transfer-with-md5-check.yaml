@@ -1,6 +1,62 @@
 - name: "SMB transfer with MD5 check"
   group: "File_Transfer"
-  description: "Ruleset workflow that checks a file exists on the node, records its MD5, verifies it, downloads it from an SMB share to the Rundeck server, and verifies the copy's MD5. Each stage only runs if the previous checks passed (export.exists, export.checked), with separate messages for a missing file or a failed integrity check."
+  description: |-
+    Checks a file, verifies its MD5, downloads it from SMB to the Rundeck server and verifies the copy, with ruleset branches.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | SMB transfer with MD5 check |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Checks that the selected file exists on the node `ftp` and exports `export.exists` (YES/NO)<br>- If it exists, records its MD5, verifies it and exports `export.checked`<br>- If the check is OK, downloads the file from the SMB share to the Rundeck server, records and verifies the copy's MD5 and exports `export.checked2`<br>- Separate branches print a message when the file is missing or the integrity check fails |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Rundeck Enterprise / Runbook Automation (ruleset strategy) and the nixy local step plugin
+    - A node named `ftp` that holds the files under `/samba/share`
+    - `smbclient` and `md5sum` on the Rundeck server; the SMB password at `keys/example/smb_password`
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | smb_server | SMB server | true | false | None | |
+    | smb_share | Share name | true | false | None | |
+    | smb_user | SMB user | true | false | None | |
+    | smb_password | SMB password | false | true | Key Storage `keys/example/smb_password` | Hidden; exposed to scripts |
+    | check_file | MD5 file for the original | false | false | check_myfile.md5 | |
+    | check_file2 | MD5 file for the copy | false | false | /tmp/check_myfile2.md5 | |
+    | copied_file | Path of the downloaded copy | true | false | /tmp/test_file.txt | |
+    | file | File to transfer | true | false | None | Values: `/samba/share/test_file.txt`, `/samba/share/test_file1.txt` |
+
+    **External Endpoints**
+
+    - The SMB/CIFS server (from the Rundeck server)
+
+    **Steps**
+
+    - Check that the file exists and export `export.exists`; print it
+    - If it exists: create the MD5 file, verify it with `md5sum -c`, export `export.checked` and print it
+    - If it exists and the check is OK: download the file with `smbclient` (local command), create and verify the copy's MD5 (local steps), export `export.checked2` and print it
+    - If the file does not exist: print "The file does not exist, Nothing to do."
+    - If the integrity check fails: print "The file integrity is NOT OK, the process is terminated."
+
+    **Technical Details**
+
+    - Language: Bash, md5sum, smbclient
+    - Step Types: node steps (inline script, commands, `localexec`, `nixy-local-node-step`) and workflow steps (export-var)
+    - Workflow strategy: ruleset, keep going on failure; node filter `name: ftp`
+    - Note: the download step fetches the fixed name `test_file.txt`, not the selected option
+    - Log filters: key-value-data; plugins: export-var, localexec, nixy-local-node-step
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: b9a42f0c-745d-4403-82ac-32488e5a7989
   loglevel: INFO
   executionEnabled: true

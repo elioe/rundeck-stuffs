@@ -11,24 +11,24 @@ Error handlers, `keepgoing` and the ruleset strategy to control when a job fails
 
 ## `capture-error-log-and-fail.xml`
 
-Detects the string `ERROR` in a script's output, exports it as `export.ERROR` and, with the ruleset strategy, forces the job to fail (flow-control). Lets a job fail even when the script exits with code 0.
+Fails the job when a script prints ERROR, even if the script exits 0, using key-value data, export-var and a ruleset.
 
 > **Note:** Requires the ruleset strategy (Rundeck Enterprise / PagerDuty Process Automation).
 
 ## `error-handler-keepgoing-false.xml`
 
-Same job with `keepgoing=false`: after step 1 fails and the handler runs, the job stops and step 2 never runs. Baseline to compare with BugJob.
+Baseline for error handlers with keepgoing=false: step 1 fails, its handler runs and the job stops.
 
 > **Note:** Original job name: `NormalJobBehaviour`.
 
 ## `error-handler-keepgoing-true.xml`
 
-With `keepgoing=true`: step 1 fails (`exit 1`), the error handler runs and the workflow continues to step 2. Used to reproduce a suspected error-handler bug.
+Error handler with keepgoing=true: step 1 fails, its handler runs and the workflow continues to step 2.
 
 > **Note:** Original job name: `BugJob`.
 
 ## `capture-error-string-ruleset.yaml`
 
-Fuller version of `capture-error-log-and-fail`: a script prints an `ERROR` line, a key-value log filter captures it, `export-var` makes it global (its error handler reports when nothing was captured), a step prints the values, and a ruleset runs `flow-control` to fail the job only if an error was found.
+Captures an ERROR line from a script, exports it and uses a ruleset to fail the job only when an error was found.
 
 > **Note:** Requires the ruleset strategy (Rundeck 3.1+ Enterprise). The ruleset comments explain each rule.

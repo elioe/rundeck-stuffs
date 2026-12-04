@@ -7,7 +7,54 @@
       </options>
     </context>
     <defaultTab>output</defaultTab>
-    <description>Cleanup for the ACL tests: deletes all system ACLs, removes the project-* projects and restores realm.properties from the backup.</description>
+    <description><![CDATA[Cleanup for the ACL performance tests: deletes all system ACLs and project-* projects and restores realm.properties.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | destroy_everything |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Deletes every system ACL policy on the server (not only the test ones)<br>- Deletes every project whose name starts with `project-`<br>- Restores `/etc/rundeck/realm.properties` from the backup and removes the backup |
+
+**Author**: g3nsvrv ([g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts))
+
+---
+
+**Job Prerequisites**
+
+- nixy local node step plugin; the test server `node02.rundeck.local`
+- An admin API token (replace `CHANGE_ME_API_TOKEN`)
+- Only for test servers: it removes all system ACLs, including the default admin policy files managed through the API
+
+**Options**
+
+| Name | Description | Required | Secure | Default | Notes |
+|------|-------------|----------|--------|---------|-------|
+| RD_TOKEN | Admin API token | false | false | CHANGE_ME_API_TOKEN | Plain option |
+| RD_APIVERSION | API version | false | false | 33 | |
+
+**External Endpoints**
+
+- Rundeck API: list and delete system ACLs, list and delete projects
+
+**Steps**
+
+- Local node script: delete all system ACLs
+- Local node script: delete the `project-*` projects
+- Restore `realm.properties` from the backup
+- Remove the backup
+
+**Technical Details**
+
+- Language: Bash, curl, sed
+- Step Types: node steps (nixy local node steps, commands)
+- Node filter `name: node02.rundeck.local`
+- Plugins: nixy-local-node-step; referenced jobs and log filters: none
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <dispatch>
       <excludePrecedence>true</excludePrecedence>
       <keepgoing>false</keepgoing>

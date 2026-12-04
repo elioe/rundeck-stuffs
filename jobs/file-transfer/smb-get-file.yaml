@@ -1,6 +1,53 @@
 - name: "SMB get file"
   group: "File_Transfer"
-  description: "Downloads a file from an SMB share to each node with smbclient."
+  description: |-
+    Downloads a file from an SMB share to each node with smbclient, using a Key Storage password.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | SMB get file |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Connects to `//<smb_server>/<smb_share>/` with `smbclient`<br>- Downloads the requested file into the working directory of each node<br>- Password comes from Key Storage through a hidden secure option |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - `smbclient` on the nodes
+    - The SMB password stored at `keys/example/smb_password`
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | smb_server | SMB server | true | false | None | |
+    | smb_share | Share name | true | false | None | |
+    | smb_user | SMB user | true | false | None | |
+    | smb_password | SMB password | false | true | Key Storage `keys/example/smb_password` | Hidden; exposed to the script |
+    | file | File to download, relative to the share | true | false | None | |
+
+    **External Endpoints**
+
+    - The SMB/CIFS server
+
+    **Steps**
+
+    - Bash inline script: `smbclient //<server>/<share>/ -U <user>%<password> -c "get <file>"`
+
+    **Technical Details**
+
+    - Language: Bash, smbclient
+    - Step Types: one node step (inline script)
+    - Node filter `.*`, 1 thread
+    - Referenced jobs, plugins and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: a6d7a8b7-1da4-43d6-be26-cd9c0937b202
   loglevel: INFO
   executionEnabled: true

@@ -1,6 +1,55 @@
 - name: "Jenkins: trigger Stage and Deploy and wait"
   group: "Jenkins"
-  description: "Triggers two parameterized Jenkins jobs in order (Stage, then Deploy) through the Jenkins REST API, waits for each new build number, polls until the build finishes, and fails the Rundeck job if a build does not succeed or does not carry the Stage ID that Rundeck generated. Runs daily at 04:00."
+  description: |-
+    Every day at 04:00, triggers the Jenkins Stage and Deploy jobs of a pipeline and waits for each to succeed.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Jenkins: trigger Stage and Deploy and wait |
+    | Can be executed | true |
+    | Can be scheduled | true (daily at 04:00) |
+    | Description | - Generates a stage ID (`auto-<date>-<time>`)<br>- Triggers the Jenkins job `<pipeline> <channel> Stage` with that ID, waits for the new build number and polls its result every 60 s<br>- Fails if the build is not `SUCCESS` or returns a different stage ID<br>- Repeats the same for the `Deploy` job<br>- Masks the Jenkins token in the log |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - `curl` and `jq` on the node
+    - Jenkins at `https://jenkins.example.com` with jobs named `<pipeline> <channel> Stage` and `... Deploy` under view `<pipeline>`, accepting a `Stage ID` parameter
+    - A Jenkins API token at `keys/jenkins/api_token`
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | pipeline | Provide Pipeline name. | false | false | my-pipeline | |
+    | channel | Provide Pipeline Channel name. | false | false | QA | |
+    | user-id | User ID for Jenkins server. | false | false | svc-rundeck | |
+    | authentication-token | Provide Authentication Token. | false | true | Key Storage `keys/jenkins/api_token` | Exposed to the script |
+
+    **External Endpoints**
+
+    - Jenkins REST API: `lastBuild/api/json`, `buildWithParameters`, `<build>/api/json`
+
+    **Steps**
+
+    - Bash inline script:
+      - `trigger_job Stage`: read the last build number, trigger a build, wait for the new build, poll until it finishes, check the result and the stage ID
+      - `trigger_job Deploy`: same for the Deploy job
+
+    **Technical Details**
+
+    - Language: Bash, curl, jq
+    - Step Types: one node step (inline script)
+    - Schedule: `0 00 04 ? * * *`
+    - Log filters: mask-passwords (job level)
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 4080a501-5af2-4807-960c-f76db5f124f1
   loglevel: INFO
   executionEnabled: true

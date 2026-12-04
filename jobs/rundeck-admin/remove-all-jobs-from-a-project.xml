@@ -7,7 +7,50 @@
       </options>
     </context>
     <defaultTab>nodes</defaultTab>
-    <description>Despite the name, it does not delete jobs: using the rd CLI it disables the project's jobs whose name contains the word given in option contains, and kills their running executions.</description>
+    <description><![CDATA[Disables the jobs of a project whose names contain a word and kills their running executions (it does not delete them).
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | RemoveAllJobsFromAProject |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Uses the `rd` CLI to list the project's jobs whose name contains the word in `contains`<br>- Disables each matching job<br>- Kills their running executions<br>- Despite the name, the jobs are not deleted |
+
+**Author**: g3nsvrv ([g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts))
+
+---
+
+**Job Prerequisites**
+
+- nixy local workflow step plugin; `rd` CLI 1.1.7 at `/home/rundeck/rd-1.1.7/bin/rd`
+- The script logs in as `admin`/`admin`; change it to a token or real credentials
+
+**Options**
+
+| Name | Description | Required | Secure | Default | Notes |
+|------|-------------|----------|--------|---------|-------|
+| contains | Word to match in job names | false | false | None | Whole-word match |
+| project | Project | false | false | my-project | Allowed value: my-project |
+
+**External Endpoints**
+
+- Rundeck API at `http://localhost:4440` (through `rd`)
+
+**Steps**
+
+- Local script: list matching jobs, disable them, kill their running executions
+
+**Technical Details**
+
+- Language: Bash, rd CLI
+- Step Types: one workflow step (`nixy-local-workflow-step`)
+- Note: the kill loop uses an unquoted `[ -n $(...) ]` and only checks the last job ID, so it can loop forever
+- Plugins: nixy-local-workflow-step; referenced jobs and log filters: none
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <executionEnabled>true</executionEnabled>
     <group>BulkActions</group>
     <id>d685fcf9-7a75-4fd8-9ead-1a6e475c35b1</id>

@@ -1,6 +1,49 @@
 - name: "VMware: create VM"
   group: "VMware"
-  description: "Creates an Ubuntu 64-bit VM (1 vCPU, 1 GB RAM, 10 GB disk) in a datacenter and datastore given as options, through the VMware plugin, without powering it on."
+  description: |-
+    Creates an Ubuntu VM (1 vCPU, 1 GB RAM, 10 GB disk) on ESXi/vCenter with the VMware plugin, without powering it on.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | VMware: create VM |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Creates a VM named by the `VM_Name` option in the chosen datacenter and datastore<br>- Hardware: 1 vCPU, 1024 MB RAM, 10 GB persistent disk, network `VM Network`, guest `ubuntu64Guest`<br>- Leaves it powered off |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - VMware plugin for Rundeck
+    - ESXi or vCenter at `https://esxi.example.local`, user `root`, password at `keys/vmware/esxi_password`
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | Data_Center_Name | Datacenter | true | false | ha-datacenter | |
+    | Data_Store_Name | Datastore | true | false | datastore1 | |
+    | VM_Name | Name of the new VM | true | false | None | |
+
+    **External Endpoints**
+
+    - VMware ESXi / vCenter API (certificate not verified)
+
+    **Steps**
+
+    - VMware VM create with the settings above
+
+    **Technical Details**
+
+    - Step Types: one workflow step (`vmware-vm-create`)
+    - Plugins: VMware; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 547cc88c-9bfe-4a57-92d9-e31844ae0a78
   loglevel: INFO
   executionEnabled: true

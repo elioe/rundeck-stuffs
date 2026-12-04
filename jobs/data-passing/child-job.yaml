@@ -1,6 +1,47 @@
 - name: child-job
   group: "Job_Reference"
-  description: "Child job that prints the nombre option it receives from Job reference with imported options."
+  description: |-
+    Child job that prints the `nombre` option it receives from a parent job with imported options.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | child-job |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Prints the value of its `nombre` option<br>- Called by `Job reference with imported options`, which uses *import options* so the child receives the parent's option value without explicit arguments |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Lives in group `Job_Reference`, where the parent job looks for it
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | nombre | Name to print | false | false | None | Filled automatically when the parent imports its options |
+
+    **External Endpoints**
+
+    None
+
+    **Steps**
+
+    - Inline script: print `@option.nombre@`
+
+    **Technical Details**
+
+    - Language: shell (inline script)
+    - Step Types: one node step (inline script)
+    - Referenced jobs, plugins and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: a1a39ef1-be01-45e1-954d-729a7a3c43a5
   loglevel: INFO
   executionEnabled: true

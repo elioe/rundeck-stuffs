@@ -1,6 +1,47 @@
 - name: "Oracle TLS connection check"
   group: "SQL"
-  description: "Connects to Oracle over TCPS (port 2484) with the SQL Runner step and returns the session network protocol (sys_context('USERENV','network_protocol')), to confirm the connection really uses TLS."
+  description: |-
+    Confirms that an Oracle connection uses TLS (TCPS) by querying the session's network protocol.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Oracle TLS connection check |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Connects with a TCPS descriptor to `oracle.example.local:2484`, SID `orclcdb`, as `rundeck`<br>- Runs `select sys_context('USERENV','network_protocol') from dual`, which returns `tcps` when the session is encrypted<br>- Used to validate Rundeck's Oracle backend over TLS |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - SQL Runner plugin and the Oracle JDBC driver on the Rundeck server
+    - The server certificate trusted by the JVM truststore
+    - Password at `keys/db/oracle_password`
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - Oracle listener `oracle.example.local:2484` (TCPS)
+
+    **Steps**
+
+    - SQL Runner: query the network protocol of the session
+
+    **Technical Details**
+
+    - Language: SQL
+    - Step Types: one node step (`SQLRunnerNodeStepPlugin`)
+    - Plugins: SQL Runner; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: f09fe1e6-2f28-4253-b396-87d6f3a6da92
   loglevel: INFO
   executionEnabled: true

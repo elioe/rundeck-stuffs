@@ -1,6 +1,49 @@
 - name: "Check port from bastion"
   group: "SSH_Tunnel"
-  description: "From a bastion node, checks with nc -z (10 s timeout) whether a Windows server answers on the given port (for example 5985/5986 for WinRM)."
+  description: |-
+    From the bastion node, checks with `nc -z` whether a Windows server answers on a given port.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Check port from bastion |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Runs on the node named `bastion`<br>- Tests a TCP connection to host `windows-server` on the chosen port with a 10-second timeout<br>- Typical use: confirm WinRM (5985/5986) or RDP reachability through a jump host |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - A node named `bastion` with `nc` (netcat) installed
+    - A host resolvable as `windows-server` from the bastion (edit the command for your host)
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | port | TCP port to test | true | false | None | For example 5985, 5986 or 3389 |
+
+    **External Endpoints**
+
+    - The Windows server, from the bastion
+
+    **Steps**
+
+    - Run `nc -zvw10 windows-server <port>`
+
+    **Technical Details**
+
+    - Language: shell command (netcat)
+    - Step Types: one node step (command)
+    - Node filter `name: bastion`, 1 thread
+    - Referenced jobs, plugins and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 3e37906c-2d87-4a13-be83-efb5e301d408
   loglevel: INFO
   executionEnabled: true

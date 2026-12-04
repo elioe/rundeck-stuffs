@@ -1,6 +1,50 @@
 - name: "Nightly backup"
   group: "Backup"
-  description: "Runs a backup script on every node (except an excluded list) every night at 00:05, in parallel, with a 12 h timeout, 2 retries, and an email on failure that includes the retry attempt."
+  description: |-
+    Runs the backup script on every node every night at 00:05, in parallel, with a timeout, retries and a failure email.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Nightly backup |
+    | Can be executed | true |
+    | Can be scheduled | true (daily at 00:05, cron `0 05 00 ? * * *`) |
+    | Description | - Runs `sudo /usr/local/sbin/backup.sh -d -f` on all nodes except `backup-server`<br>- Up to 10 nodes at a time, continuing on the remaining nodes if one fails<br>- 12-hour timeout and 2 retries<br>- On failure, emails the team with the retry attempt number in the subject |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - `/usr/local/sbin/backup.sh` on every target node, and passwordless `sudo` for it
+    - SMTP configured on the Rundeck server; replace `ops@example.com`
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - SMTP server for the failure notification
+    - Whatever destination `backup.sh` writes to
+
+    **Steps**
+
+    - Run `sudo /usr/local/sbin/backup.sh -d -f` ("Processing Backup")
+
+    **Technical Details**
+
+    - Language: shell command
+    - Step Types: one node step (command)
+    - Node dispatch: filter `.*` excluding `name: backup-server`, 10 threads, keep going on node failure
+    - Workflow strategy: parallel; timeout `12h`; retry `2`
+    - Notifications: email on failure, subject `${job.project} ${job.name} ${job.retryAttempt}`
+    - Referenced jobs, plugins and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: d2cd75b6-125c-43eb-8118-d7a44875cef1
   loglevel: INFO
   executionEnabled: true
@@ -8,7 +52,7 @@
   retry: "2"
   nodefilters:
     filter: ".*"
-    filterExclude: name: backup-server
+    filterExclude: "name: backup-server"
   nodesSelectedByDefault: true
   dispatch:
     threadcount: 10

@@ -1,7 +1,46 @@
 <joblist>
   <job>
     <defaultTab>output</defaultTab>
-    <description>Runs commands on the Rundeck server node (env, whoami) through the project's sudo local node executor, so they run as another OS user.</description>
+    <description><![CDATA[Runs `env` and `whoami` on the Rundeck server through a sudo local node executor, so they run as another OS user.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | Local-Command |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Targets the Rundeck server node, whose node executor is configured to run as another user<br>- Prints the `RD_*` environment, then the effective user, waits 10 seconds and lists the working directory<br>- Confirms that local command steps run as the configured user |
+
+**Author**: Elio Espinel
+
+---
+
+**Job Prerequisites**
+
+- Project configured with a sudo / run-as-user local node executor
+
+**Options**
+
+None
+
+**External Endpoints**
+
+None
+
+**Steps**
+
+- Run `env | grep RD`
+- Run `whoami && sleep 10 && ls -lrt`
+
+**Technical Details**
+
+- Language: shell commands
+- Step Types: two node steps (commands)
+- Referenced jobs, plugins and log filters: none
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <executionEnabled>true</executionEnabled>
     <id>ca607665-cd20-4483-9bc8-869b29a08d19</id>
     <loglevel>INFO</loglevel>

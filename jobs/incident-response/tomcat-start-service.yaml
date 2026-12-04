@@ -1,6 +1,47 @@
 - name: Start_Service
   group: Platform_Repair/Tomcat
-  description: "Starts the service named in the node attribute service on the nodes tagged service: tomcat, in the background."
+  description: |-
+    Starts the service named in the node's `service` attribute on the Tomcat nodes, in the background.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Start_Service |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Targets nodes with `service: tomcat`<br>- Runs `sudo service <service> start` in the background so the step does not wait for the service, and prints `Starting <service>` |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Nodes with attribute `service: tomcat`
+    - Passwordless `sudo service` for the SSH user
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    None
+
+    **Steps**
+
+    - Inline script: start the service in the background and print a message
+
+    **Technical Details**
+
+    - Language: shell (inline script)
+    - Step Types: one node step (inline script)
+    - Node filter `service: tomcat`, 1 thread
+    - Referenced jobs, plugins and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: d0cde2e8-a0e3-4d29-ace3-2a553e09842e
   loglevel: INFO
   executionEnabled: true

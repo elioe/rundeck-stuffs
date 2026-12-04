@@ -6,7 +6,48 @@
       </options>
     </context>
     <defaultTab>output</defaultTab>
-    <description>Runs an inline script on the Rundeck server node as another OS user and prints the RD_* environment, the option value and the effective user.</description>
+    <description><![CDATA[Runs an inline script on the Rundeck server as another OS user and prints the RD_* environment and effective user.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | Local-InlineScript |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Meant for a project whose local node executor runs commands as a different OS user (see `config-examples/projects/local-execution-as-user.properties`)<br>- Prints the `RD_*` environment variables, the `test` option value and the user the process runs as<br>- Waits 10 seconds, then prints network addresses, the working directory listing and the kernel version<br>- Verifies that local executions really switch user |
+
+**Author**: Elio Espinel
+
+---
+
+**Job Prerequisites**
+
+- Project configured to run local executions as another user (sudo local node executor)
+- `ip` command on the Rundeck server
+
+**Options**
+
+| Name | Description | Required | Secure | Default | Notes |
+|------|-------------|----------|--------|---------|-------|
+| test | Sample value printed by the script | false | false | 1234 | |
+
+**External Endpoints**
+
+None
+
+**Steps**
+
+- Inline script: `env | grep RD`, print `$RD_OPTION_TEST`, print `whoami`, `sleep 10`, `ip addr`, `ls -lrt`, `uname -a`
+
+**Technical Details**
+
+- Language: shell (inline script)
+- Step Types: one node step (inline script) on the Rundeck server node
+- Referenced jobs, plugins and log filters: none
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <executionEnabled>true</executionEnabled>
     <id>0f25c3e4-bd57-4278-ba4f-a38ddff512f9</id>
     <loglevel>INFO</loglevel>

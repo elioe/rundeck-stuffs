@@ -1,7 +1,45 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Lists the working directory (ls -la). The name promises to report the external IP via ifconfig.co, but that logic is not implemented.</description>
+    <description><![CDATA[Lists the working directory with `ls -la`; the external-IP report its name promises is not implemented.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | Report External IP |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Placeholder Automation Job: its only step lists the working directory<br>- The intended logic (query an external service such as ifconfig.co for the public IP) was never added; see `data-passing/capture-external-ip.xml` for a working version |
+
+**Author**: Keith Hudgins ([khudgins/rundeckplayground](https://github.com/khudgins/rundeckplayground))
+
+---
+
+**Job Prerequisites**
+
+- A Rundeck project; with no node filter it runs on the server node
+
+**Options**
+
+None
+
+**External Endpoints**
+
+None
+
+**Steps**
+
+- Run `ls -la` in the execution's working directory
+
+**Technical Details**
+
+- Language: shell command
+- Step Types: one node step (command)
+- Referenced jobs, plugins and log filters: none
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <executionEnabled>true</executionEnabled>
     <id>f82c54ed-8a58-4e35-ab30-4e92d9169794</id>
     <loglevel>INFO</loglevel>

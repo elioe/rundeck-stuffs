@@ -1,6 +1,47 @@
 - name: "S3 copy file"
   group: "File_Transfer"
-  description: "Copies a local file from the node to two S3 buckets with the AWS CLI S3 cp node step."
+  description: |-
+    Copies `/tmp/report.html` from the node to two S3 buckets with the AWS CLI S3 cp step.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | S3 copy file |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Uploads the same local file to `s3://my-bucket` and `s3://my-other-bucket`<br>- Uses an access key ID set in the step and the secret key from Key Storage<br>- Not recursive, no dry run, no delete |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Rundeck Enterprise / Runbook Automation AWS plugins (AWS CLI S3 steps) and the AWS CLI on the node
+    - Replace `CHANGE_ME_ACCESS_KEY_ID` and store the secret key at `keys/aws/secret_access_key`
+    - `/tmp/report.html` on the node and write permission on both buckets
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - Amazon S3 (`us-east-2` for the second copy)
+
+    **Steps**
+
+    - AWS S3 cp: `/tmp/report.html` to `s3://my-bucket`
+    - AWS S3 cp: `/tmp/report.html` to `s3://my-other-bucket` (region `us-east-2`)
+
+    **Technical Details**
+
+    - Step Types: two node steps (`aws-cli-s3-cp-step`)
+    - Plugins: aws-cli-s3-cp-step; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: fe5a84ce-4b62-4d38-8853-9fe182df0bc3
   loglevel: INFO
   executionEnabled: true

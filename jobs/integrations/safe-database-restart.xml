@@ -6,7 +6,60 @@
       </options>
     </context>
     <defaultTab>nodes</defaultTab>
-    <description>MariaDB remediation runbook with PagerDuty: checks the service, fetches the incident and adds notes, restarts only if the service is not active, waits for port 3306, validates with a SQL query and resolves the incident.</description>
+    <description><![CDATA[MariaDB remediation runbook: checks the service, restarts it only if needed, validates with SQL and resolves the PagerDuty incident.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | safeDatabaseRestart |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Runs on node `dbhost`; reads `service mariadb status` and captures the `Active:` state<br>- With an incident ID, fetches the PagerDuty incident and notes the start of remediation<br>- Restarts MariaDB only when it is not `active`, and notes the restart<br>- Waits for port 3306, runs a SQL sanity check, notes the result and resolves the incident<br>- Safe-by-default: no restart when the service is healthy, no PagerDuty calls without an incident ID |
+
+**Author**: Keith Hudgins ([khudgins/rundeckplayground](https://github.com/khudgins/rundeckplayground))
+
+---
+
+**Job Prerequisites**
+
+- Rundeck Enterprise / Runbook Automation (ruleset strategy, PagerDuty steps), nixy wait-for and SQL Runner plugins
+- Node `dbhost` with MariaDB and passwordless `sudo service mariadb`
+- Key Storage: PagerDuty API key at `keys/pdapikey`, database password at `keys/dbpass`
+- Replace `oncall@example.com` with a PagerDuty user email
+
+**Options**
+
+| Name | Description | Required | Secure | Default | Notes |
+|------|-------------|----------|--------|---------|-------|
+| pd_incident_id | PagerDuty incident ID | false | false | None | Empty: PagerDuty steps are skipped |
+
+**External Endpoints**
+
+- PagerDuty REST API (get incident, notes, resolve)
+- MariaDB on `db.example.local`
+
+**Steps**
+
+- `sudo service mariadb status`; key-value-data captures the active state
+- Export it as `export.status`; print status and incident ID
+- PagerDuty: get the incident
+- PagerDuty note: remediation starting (with incident ID)
+- `sudo service mariadb restart` (only if not active)
+- PagerDuty note: service restarted (only if restarted and with incident ID)
+- Wait for port 3306 on localhost (10 tries, every 5 s)
+- SQL Runner: `select 1 from jimmy;`
+- PagerDuty note: sanity checks passed; resolve the incident (with incident ID)
+
+**Technical Details**
+
+- Language: shell commands, SQL
+- Step Types: node steps (commands, nixy-waitfor-port-open, SQL Runner) and workflow steps (export-var, PagerDuty steps)
+- Workflow strategy: ruleset (`[6,7] unless:export.status==active`, `[5,7,10,11] unless:!option.pd_incident_id`)
+- Log filters: key-value-data-multilines; plugins: export-var, pagerduty-get-incident, pd-note-step, pd-update-incident-step, nixy-waitfor-port-open, SQL Runner
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <dispatch>
       <excludePrecedence>true</excludePrecedence>
       <keepgoing>false</keepgoing>

@@ -1,7 +1,46 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Sample target job (echo JOB2), same as site-execution-job1.</description>
+    <description><![CDATA[Sample target job for multi-site execution: prints JOB2 on all nodes and allows concurrent runs.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | Job2 |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Same as `Job1`, printing `JOB2`<br>- Gives `MainJob` a second job to choose from |
+
+**Author**: g3nsvrv ([g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts))
+
+---
+
+**Job Prerequisites**
+
+- Imported on each remote Rundeck server used by `MainJob`
+
+**Options**
+
+None
+
+**External Endpoints**
+
+None
+
+**Steps**
+
+- Run `echo JOB2`
+
+**Technical Details**
+
+- Language: shell command
+- Step Types: one node step (command)
+- Node filter `.`, 1 thread; multiple executions enabled
+- Referenced jobs, plugins and log filters: none
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <dispatch>
       <excludePrecedence>true</excludePrecedence>
       <keepgoing>false</keepgoing>

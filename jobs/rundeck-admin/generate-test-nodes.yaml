@@ -1,6 +1,49 @@
 - name: "Generate test nodes"
   group: "Nodes"
-  description: "Python script that writes a YAML resource file with node_num × 3 fake Windows nodes tagged <project>_test, <project>_dev and <project>_env, to load-test node filters and the node list."
+  description: |-
+    Writes a YAML resource file with fake Windows nodes for the current project, to load-test node filters and the node list.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Generate test nodes |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Creates `/var/lib/rundeck/generated-nodes/<project>.yaml`<br>- Adds `node_num` × 3 nodes (`target_test_N`, `target_dev_N`, `target_env_N`) tagged `<project>_test`, `_dev` and `_env`<br>- Hostnames are placeholders, so the nodes are only for UI, filter and ACL tests<br>- Point a file resource model source at the generated file |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Python 2 on the node (the script uses `print count`); see `scripts/nodes/generate-resource-yaml.py` for a Python 3 version
+    - Write access to `/var/lib/rundeck/generated-nodes/`
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | node_num | Nodes per tag | false | false | 10 | |
+
+    **External Endpoints**
+
+    None
+
+    **Steps**
+
+    - Python inline script: create the folder if needed and append the node entries to the project file
+
+    **Technical Details**
+
+    - Language: Python 2
+    - Step Types: one node step (inline script, `python` interpreter)
+    - Note: the file is opened in append mode, so running it twice duplicates node names
+    - Referenced jobs, plugins and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: a3e9a7a5-837e-4a01-86d5-5c7d358a43f2
   loglevel: INFO
   executionEnabled: true

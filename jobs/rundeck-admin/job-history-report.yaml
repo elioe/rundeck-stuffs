@@ -1,6 +1,50 @@
 - name: "Job history report"
   group: "Reports"
-  description: "Builds a Markdown table of the project's job executions that match a status (default succeeded) in a time window (default 15d), with links to each execution and the first characters of its log. Uses the rd CLI and renders the table in the execution output."
+  description: |-
+    Builds a Markdown table of the project's job executions by status and age, with links and the start of each log.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Job history report |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Uses the `rd` CLI to query job executions of the current project with a status (default `succeeded`) in a time window (default `15d`)<br>- For each execution, follows its log and keeps the first N characters<br>- Prints a GitHub-style Markdown table: execution ID (linked), job, status, start, end, log excerpt<br>- Rendered as Markdown in the execution log |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - The `rd` CLI on the node
+    - Credentials for `rd`: the script sets `admin`/`admin`; change them or use a token
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | status | Status filter for executions | true | false | succeeded | |
+    | recent | Get executions newer than specified time | true | false | 15d | Units h, n, s, d, w, m, y |
+    | logs_width | Number of characters to show for log messages | true | false | 50 | |
+
+    **External Endpoints**
+
+    - Rundeck API (through `rd`) at `${job.serverUrl}`
+
+    **Steps**
+
+    - Bash inline script (argument `${job.project}`): query executions, read each log, print the Markdown report
+
+    **Technical Details**
+
+    - Language: Bash, rd CLI
+    - Step Types: one node step (inline script)
+    - Log filters: render-datatype (Markdown); referenced jobs and plugins: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 3288a532-b1f5-4e1e-a9e3-1d2a278e828d
   loglevel: INFO
   executionEnabled: true

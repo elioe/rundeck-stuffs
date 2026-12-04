@@ -1,6 +1,44 @@
 - name: "Refresh node sources"
   group: "Nodes"
-  description: "Forces the project's node sources (for example the AWS EC2 resource model) to refresh, waiting up to 60 s."
+  description: |-
+    Forces the project's node sources (for example the AWS EC2 model) to refresh, waiting up to 60 seconds.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Refresh node sources |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Runs the Refresh Project Nodes workflow step<br>- Useful before a job that needs newly created instances, or after changing tags in the cloud |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Rundeck Enterprise / Runbook Automation (source refresh step)
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - Whatever node sources the project uses (for example the AWS EC2 API)
+
+    **Steps**
+
+    - Refresh node sources, sleep 60 s
+
+    **Technical Details**
+
+    - Step Types: one workflow step (`source-refresh-plugin`)
+    - Plugins: source-refresh-plugin; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 151f73d9-8e62-4565-874a-cf533da97a09
   loglevel: INFO
   executionEnabled: true

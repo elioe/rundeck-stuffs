@@ -1,13 +1,56 @@
 - name: "Migrate selected projects to another server"
   group: "Project_Migration"
   description: |-
-    Exports the selected projects from a source Rundeck server (API v24) without executions
-    and imports each one into a target server (API v40), creating the project first.
-    Written for 2.x/3.0.x → 3.4.x upgrades.
+    Migrates selected projects (without executions) from a source Rundeck server to a target server, keeping job UUIDs.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
 
-    Requirements:
-    - A temporary folder where the rundeck user can write (it must not exist yet)
-    - API tokens for both servers in Key Storage
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Migrate selected projects to another server |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Exports each selected project from the source (API v24) with jobs, configuration, readmes, ACLs and SCM settings, without executions<br>- Creates the project on the target (or reuses it if it already exists) and imports the archive (API v40) keeping job UUIDs<br>- Fails if any project fails, and removes the temporary folder only on success<br>- Written for 2.x/3.0.x → 3.4.x upgrades |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - `curl` on the node
+    - API tokens for both servers in Key Storage: `keys/rundeck/source_token`, `keys/rundeck/target_token`
+    - A temporary folder that does not exist yet
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | source_url | Source Rundeck URL | true | false | http://rundeck-old.example.com:4440 | |
+    | source_token | Source API token | true | true | Key Storage `keys/rundeck/source_token` | Exposed to the script |
+    | target_url | Target Rundeck URL | true | false | http://rundeck-new.example.com:4440 | |
+    | target_token | Target API token | true | true | Key Storage `keys/rundeck/target_token` | Exposed to the script |
+    | project_list | Projects to migrate, comma separated | true | false | None | Multi-valued, delimiter `,` |
+    | tmp_folder | Temporary folder | true | false | /tmp/exported-projects | |
+
+    **External Endpoints**
+
+    - Source Rundeck API: `GET /api/24/project/{p}/export`
+    - Target Rundeck API: `POST /api/40/projects`, `PUT /api/40/project/{p}/import`
+
+    **Steps**
+
+    - Bash inline script: for each project, export, create on target (201 created / 409 exists), import
+    - Remove the temporary folder
+
+    **Technical Details**
+
+    - Language: Bash, curl
+    - Step Types: two node steps (inline script, command)
+    - Referenced jobs, plugins and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: eb81739d-9f83-4116-886f-8fd5d5435f8f
   loglevel: INFO
   executionEnabled: true

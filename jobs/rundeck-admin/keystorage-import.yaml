@@ -1,6 +1,52 @@
 - name: "Key Storage import"
   group: "Key_Migration"
-  description: "Reads the file written by Key Storage export and creates each password in this server's Key Storage through the API."
+  description: |-
+    Reads the Key Storage export file and creates each password on this server through the API.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Key Storage import |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Reads `path:value` lines written by `Key Storage export`<br>- Creates each entry as a password in Key Storage (`POST /storage/<path>`)<br>- Skips entries with an empty value |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - The export file on the node, and `curl`
+    - An API token allowed to create keys
+    - Delete the import file after use
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | rd-token | Rundeck API token | true | true | None | Exposed to the script |
+    | sudo | sudo/su invocation string | false | false | None | Used as script interpreter |
+    | import-filepath | File to import items | true | false | /tmp/keystorage.export | |
+
+    **External Endpoints**
+
+    - Rundeck API v36: `POST /storage/{path}`
+
+    **Steps**
+
+    - Bash inline script: for each line, upload the value as a password
+
+    **Technical Details**
+
+    - Language: Bash, curl
+    - Step Types: one node step (inline script)
+    - Note: values containing `:` or spaces are not handled by the line parsing
+    - Referenced jobs, plugins and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: e1dcd6a5-d693-4ea8-aee0-2c6be6279215
   loglevel: INFO
   executionEnabled: true

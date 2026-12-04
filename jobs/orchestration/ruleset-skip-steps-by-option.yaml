@@ -1,6 +1,51 @@
 - name: "Ruleset: skip steps by option"
   group: "Ruleset"
-  description: "Ruleset workflow with seven steps where steps 2-4 only run when the env option is not QA; the rest always run in order."
+  description: |-
+    Ruleset that skips steps 2–4 when the environment option is QA and runs the rest in order.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Ruleset: skip steps by option |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Seven echo steps chained with `run-after`<br>- Steps 2, 3 and 4 have `if:option.env!=QA`, so they are skipped for QA<br>- Shows how to make part of a runbook environment-specific |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Rundeck Enterprise / Runbook Automation (ruleset strategy)
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | env | Environment | true | false | DEV | Marked enforced but has no value list; add the allowed environments |
+
+    **External Endpoints**
+
+    None
+
+    **Steps**
+
+    - Step 1 (always)
+    - Steps 2–4 (only when `env` is not QA)
+    - Steps 5–7 (in order after the previous step)
+
+    **Technical Details**
+
+    - Language: shell commands
+    - Step Types: seven node steps (commands)
+    - Workflow strategy: ruleset
+    - Note: step 5 runs `after:4`, so for QA it may wait on a skipped step; test the behavior in your version
+    - Referenced jobs, plugins and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 6fd04eea-d1c0-4f43-8b06-4bb6072e0f2a
   loglevel: DEBUG
   executionEnabled: true

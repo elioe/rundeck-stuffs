@@ -1,6 +1,45 @@
 - name: "VMware: edit VM settings"
   group: "VMware"
-  description: "Reconfigures a VM (CPU, memory and other settings) with the VMware reconfigure step."
+  description: |-
+    Reconfigures the CPU, memory and network of the VM "VM1" with the VMware reconfigure step.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | VMware: edit VM settings |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Sets `VM1` in `ha-datacenter` to 1 vCPU and 1024 MB RAM on `VM Network`<br>- Example of changing VM hardware from a job |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - VMware plugin; ESXi/vCenter at `https://esxi.example.local`, password at `keys/vmware/esxi_password`
+    - The VM may need to be powered off for some changes
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - VMware ESXi / vCenter API
+
+    **Steps**
+
+    - VMware VM reconfigure: `VM1`
+
+    **Technical Details**
+
+    - Step Types: one workflow step (`vmware-vm-reconfig`)
+    - Plugins: VMware; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 10406e44-e623-4df1-927e-2d72a79428dc
   loglevel: INFO
   executionEnabled: true

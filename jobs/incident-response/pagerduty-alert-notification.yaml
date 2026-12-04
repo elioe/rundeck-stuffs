@@ -1,6 +1,49 @@
 - name: PagerDuty_Alert
   group: PD_Notifications
-  description: "Sends a PagerDuty event (trigger, severity critical, dedupe key Platform) through a job notification, with the integration key read from Key Storage. Used to simulate an incident."
+  description: |-
+    Sends a critical PagerDuty event through a job notification, to simulate a platform incident.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | PagerDuty_Alert |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - The workflow only runs `true`; the work is done by the notifications<br>- On success and on failure, the PagerDuty notification sends a `trigger` event with severity `critical`, dedupe key `Platform` and summary `Error detected in Platform`<br>- The integration key comes from Key Storage<br>- Used to open a test incident that starts the diagnostics and repair runbooks in this category |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - PagerDuty notification plugin (Rundeck Enterprise / Runbook Automation)
+    - A PagerDuty Events API v2 integration key in Key Storage at `keys/pd/integration_key`
+
+    **Options**
+
+    | Name | Description | Required | Secure | Default | Notes |
+    |------|-------------|----------|--------|---------|-------|
+    | pd_integration_key | PagerDuty integration (routing) key | false | true | Key Storage `keys/pd/integration_key` | Hidden; used by the notification |
+
+    **External Endpoints**
+
+    - PagerDuty Events API
+
+    **Steps**
+
+    - Run `true`
+
+    **Technical Details**
+
+    - Language: shell command
+    - Step Types: one node step (command)
+    - Notifications: PagerDutyEventNotification on success and on failure
+    - Plugins: PagerDutyEventNotification; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: da666eb0-7f74-4af3-813a-d6c7a2b84612
   loglevel: INFO
   executionEnabled: true

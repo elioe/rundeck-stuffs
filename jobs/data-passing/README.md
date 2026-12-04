@@ -17,54 +17,54 @@ Capturing output with log filters, `data.*` / `export.*` variables, and passing 
 
 ## `capture-external-ip.xml`
 
-Gets the public IPv4 with `curl ifconfig.co`, captures it as `data.MYIPV4` (key-value-data log filter), reuses it in an inline script (`@data.MYIPV4@`) with a progress badge, and ends with an `echo`.
+Gets the node's public IPv4 from ifconfig.co, captures it as job data and reuses it in a later script step.
 
 > **Note:** Original job name: `Test job`.
 
 ## `variable-demo-child.xml`
 
-Child job of VariableDemo: prints the `hostname` option, generates `data.newvar=foo` with the `RUNDECK:DATA:` pattern and exports it as `export.newvar` for the parent job.
+Child of VariableDemo: prints the hostname it receives, generates `data.newvar` and exports it back to the parent.
 
 > **Note:** Uses `${option.hostname}` but does not declare the option.
 
 ## `variable-demo.xml`
 
-Parent job: captures the node hostname as data, uses it in a script, exports it (`export.hostname`), passes it to the child job VariableDemoChild as `-hostname`, then prints `export.newvar`, the value returned by the child.
+Parent job: captures the node hostname, passes it to VariableDemoChild and prints the value the child exports back.
 
 > **Note:** Depends on `variable-demo-child.xml` (referenced by UUID); import both into the same project.
 
 ## `child-job.yaml`
 
-Child job that prints the `nombre` option it receives from `Job reference with imported options`.
+Child job that prints the `nombre` option it receives from a parent job with imported options.
 
 ## `export-var-in-email-subject.yaml`
 
-Captures a script's output line, exports it with `export-var`, and uses `${export.message}` in the subject of the success email, so the notification carries data produced by the job.
+Builds a message from an option, exports it and uses it in the subject of the success email.
 
 > **Note:** Requires SMTP settings.
 
 ## `file-upload-option.yaml`
 
-Shows every way to read a **file option**: `$RD_OPTION_UPLOAD`, `$RD_FILE_UPLOAD`, and the `@file.upload@`, `@file.upload.fileName@` and `@file.upload.sha@` script tokens.
+Shows every way to read a file-type option: environment variables, `@file.*@` tokens and `${file.*}` references.
 
 ## `grails-url-api-call.yaml`
 
-Reads `grails.serverURL` from `rundeck-config.properties`, exports it as `export.grail`, and uses it to call the API (`/executions/running`) with a token from a secure option.
+Reads the server URL from rundeck-config.properties and calls the API with a Key Storage token.
 
 > **Note:** Adjust the path to `rundeck-config.properties` to your installation.
 
 ## `job-reference-import-options.yaml`
 
-Prints the `nombre` option, then calls `child-job` as a node step with **import options**, so the child receives the same option value without passing arguments.
+Prints an option and calls child-job as a node step with imported options, so the child gets the same value.
 
 > **Note:** Import `child-job.yaml` into the same project.
 
 ## `key-value-capture-disk-usage.yaml`
 
-Runs `df -h` and captures the line of one mount point (`/loop4`) with a key-value log filter, then prints it as `${data./loop4}`. Shows how to turn a command's output into job data.
+Runs `df -h` and captures the line of one mount point as job data with a key-value log filter.
 
 > **Note:** Change the regex to the mount point you need.
 
 ## `key-value-capture-listening-port.yaml`
 
-Runs `netstat -tl | grep 9000` and captures the listening socket with a key-value log filter (`data.LISTEN`).
+Checks whether port 9000 is listening and captures the netstat line as job data.

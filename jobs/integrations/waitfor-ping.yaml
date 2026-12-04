@@ -1,6 +1,48 @@
 - name: "Wait for host (ping)"
   group: "Notifications"
-  description: "Lists the working directory, then pings a host from the node until it answers (every 5 s, up to 3 tries) with the WaitFor plugin's ping step."
+  description: |-
+    Lists the working directory, then pings a host from each node until it answers, with the nixy wait-for-ping step.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Wait for host (ping) |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Runs `ls -lrt` on the nodes tagged `linux`<br>- Pings `192.0.2.10` every 5 seconds, up to 3 times, and fails if it never answers<br>- Pattern for waiting on a host (for example after a reboot) before continuing |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - nixy wait-for plugins
+    - Nodes tagged `linux` with `ping` available; replace `192.0.2.10`
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - The pinged host
+
+    **Steps**
+
+    - Run `ls -lrt`
+    - Wait for ping: `192.0.2.10`, interval 5 s, 3 tries
+
+    **Technical Details**
+
+    - Language: shell command
+    - Step Types: two node steps (command, `nixy-waitfor-ping`)
+    - Node filter `tags: linux`, 1 thread
+    - Plugins: nixy-waitfor-ping; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 0e680f10-b373-4d2a-83c2-ec1d435ef737
   loglevel: INFO
   executionEnabled: true

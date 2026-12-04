@@ -1,6 +1,46 @@
 - name: "VMware: power on VM"
   group: "VMware"
-  description: "Powers on the VMs that match the node filter with the VMware power-operations node step."
+  description: |-
+    Powers on the VMs that match the node filter (VM2) with the VMware power-operations node step.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | VMware: power on VM |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Targets node `VM2`<br>- Sends a power-on operation to vCenter/ESXi for each matching VM |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - VMware plugin; nodes that represent the VMs
+    - ESXi/vCenter at `https://esxi.example.local`, password at `keys/vmware/esxi_password`
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - VMware ESXi / vCenter API
+
+    **Steps**
+
+    - VMware power operation: `poweron`
+
+    **Technical Details**
+
+    - Step Types: one node step (`vmware-vm-powerops`)
+    - Node filter `name: VM2`, 1 thread
+    - Plugins: VMware; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: d756b19d-f75d-4a58-97a3-2a4561e4ec84
   loglevel: INFO
   executionEnabled: true

@@ -1,6 +1,46 @@
 - name: "SQL Runner query (SQL Server)"
   group: "SQL"
-  description: "Runs a query against Microsoft SQL Server with the SQL Runner step (here: counting rows of Rundeck's execution table)."
+  description: |-
+    Counts the rows of the Rundeck `execution` table in SQL Server with the SQL Runner step.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | SQL Runner query (SQL Server) |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Connects to `mssql.example.local:1433`, database `rundeck`, as `sa`<br>- Runs `select count(*) from execution;` without committing<br>- Quick check of a Rundeck database hosted on SQL Server |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - SQL Runner plugin and the Microsoft JDBC driver on the Rundeck server
+    - Password at `keys/db/mssql_password`
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - SQL Server `mssql.example.local:1433`
+
+    **Steps**
+
+    - SQL Runner: `select count(*) from execution;`
+
+    **Technical Details**
+
+    - Language: SQL (T-SQL)
+    - Step Types: one node step (`SQLRunnerNodeStepPlugin`)
+    - Plugins: SQL Runner; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 61a8e3be-69df-4a25-b2be-abeff73fa631
   loglevel: INFO
   executionEnabled: true

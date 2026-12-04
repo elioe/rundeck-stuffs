@@ -1,7 +1,45 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Runs hostname. Identical to Job1 except for the UUID.</description>
+    <description><![CDATA[Runs `hostname`; a filler job (twin of Job1) for import and job-reference tests.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | Job2 |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Prints the host name of the node it runs on<br>- Identical to `Job1` except for its UUID |
+
+**Author**: g3nsvrv ([g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts))
+
+---
+
+**Job Prerequisites**
+
+- A Rundeck project; with no node filter it runs on the server node
+
+**Options**
+
+None
+
+**External Endpoints**
+
+None
+
+**Steps**
+
+- Run `hostname`
+
+**Technical Details**
+
+- Language: shell command
+- Step Types: one node step (command)
+- Referenced jobs, plugins and log filters: none
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <executionEnabled>true</executionEnabled>
     <id>3f166621-ef46-48b8-b985-0e37b4533ab1</id>
     <loglevel>INFO</loglevel>

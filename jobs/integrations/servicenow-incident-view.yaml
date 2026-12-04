@@ -1,6 +1,45 @@
 - name: "ServiceNow: view incident"
   group: "ServiceNow"
-  description: "Reads a ServiceNow incident by number with the Enterprise ServiceNow *Incident View* step."
+  description: |-
+    Shows ServiceNow incident INC0010002 with the ServiceNow incident view step.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | ServiceNow: view incident |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Reads one incident from ServiceNow and prints its details<br>- Smoke test for the ServiceNow integration |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - ServiceNow plugin (Rundeck Enterprise / Runbook Automation) configured with the instance URL and credentials
+    - An incident `INC0010002` (change the number)
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - ServiceNow REST API
+
+    **Steps**
+
+    - ServiceNow Incident View: `INC0010002`
+
+    **Technical Details**
+
+    - Step Types: one workflow step (`Service-Now-Incident-View`)
+    - Plugins: ServiceNow; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 4e882e74-b7fa-4905-a5c9-bb7dfd228676
   loglevel: INFO
   executionEnabled: true

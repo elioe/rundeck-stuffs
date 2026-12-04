@@ -1,6 +1,47 @@
 - name: "Ansible module (ping)"
   group: "Ansible"
-  description: "Runs a single Ansible module (ping) with the Ansible Module workflow step."
+  description: |-
+    Runs the Ansible `ping` module against the job's Linux nodes.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Ansible module (ping) |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Uses the Ansible module workflow step with module `ping`<br>- Targets the nodes selected by the job filter `tags: linux`, through Ansible's own SSH connection<br>- Checks Ansible connectivity and Python on the nodes |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Ansible plugin and Ansible on the Rundeck server, config in `/etc/ansible`
+    - SSH access from the Rundeck server to the nodes as Ansible expects
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    - The Linux nodes, over SSH (Ansible)
+
+    **Steps**
+
+    - Ansible module `ping` on the job's nodes
+
+    **Technical Details**
+
+    - Language: Ansible module
+    - Step Types: one workflow step (`AnsibleModuleWorkflowStep`)
+    - Node filter `tags: linux`
+    - Plugins: Ansible; referenced jobs and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 0d358d9d-cac0-418d-b416-e37f74c7f859
   loglevel: INFO
   executionEnabled: true

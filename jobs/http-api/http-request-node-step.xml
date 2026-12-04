@@ -7,7 +7,56 @@
       </options>
     </context>
     <defaultTab>output</defaultTab>
-    <description>Chains HTTP calls: stores originUrl as data with a node script, GETs /json (httpbin), maps .slideshow into variables with json-mapper and POSTs to targetUrl/post with a body built from them. Sends email on success or failure.</description>
+    <description><![CDATA[Chains HTTP calls: captures a URL as node data, GETs JSON, maps fields with json-mapper and POSTs a body built from them.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | HttpRequest_NodeStep |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - A node script prints `OriginURL=<originUrl>`, captured by a key-value-data filter<br>- Because it is a node step, the value is referenced with a node suffix: `${data.OriginURL@node01.rundeck.local}`<br>- GETs `<originUrl>/json` (httpbin) and maps `.slideshow` and its keys into data variables with two json-mapper filters<br>- POSTs a JSON body built from those variables to `<targetUrl>/post`<br>- Emails the result on success and on failure |
+
+**Author**: g3nsvrv ([g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts))
+
+---
+
+**Job Prerequisites**
+
+- HTTP Request step plugin (`edu.ohio.ais.rundeck.HttpWorkflowStepPlugin`) and the json-mapper log filter plugin
+- A node named `node01.rundeck.local` (used in the node-scoped data reference); adjust it to your node
+- SMTP configured on the server; replace `example@email.local`
+
+**Options**
+
+| Name | Description | Required | Secure | Default | Notes |
+|------|-------------|----------|--------|---------|-------|
+| originUrl | Base URL to read JSON from | false | false | http://httpbin.org | |
+| targetUrl | Base URL to POST to | false | false | http://httpbin.org | |
+
+**External Endpoints**
+
+- `GET <originUrl>/json`
+- `POST <targetUrl>/post`
+- SMTP server for notifications
+
+**Steps**
+
+- Bash inline script: print `OriginURL=<originUrl>`; the key-value-data filter stores it
+- Log Data step: print all captured data
+- HTTP GET `<OriginURL>/json`; json-mapper stores `.slideshow` keys (`keys.*`) and fields (`data.*`)
+- HTTP POST to `<targetUrl>/post` with a JSON body pairing the keys with author, date and title
+
+**Technical Details**
+
+- Language: Bash inline script; HTTP via plugin
+- Step Types: one node step (inline script) and three workflow steps (log-data-step, two HTTP requests)
+- Notifications: email on success and on failure, subject `${execution.status} / ${job.name}`
+- Log filters: key-value-data, json-mapper; plugins: HttpWorkflowStepPlugin, log-data-step
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <executionEnabled>true</executionEnabled>
     <group>ApiCalls</group>
     <id>38636d83-97eb-40dc-b4c2-e521bc122acb</id>

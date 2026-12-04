@@ -1,7 +1,47 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>Runs hostname -a (host aliases) on node dbhost. Rundeck group: nodeactions.</description>
+    <description><![CDATA[Runs `hostname -a` on the node named dbhost to list its host aliases.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | GetHostname |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Targets a single node, `dbhost`, through the node filter `name: dbhost`<br>- Prints the host's alias names with `hostname -a`<br>- Kept in the `nodeactions` group as an example of a node-scoped action |
+
+**Author**: Keith Hudgins ([khudgins/rundeckplayground](https://github.com/khudgins/rundeckplayground))
+
+---
+
+**Job Prerequisites**
+
+- A node named `dbhost` in the project's resource model
+- SSH (or another node executor) access to that node
+
+**Options**
+
+None
+
+**External Endpoints**
+
+- The `dbhost` node, through the project's node executor
+
+**Steps**
+
+- Run `hostname -a` on `dbhost`
+
+**Technical Details**
+
+- Language: shell command
+- Step Types: one node step (command)
+- Node dispatch: 1 thread, ascending rank order, nodes selected by default, fails if no node matches
+- Referenced jobs, plugins and log filters: none
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <dispatch>
       <excludePrecedence>true</excludePrecedence>
       <keepgoing>false</keepgoing>

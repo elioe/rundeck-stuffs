@@ -1,6 +1,46 @@
 - name: job1
   group: "Wait_For_Job"
-  description: "Target job for Wait for job: prints a message."
+  description: |-
+    Target job for "Wait for job": prints a test message every minute.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | job1 |
+    | Can be executed | true |
+    | Can be scheduled | true (every minute, cron `0 0/1 * 1/1 * ? *`) |
+    | Description | - Prints `this is a test` every minute<br>- Multiple executions allowed<br>- Provides the executions that `Wait for job` watches |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Same project and group (`Wait_For_Job`) as `Wait for job`
+    - Disable the schedule when not testing: it runs every minute
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    None
+
+    **Steps**
+
+    - Run `echo this is a test`
+
+    **Technical Details**
+
+    - Language: shell command
+    - Step Types: one node step (command)
+    - Referenced jobs, plugins and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 41f92e17-c6e5-4d76-be1a-b3df4e608974
   loglevel: INFO
   executionEnabled: true

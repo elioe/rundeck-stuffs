@@ -1,5 +1,46 @@
 - name: "Every 5 minutes"
-  description: "Runs every 5 minutes (cron 0 0/5 * 1/1 * ? *) on the Linux nodes."
+  description: |-
+    Prints a test message every 5 minutes on the Linux nodes, as a minimal scheduled job.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Every 5 minutes |
+    | Can be executed | true |
+    | Can be scheduled | true (every 5 minutes, cron `0 0/5 * 1/1 * ? *`) |
+    | Description | - Minimal scheduled Automation Job used to test the scheduler, cluster schedule ownership and imports of scheduled jobs<br>- Runs one `echo` on the nodes tagged `linux` |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - Nodes tagged `linux`
+    - Scheduling enabled on the server and project
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    None
+
+    **Steps**
+
+    - Run `echo " Hello + Test Importing"`
+
+    **Technical Details**
+
+    - Language: shell command
+    - Step Types: one node step (command)
+    - Node filter `tags: linux`, 1 thread
+    - Referenced jobs, plugins and log filters: none
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 1bfb2ea4-2768-4328-8fc4-9a35c8fb2247
   loglevel: INFO
   executionEnabled: true

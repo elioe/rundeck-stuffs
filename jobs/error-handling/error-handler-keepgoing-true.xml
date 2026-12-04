@@ -1,7 +1,47 @@
 <joblist>
   <job>
     <defaultTab>nodes</defaultTab>
-    <description>With keepgoing=true: step 1 fails (exit 1), the error handler runs and the workflow continues to step 2. Used to reproduce a suspected error-handler bug.</description>
+    <description><![CDATA[Error handler with keepgoing=true: step 1 fails, its handler runs and the workflow continues to step 2.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | BugJob |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Step 1 fails on purpose (`exit 1`) and its error handler prints `ErrorHandler`<br>- With keepgoing=true the workflow continues and step 2 prints `Running Step 2`<br>- Built to reproduce a suspected error-handler bug; compare with `NormalJobBehaviour` |
+
+**Author**: g3nsvrv ([g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts))
+
+---
+
+**Job Prerequisites**
+
+- None beyond a Rundeck project
+
+**Options**
+
+None
+
+**External Endpoints**
+
+None
+
+**Steps**
+
+- Run `exit 1` (error handler: `echo ErrorHandler`)
+- Run `echo Running Step 2`
+
+**Technical Details**
+
+- Language: shell commands
+- Step Types: two node steps (commands) with a command error handler
+- Workflow: node-first, keepgoing=true
+- Referenced jobs, plugins and log filters: none
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <executionEnabled>true</executionEnabled>
     <group>ErrorHandlerBug</group>
     <id>a3270aae-9c11-4ca3-9e01-1dc706fafc97</id>

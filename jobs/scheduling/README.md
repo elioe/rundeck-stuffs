@@ -11,20 +11,20 @@ Scheduling patterns that a plain Quartz cron expression cannot express.
 
 ## `conditional-cron-main-job.xml`
 
-Target job whose schedule is rewritten by `conditional-cron-updater`. Scheduled for the first Sunday of the month at 00:30; prints "It's working" and the date.
+Target job of the conditional-cron pattern: runs on the first Sunday of the month at 00:30 and prints the date.
 
 ## `conditional-cron-updater.xml`
 
-Runs on day 1 of each month at 00:00, downloads MainJob's definition via the API and rewrites its schedule: if day 1 is a Sunday, it moves it to day 8; otherwise to the first Sunday (`1#1`). Then re-imports the job with `dupeOption=update`. The result is "first Sunday of the month, unless it is day 1".
+On day 1 of each month, rewrites MainJob's schedule to the first Sunday, or to day 8 when day 1 is a Sunday.
 
 > **Note:** Points at the UUID of `conditional-cron-main-job.xml` (`5569276c-…`); import both into the same project.
 
 ## `every-5-minutes.yaml`
 
-Runs every 5 minutes (cron `0 0/5 * 1/1 * ? *`) on the Linux nodes.
+Prints a test message every 5 minutes on the Linux nodes, as a minimal scheduled job.
 
 ## `nightly-backup.yaml`
 
-Runs a backup script on every node (except an excluded list) every night at 00:05, in parallel, with a 12 h timeout, 2 retries, and an email on failure that includes the retry attempt.
+Runs the backup script on every node every night at 00:05, in parallel, with a timeout, retries and a failure email.
 
 > **Note:** Replace `/usr/local/sbin/backup.sh` with your backup command.

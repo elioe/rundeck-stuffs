@@ -1,7 +1,48 @@
 <joblist>
   <job>
     <defaultTab>output</defaultTab>
-    <description>GETs httpbin.org/json, converts .slideshow to CSV with json-mapper (@csv) and writes the header and row to $HOME/output.csv with CRLF line endings.</description>
+    <description><![CDATA[GETs JSON from httpbin, converts it to CSV with json-mapper and writes `$HOME/output.csv` with CRLF line endings.
+![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+**Information**
+
+| Field | Value |
+|-------|-------|
+| Job Name | JSONtoCSV |
+| Can be executed | true |
+| Can be scheduled | true (no schedule defined) |
+| Description | - Calls `http://httpbin.org/json` with the HTTP Request step<br>- Two json-mapper filters turn the `.slideshow` keys and values into CSV lines (`@csv`)<br>- A local script writes both lines to `$HOME/output.csv`, converting line endings to CRLF for spreadsheet tools<br>- Example of turning an API response into a file without writing a parser |
+
+**Author**: g3nsvrv ([g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts))
+
+---
+
+**Job Prerequisites**
+
+- HTTP Request step plugin, json-mapper log filter and the nixy local workflow step plugin
+- Internet access to `httpbin.org` from the Rundeck server
+
+**Options**
+
+None
+
+**External Endpoints**
+
+- `GET http://httpbin.org/json`
+
+**Steps**
+
+- HTTP GET `http://httpbin.org/json`; json-mapper stores `data.keys` and `data.data` as CSV
+- Local script: write both lines to a temporary file, convert to CRLF into `$HOME/output.csv`, remove the temporary file
+- Run `echo "File exported to $HOME/output.csv"`
+
+**Technical Details**
+
+- Language: Bash, awk; HTTP via plugin
+- Step Types: workflow steps (HTTP request, nixy local script) and one node step (command)
+- Log filters: json-mapper; plugins: HttpWorkflowStepPlugin, nixy-local-workflow-step
+
+**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.]]></description>
     <executionEnabled>true</executionEnabled>
     <group>ApiCalls</group>
     <id>79bcc68b-0f1e-41db-b85d-a20087163ff1</id>

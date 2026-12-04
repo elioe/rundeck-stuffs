@@ -14,40 +14,40 @@ Secure options, Key Storage and masking secrets in the execution log.
 
 ## `mask-passwords-api-call.yaml`
 
-Calls the Rundeck API with a token from a secure option inside a `set -x` script, and uses the global `mask-passwords` log filter to replace the token with `[SECURE]` in the output.
+Calls the Rundeck API with a secure token inside a `set -x` script while the mask-passwords filter hides the token.
 
 > **Note:** Shows that secure option values are masked even when the shell echoes the command line.
 
 ## `mask-passwords-secure-option.yaml`
 
-Echoes a secure option read from Key Storage; the `mask-passwords` log filter prints `[SECURE]` instead of the value.
+Echoes a secure Key Storage option; the mask-passwords filter prints [SECURE] instead of the value.
 
 ## `run-as-user-inline-script.xml`
 
-Runs an inline script on the Rundeck server node as another OS user and prints the RD_* environment, the option value and the effective user.
+Runs an inline script on the Rundeck server as another OS user and prints the RD_* environment and effective user.
 
 > **Note:** Part of the run-as-another-user example: the project uses the sudo local node executor and file copier, so local commands run as the user set in the node attributes. See `config-examples/projects/local-execution-as-user.properties`.
 
 ## `run-as-user-local-command-step.xml`
 
-Runs a local command as another user in the middle of a workflow dispatched to other nodes, with the Sudo Local Command workflow step.
+Runs a command on the Rundeck server as another user, from a workflow step, while the job targets other nodes.
 
 > **Note:** Part of the run-as-another-user example: the project uses the sudo local node executor and file copier, so local commands run as the user set in the node attributes. See `config-examples/projects/local-execution-as-user.properties`.
 
 ## `run-as-user-local-command.xml`
 
-Runs commands on the Rundeck server node (env, whoami) through the project's sudo local node executor, so they run as another OS user.
+Runs `env` and `whoami` on the Rundeck server through a sudo local node executor, so they run as another OS user.
 
 > **Note:** Part of the run-as-another-user example: the project uses the sudo local node executor and file copier, so local commands run as the user set in the node attributes. See `config-examples/projects/local-execution-as-user.properties`.
 
 ## `run-as-user-local-script-step.xml`
 
-Runs a local script as another user with the Sudo Local Script workflow step.
+Runs a script on the Rundeck server as another user with the Sudo Local Script workflow step.
 
 > **Note:** Part of the run-as-another-user example: the project uses the sudo local node executor and file copier, so local commands run as the user set in the node attributes. See `config-examples/projects/local-execution-as-user.properties`.
 
 ## `su-secondary-auth.yaml`
 
-Logs in over SSH with a password, then runs commands through `su - <user>`; Rundeck answers the su password prompt with a second secure option, as configured in the node (see config-examples/nodes/sudo-su-with-password-options.xml).
+Logs in over SSH with a password and runs commands through `su - appuser`, answering the su prompt from a secure option.
 
 > **Note:** The node must define sudo-command-enabled, sudo-command-pattern ^su$ and the password options.

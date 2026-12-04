@@ -1,6 +1,47 @@
 - name: Service Status
   group: Platform_Diagnostics
-  description: "Checks a service on every node with sudo service <name> status, where the service name comes from the node attribute service. Highlights running/not running in green/red and shows a progress badge per node."
+  description: |-
+    Checks the service named in each node's `service` attribute and highlights whether it is running.
+    ![](https://img.shields.io/badge/Claude-Documented-D97757)
+
+    **Information**
+
+    | Field | Value |
+    |-------|-------|
+    | Job Name | Service Status |
+    | Can be executed | true |
+    | Can be scheduled | true (no schedule defined) |
+    | Description | - Runs on all nodes except `rundeck-server`<br>- Calls `sudo service <service> status`, where `<service>` is the node's `service` attribute<br>- Prints `<service> is running on server <node>` or `is not running`, highlighted in green or red<br>- Shows a progress badge per node with a running service<br>- Reused by the diagnostics and repair runbooks |
+
+    **Author**: Elio Espinel
+
+    ---
+
+    **Job Prerequisites**
+
+    - A `service` attribute on each target node
+    - `sudo service` allowed without a password for the SSH user
+
+    **Options**
+
+    None
+
+    **External Endpoints**
+
+    None
+
+    **Steps**
+
+    - Inline script: check the service status and print whether it is running
+
+    **Technical Details**
+
+    - Language: shell (inline script)
+    - Step Types: one node step (inline script)
+    - Node filter `.*` excluding `name: rundeck-server`, 1 thread
+    - Log filters: highlight-output (green and red), progress-badges
+
+    **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.
   uuid: 7917bd9c-7418-4339-a4a4-00220ff516a7
   loglevel: INFO
   executionEnabled: true
