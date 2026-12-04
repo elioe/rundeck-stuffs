@@ -17,6 +17,7 @@ Managing Rundeck itself through its API/CLI: ACLs, projects, users, backups and 
 | [`keystorage-export.yaml`](keystorage-export.yaml) | Key Storage export | Own lab |
 | [`keystorage-import.yaml`](keystorage-import.yaml) | Key Storage import | Own lab |
 | [`keystorage-migrate.yaml`](keystorage-migrate.yaml) | Key Storage migrate to another server | Own lab |
+| [`project-migrate-between-servers.yaml`](project-migrate-between-servers.yaml) | Migrate selected projects to another server | Own lab |
 | [`purge-old-executions.yaml`](purge-old-executions.yaml) | Purge old executions | Own lab |
 | [`refresh-node-sources.yaml`](refresh-node-sources.yaml) | Refresh node sources | Own lab |
 
@@ -93,6 +94,12 @@ Reads the file written by Key Storage export and creates each password in this s
 Copies every password under a Key Storage path straight to another Rundeck server through both APIs, without writing the secrets to disk.
 
 > **Note:** Uses the Rundeck API (`@job.serverUrl@api/36`) and needs `jq`. It works by importing a temporary helper job with a secure option bound to each Key Storage path (the only way to read a password value), running it and deleting it afterwards. Passwords only; private/public keys are skipped. Needs API tokens for the source and destination servers.
+
+## `project-migrate-between-servers.yaml`
+
+Exports the selected projects from a source Rundeck server (API v24) without executions (jobs, configs, readmes, ACLs, SCM) and imports each one into a target server (API v40), creating the project first and keeping job UUIDs. Written for 2.x/3.0.x → 3.4.x upgrades.
+
+> **Note:** API tokens for both servers come from Key Storage. Fails if the temporary folder already exists; if a project fails, the job stops before the cleanup step so the archives stay in the folder for inspection.
 
 ## `purge-old-executions.yaml`
 

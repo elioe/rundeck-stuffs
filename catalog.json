@@ -361,6 +361,15 @@
   },
   {
     "category": "rundeck-admin",
+    "file": "jobs/rundeck-admin/project-migrate-between-servers.yaml",
+    "job": "Migrate selected projects to another server",
+    "description": "Exports the selected projects from a source Rundeck server (API v24) without executions (jobs, configs, readmes, ACLs, SCM) and imports each one into a target server (API v40), creating the project first and keeping job UUIDs. Written for 2.x/3.0.x → 3.4.x upgrades.",
+    "notes": "API tokens for both servers come from Key Storage. Fails if the temporary folder already exists; if a project fails, the job stops before the cleanup step so the archives stay in the folder for inspection.",
+    "source": "own",
+    "upstream": ""
+  },
+  {
+    "category": "rundeck-admin",
     "file": "jobs/rundeck-admin/purge-old-executions.yaml",
     "job": "Purge old executions",
     "description": "Scheduled on day 21 of each month at 21:00: deletes executions older than 18 months with the Delete Executions step (keeping job and ad-hoc filters off).",

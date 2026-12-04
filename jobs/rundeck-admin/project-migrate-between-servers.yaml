@@ -1,0 +1,105 @@
+- name: "Migrate selected projects to another server"
+  group: "Project_Migration"
+  description: |-
+    Exports the selected projects from a source Rundeck server (API v24) without executions
+    and imports each one into a target server (API v40), creating the project first.
+    Written for 2.x/3.0.x → 3.4.x upgrades.
+
+    Requirements:
+    - A temporary folder where the rundeck user can write (it must not exist yet)
+    - API tokens for both servers in Key Storage
+  uuid: eb81739d-9f83-4116-886f-8fd5d5435f8f
+  loglevel: INFO
+  executionEnabled: true
+  options:
+    - name: source_url
+      label: Source Rundeck URL
+      value: "http://rundeck-old.example.com:4440"
+      required: true
+    - name: source_token
+      label: Source Rundeck API token
+      storagePath: keys/rundeck/source_token
+      required: true
+      secure: true
+      valueExposed: true
+    - name: target_url
+      label: Target Rundeck URL
+      value: "http://rundeck-new.example.com:4440"
+      required: true
+    - name: target_token
+      label: Target Rundeck API token
+      storagePath: keys/rundeck/target_token
+      required: true
+      secure: true
+      valueExposed: true
+    - name: project_list
+      label: Projects to migrate
+      description: |-
+        Project names to migrate, comma separated.
+        e.g. Project1,Project2,Project3
+      required: true
+      multivalued: true
+      delimiter: ","
+    - name: tmp_folder
+      label: Temporary folder
+      value: /tmp/exported-projects
+      required: true
+  sequence:
+    keepgoing: false
+    strategy: node-first
+    commands:
+      - description: Export from source and import into target
+        script: |-
+          #!/bin/bash
+          set -euo pipefail
+
+          # Temporary folder where the project archives are saved
+          if [ -d "$RD_OPTION_TMP_FOLDER" ]; then
+              echo "Temporary directory already exists: $RD_OPTION_TMP_FOLDER"
+              exit 1
+          fi
+          mkdir -p "$RD_OPTION_TMP_FOLDER"
+
+          IFS=', ' read -r -a projects <<< "$RD_OPTION_PROJECT_LIST"
+
+          echo "Projects to migrate:"
+          printf '  %s\n' "${projects[@]}"
+          echo "----------------------"
+
+          failed=0
+          for p in "${projects[@]}"; do
+              archive="$RD_OPTION_TMP_FOLDER/$p.zip"
+
+              echo "Exporting $p from source"
+              curl --silent --show-error --fail \
+                -H "X-Rundeck-Auth-Token: $RD_OPTION_SOURCE_TOKEN" \
+                -H "Accept: application/zip" \
+                "$RD_OPTION_SOURCE_URL/api/24/project/$p/export?exportJobs=true&exportConfigs=true&exportReadmes=true&exportAcls=true&exportScm=true" \
+                --output "$archive"
+
+              echo "Creating $p on target"
+              code=$(curl --silent --output /dev/null --write-out '%{http_code}' -X POST \
+                -H "X-Rundeck-Auth-Token: $RD_OPTION_TARGET_TOKEN" \
+                -H "Content-Type: application/json" \
+                --data "{\"name\": \"$p\"}" \
+                "$RD_OPTION_TARGET_URL/api/40/projects")
+              case "$code" in
+                201) echo "  created" ;;
+                409) echo "  already exists, importing into it" ;;
+                *)   echo "  ERROR: HTTP $code"; failed=1; continue ;;
+              esac
+
+              echo "Importing $p into target"
+              curl --silent --show-error --fail -X PUT \
+                -H "X-Rundeck-Auth-Token: $RD_OPTION_TARGET_TOKEN" \
+                -H "Accept: application/json" \
+                -H "Content-Type: application/zip" \
+                --data-binary "@$archive" \
+                "$RD_OPTION_TARGET_URL/api/40/project/$p/import?jobUuidOption=preserve&importExecutions=false&importConfig=true&importACL=true&importScm=true&importNodesSources=true" \
+                || failed=1
+              echo
+              echo "----------------------"
+          done
+          exit $failed
+      - description: Remove temporary folder
+        exec: rm -rf ${option.tmp_folder}

@@ -11,7 +11,7 @@ Standalone scripts for Rundeck administration and lab work: API clients, bulk/lo
 | [`bulk/import-projects/`](bulk/import-projects/) | Bulk: project and job import: `importProjects.sh`, `removeProjects.sh`, `JobXXXX.yaml` |
 | [`bulk/load-test/`](bulk/load-test/) | Bulk: load test (own): `create-acls.sh`, `create-projects.sh`, `delete-projects.sh`, `delete-all-acls.sh` |
 | [`server-ops/`](server-ops/) | Server operations: `balancer.sh`, `rundeckd-aws`, `add-realm-users.sh`, `web-server-nodes.py` |
-| [`rundeck-cli/`](rundeck-cli/) | Rundeck CLI (own): `export-projects.sh` |
+| [`rundeck-cli/`](rundeck-cli/) | Rundeck CLI (own): `export-projects.sh`, `set-project-schedules.sh` |
 | [`nodes/`](nodes/) | Node resource models (own): `generate-resource-yaml.py` |
 | [`solaris/`](solaris/) | Legacy Solaris administration (own): `info-pre-post.sh`, `harden-solaris.sh`, `collect-crontabs.sh` |
 | [`vmware/`](vmware/) | VMware vCenter: `vcenter-api-test.sh`, `BulkCreateVMsvCenter.ps1` |
