@@ -1,0 +1,139 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | stop-ec2-instance-with-pagerduty-notification |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | This job automates the process of stopping AWS EC2 instances with integrated PagerDuty incident management. The job performs the following functions:\n- Stops a specified EC2 instance in the designated AWS region\n- Optionally sends notifications to PagerDuty incidents with customizable notes\n- Provides secure handling of AWS credentials and PagerDuty API tokens\n- Supports multiple AWS regions for global infrastructure management\n- Estimated duration: 2-5 minutes depending on instance shutdown time |\n| Last Modified Date | 2026-04-21T20:53:42Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- AWS credentials with EC2 stop permissions\n- Valid EC2 instance ID in running state\n- PagerDuty API token (if notifications enabled)\n- Valid PagerDuty incident ID (if notifications enabled)\n- Network connectivity to AWS and PagerDuty APIs\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| instance-id | EC2 Instance ID to stop (format: i-xxxxxxxxxxxxxxxxx) | true | false | - | Must be valid EC2 instance ID |\n| aws-region | AWS Region where the instance is located | true | false | us-east-1 | Select from predefined regions |\n| aws-access-key-id | AWS Access Key ID with EC2 stop permissions | true | true | - | Stored securely |\n| aws-secret-key-path | Path to AWS Secret Key stored in Rundeck key storage | true | true | - | Key storage path |\n| pagerduty-incident-id | PagerDuty Incident ID to add notification to | true | false | - | Required for notifications |\n| pagerduty-api-token | PagerDuty API Token for authentication | true | true | - | Required for notifications |\n| pagerduty-note | Custom note content for PagerDuty incident | true | false | AWS EC2 instance has been stopped successfully via RBA job | Supports variable substitution |\n| send-to-pagerduty | Enable PagerDuty incident notification | false | false | false | Boolean selection |\n\n**External Endpoints**:\n- AWS EC2 API (region-specific endpoints)\n- PagerDuty REST API (api.pagerduty.com)\n\n**Steps**:\n- Stop EC2 instance using AWS VM stop plugin\n- Send notification to PagerDuty incident with custom note\n\n**Technical Details**:\n- Step Types: Plugin steps (aws-vm-stop-step, pd-note-step)\n- Plugins Used: AWS VM Stop Plugin, PagerDuty Note Plugin\n- Workflow Strategy: Node-first execution\n- Runner Filter: EC2RHEL1 tags\n- Security: Secure options for sensitive credentials\n\n**Disclaimer**: This automation job is provided as-is. Users are responsible for testing in non-production environments and ensuring proper permissions and configurations before production use.",
+    "executionEnabled": true,
+    "group": "aws/ec2/management",
+    "id": "784b15e0-672a-48b5-8da1-a913d652db91",
+    "loglevel": "INFO",
+    "name": "stop-ec2-instance-with-pagerduty-notification",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "EC2 Instance ID to stop (format: i-xxxxxxxxxxxxxxxxx)",
+        "name": "instance-id",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "AWS Region where the instance is located",
+        "name": "aws-region",
+        "optionValuesPluginType": "aws-regions-job-options",
+        "required": true,
+        "type": "select",
+        "value": "us-east-1",
+        "values": [
+          "us-east-1",
+          "us-west-2",
+          "eu-west-1",
+          "eu-central-1",
+          "ap-southeast-1",
+          "ap-northeast-1"
+        ],
+        "valuesListDelimiter": ","
+      },
+      {
+        "description": "AWS Access Key ID with EC2 stop permissions",
+        "name": "aws-access-key-id",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/aws-access-key",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "description": "Path to AWS Secret Key stored in Rundeck key storage",
+        "name": "aws-secret-key-path",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/aws-secret-key",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "description": "PagerDuty Incident ID to add notification to",
+        "name": "pagerduty-incident-id",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "PagerDuty API Token for authentication",
+        "name": "pagerduty-api-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/pd-token",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "description": "Custom note content for PagerDuty incident",
+        "name": "pagerduty-note",
+        "required": true,
+        "type": "text",
+        "value": "AWS EC2 instance has been stopped successfully via RBA automation"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "runnerSelector": {
+      "filter": "EC2RHEL1",
+      "runnerFilterMode": "TAGS",
+      "runnerFilterType": "TAG_FILTER_AND"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "configuration": {
+            "accessKeyId": "${option.aws-access-key-id}",
+            "instanceId": "${option.instance-id}",
+            "region": "${option.aws-region}",
+            "secretKey": "keys/project/${job.project}/aws-secret-key"
+          },
+          "description": "stop-ec2-instance",
+          "nodeStep": false,
+          "type": "aws-vm-stop-step"
+        },
+        {
+          "configuration": {
+            "api_token": "${option.pagerduty-api-token}",
+            "email": "${job.user.email}",
+            "incident_id": "${option.pagerduty-incident-id}",
+            "note": "${option.pagerduty-note}"
+          },
+          "description": "send-pagerduty-notification",
+          "nodeStep": false,
+          "type": "pd-note-step"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "automation,aws,ec2,management,notification,pagerduty,stop",
+    "uuid": "784b15e0-672a-48b5-8da1-a913d652db91"
+  }
+]

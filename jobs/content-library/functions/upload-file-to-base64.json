@@ -1,0 +1,83 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | upload-file-to-base64 |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Accepts a file upload through job options<br>- Converts the uploaded file content to base64 encoding<br>- Captures the base64 output as job data<br>- Exports the encoded data for use in other workflows<br>- Provides secure file handling for automation pipelines |\n| Last Modified Date | 2026-05-12T17:49:57Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Node with base64 utility installed\n- File upload capability enabled in Rundeck\n- Appropriate permissions for file operations\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| upload-file | File to upload and convert to base64 | Yes | No | - | Accepts any file type for encoding |\n\n**External Endpoints**:\n- None\n\n**Steps**:\n- Convert uploaded file to base64 encoding with output capture\n- Export base64 data as job variable for downstream use\n\n**Technical Details**:\n- Programming languages: Shell/Bash\n- Runtimes: Unix/Linux shell\n- Step Types: Node steps with log filtering\n- Plugins used: key-value-data-multilines log filter, export-var\n- Filters used: Regex pattern capture for base64 output\n- Workflow strategy: node-first execution\n\n**Disclaimer**: This job definition was generated following RBA standards. Verify all configurations match your environment requirements before execution.",
+    "executionEnabled": true,
+    "group": "functions",
+    "id": "b37feadd-54f7-496f-ac46-e187f0120d43",
+    "loglevel": "INFO",
+    "name": "upload-file-to-base64",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "File to upload and convert to base64 encoding",
+        "name": "upload-file",
+        "required": true,
+        "type": "file"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "description": "convert-file-to-base64",
+          "exec": " cat ${option.upload-file} | base64 -w 0",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "false",
+                  "hideOutput": "true",
+                  "logData": "false",
+                  "name": "file",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          }
+        },
+        {
+          "configuration": {
+            "export": "${job.name}",
+            "group": "export",
+            "value": "${data.file*}"
+          },
+          "description": "export-base64-data",
+          "nodeStep": false,
+          "type": "export-var"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "automation,base64,data-processing,encoding,file-upload,functions",
+    "uuid": "b37feadd-54f7-496f-ac46-e187f0120d43"
+  }
+]

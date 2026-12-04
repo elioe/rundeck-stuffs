@@ -1,0 +1,208 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | rotate-zoom-bridge-with-notes |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Rotates Zoom meeting bridges using two Zoom accounts for PagerDuty incidents<br>- Automatically selects available Zoom account based on capacity limits<br>- Creates new Zoom meeting and updates PagerDuty incident conference bridge<br>- Tracks meeting creation to prevent host overload during grace period<br>- Exports meeting details and adds incident notes to PagerDuty |\n| Last Modified Date | 2026-04-23T17:58:27Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid PagerDuty API token with incident management permissions\n- Two configured Zoom accounts with S2S OAuth credentials\n- Zoom host email accounts configured for both Zoom accounts\n- PagerDuty user email with proper permissions\n- Rundeck key storage configured for secure credentials\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| pd-key | PagerDuty API token | true | true | - | Stored in key storage |\n| zoom-client-id | Zoom account 1 client ID | true | true | - | Stored in key storage |\n| zoom-client-secret | Zoom account 1 client secret | true | true | - | Stored in key storage |\n| incident-id | PagerDuty incident ID | false | false | - | Target incident for bridge update |\n| pd-description | Meeting topic description | false | false | Incident Bridge | Used as Zoom meeting topic |\n| zoom-client-id-2 | Zoom account 2 client ID | false | true | - | Stored in key storage |\n| zoom-client-secret-2 | Zoom account 2 client secret | false | true | - | Stored in key storage |\n| pd-email | PagerDuty user email | true | false | user1@example.com | Must have incident permissions |\n| max-live-per-host | Maximum concurrent meetings per host | true | false | 2 | Capacity limit |\n| grace-period-minutes | Grace period for new meetings | true | false | 0 | Minutes to track new meetings |\n| host-pool-account-1 | Host email for Zoom account 1 | true | false | user4@example.com | Primary host pool |\n| host-pool-account-2 | Host email for Zoom account 2 | true | false | user3@example.com | Secondary host pool |\n| zoom-account-id | Zoom account 1 ID | false | true | - | Stored in key storage |\n| zoom-account-id-2 | Zoom account 2 ID | false | true | - | Stored in key storage |\n\n**External Endpoints**:\n- PagerDuty API (api.pagerduty.com)\n- Zoom OAuth API (zoom.us/oauth/token)\n- Zoom REST API (api.zoom.us/v2)\n\n**Steps**:\n- clear-conference-bridge: Removes existing conference bridge from PagerDuty incident\n- select-zoom-account-and-create-meeting: Intelligent account selection and meeting creation with capacity management\n- export-meeting-details: Captures meeting URLs and details for downstream use\n- add-incident-note: Adds meeting details as note to PagerDuty incident\n\n**Technical Details**:\n- Programming Languages: Bash scripting\n- Runtimes: Unix/Linux shell environment\n- Frameworks: Rundeck workflow automation\n- Step Types: HTTP workflow steps, script steps, export steps, plugin steps\n- Workflows Referenced: None\n- Plugins Used: HttpWorkflowStepPlugin, key-value-data-multilines LogFilter, export-var, pd-note-step\n\n**Disclaimer**:\nThis job definition is generated for automation purposes. Always review and test in non-production environments before deployment. Ensure all credentials and permissions are properly configured.",
+    "executionEnabled": true,
+    "group": "pagerduty/management",
+    "id": "fb4b8680-2408-42c4-b2db-9dc20383b092",
+    "loglevel": "INFO",
+    "name": "rotate-zoom-bridge-with-notes",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "name": "pd-key",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/pd-token",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "name": "incident-id",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "name": "pd-email",
+        "required": true,
+        "type": "text",
+        "value": "automation@example.com"
+      },
+      {
+        "name": "pd-description",
+        "required": true,
+        "type": "text",
+        "value": "Incident Bridge"
+      },
+      {
+        "name": "max-live-per-host",
+        "required": true,
+        "type": "text",
+        "value": "2"
+      },
+      {
+        "name": "grace-period-minutes",
+        "required": true,
+        "type": "text",
+        "value": "0"
+      },
+      {
+        "name": "host-pool-account-1",
+        "required": true,
+        "type": "text",
+        "value": "automation@example.com"
+      },
+      {
+        "name": "host-pool-account-2",
+        "required": true,
+        "type": "text",
+        "value": "automation@example.com"
+      },
+      {
+        "name": "zoom-account-id",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/zoom-account-id",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "name": "zoom-account-id-2",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/zoom-account-id-2",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "name": "zoom-client-id",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/zoom-client-id",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "name": "zoom-client-secret",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/zoom-client-secret",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "name": "zoom-client-id-2",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/zoom-client-id-2",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "name": "zoom-client-secret-2",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/zoom-client-secret-2",
+        "type": "text",
+        "valueExposed": true
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "runnerSelector": {
+      "filter": "20250423",
+      "runnerFilterMode": "TAGS",
+      "runnerFilterType": "TAG_FILTER_AND"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "configuration": {
+            "authentication": "None",
+            "body": "{\n  \"incident\": {\n\t\t\"type\": \"incident_reference\",\n\t\t\"conference_bridge\": {\n      \"conference_number\": null,\n      \"conference_url\": null\n      }\n   }\n}",
+            "headers": "{\n\"Accept\": \"application/json\",\n\"Authorization\": \"Token token=${option.pd-key}\",\n\"Content-Type\": \"application/json\",\n\"From\": \"user1@example.com\"\n}",
+            "method": "PUT",
+            "printResponse": "false",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "https://api.pagerduty.com/incidents/${option.incident-id}",
+            "sslVerify": "true",
+            "timeout": "30000"
+          },
+          "description": "clear-conference-bridge",
+          "nodeStep": false,
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "description": "select-zoom-account-and-create-meeting",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "true",
+                  "name": "meeting-details",
+                  "regex": "(.*)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          },
+          "script": "#!/usr/bin/env bash\nset -euo pipefail\n\n# =========================================================\n# Configuration via Rundeck options (do NOT change tokens):\n#   Hidden job options you already have:\n#     @option.zoom-account-id@, @option.zoom-client-id@, @option.zoom-client-secret@      (account 1)\n#     @option.zoom-account-id-2@, @option.zoom-client-id-2@, @option.zoom-client-secret-2@   (account 2)\n#     @option.pd-key@, @option.incident-id@, @option.pd-description@\n# =========================================================\n\n# PagerDuty context\nPD_API_TOKEN=\"@option.pd-key@\"\nINCIDENT_ID=\"@option.incident-id@\"\nPD_FROM_EMAIL=\"@option.pd-email@\"   # must be a valid PD user email with permission\n\n# Hardcoded host pools\nHOST_POOL_ACCT1=(\"@option.host-pool-account-1@\")\nHOST_POOL_ACCT2=(\"@option.host-pool-account-2@\")\n\n# Capacity per host (default 1)\nMAX_LIVE_PER_HOST=\"${MAX_LIVE_PER_HOST:-@option.max-live-per-host@}\"\n\n# Grace period for newly created meetings (in minutes)\nGRACE_PERIOD_MINUTES=\"${GRACE_PERIOD_MINUTES:-@option.grace-period-minutes@}\"\n\n# Accounts order (try acct1, then acct2)\nACCOUNTS=(\"acct1\" \"acct2\")\n\n# Tracking file in a persistent location\nTRACKING_DIR=\"${HOME}/.zoom_meeting_tracker\"\nTRACKING_FILE=\"${TRACKING_DIR}/meetings.json\"\n\n# Create tracking directory if it doesn't exist\nmkdir -p \"$TRACKING_DIR\"\n\n# Initialize tracking file if it doesn't exist\nif [[ ! -f \"$TRACKING_FILE\" ]]; then\n  echo '{\"meetings\": []}' > \"$TRACKING_FILE\"\nfi\n\n# --- Helpers ---------------------------------------------------------------\n\n# Get Zoom S2S token\nget_zoom_token() {\n  local acct_id=\"$1\" client_id=\"$2\" client_secret=\"$3\"\n  curl -s -X POST \"https://zoom.us/oauth/token?grant_type=account_credentials&account_id=${acct_id}\" \\\n    -u \"${client_id}:${client_secret}\" | jq -r '.access_token'\n}\n\n# Clean up meetings outside grace period from tracking file\ncleanup_old_tracked_meetings() {\n  local current_time\n  current_time=$(date +%s)\n  local grace_seconds=$((GRACE_PERIOD_MINUTES * 60))\n  \n  local temp_file=\"${TRACKING_FILE}.tmp.$$\"\n  jq --arg current \"$current_time\" --arg grace \"$grace_seconds\" '\n    .meetings |= map(\n      select(($current | tonumber) - (.created_at | tonumber) < ($grace | tonumber))\n    )\n  ' \"$TRACKING_FILE\" > \"$temp_file\" && mv \"$temp_file\" \"$TRACKING_FILE\"\n}\n\n# Count live meetings from Zoom API\ncount_live_meetings() {\n  local token=\"$1\" host_email=\"$2\"\n  local count\n  count=$(curl -s -X GET \"https://api.zoom.us/v2/metrics/meetings?type=live&page_size=300\" \\\n    -H \"Authorization: Bearer ${token}\" | jq -r --arg email \"$host_email\" \\\n    '[.meetings[]? | select(.host_email == $email)] | length')\n  echo \"${count:-0}\"\n}\n\n# Count recently tracked meetings (within grace period)\ncount_tracked_meetings() {\n  local host_email=\"$1\"\n  cleanup_old_tracked_meetings\n  \n  local count\n  count=$(jq -r --arg email \"$host_email\" '\n    [.meetings[] | select(.host_email == $email)] | length\n  ' \"$TRACKING_FILE\")\n  \n  echo \"${count:-0}\"\n}\n\n# Total meeting count (live + recently tracked)\ncount_host_meetings() {\n  local token=\"$1\" host_email=\"$2\"\n  \n  local live_count tracked_count total\n  live_count=$(count_live_meetings \"$token\" \"$host_email\")\n  tracked_count=$(count_tracked_meetings \"$host_email\")\n  total=$((live_count + tracked_count))\n  \n  echo \"  Live meetings: $live_count, Recently created: $tracked_count, Total: $total\" >&2\n  echo \"$total\"\n}\n\n# Add meeting to tracking file\ntrack_meeting() {\n  local host_email=\"$1\" meeting_id=\"$2\" account=\"$3\"\n  local current_time\n  current_time=$(date +%s)\n  \n  local temp_file=\"${TRACKING_FILE}.tmp.$$\"\n  jq --arg email \"$host_email\" \\\n     --arg id \"$meeting_id\" \\\n     --arg acct \"$account\" \\\n     --arg time \"$current_time\" '\n    .meetings += [{\n      \"host_email\": $email,\n      \"meeting_id\": $id,\n      \"account\": $acct,\n      \"created_at\": ($time | tonumber)\n    }]\n  ' \"$TRACKING_FILE\" > \"$temp_file\" && mv \"$temp_file\" \"$TRACKING_FILE\"\n}\n\n# Create Zoom meeting\ncreate_zoom_meeting() {\n  local token=\"$1\" host_email=\"$2\" topic=\"$3\"\n  local response\n  response=$(curl -s -X POST \"https://api.zoom.us/v2/users/${host_email}/meetings\" \\\n    -H \"Authorization: Bearer ${token}\" \\\n    -H \"Content-Type: application/json\" \\\n    -d \"{\n      \\\"topic\\\": \\\"${topic}\\\",\n      \\\"type\\\": 2,\n      \\\"settings\\\": {\n        \\\"host_video\\\": true,\n        \\\"participant_video\\\": true,\n        \\\"join_before_host\\\": false,\n        \\\"mute_upon_entry\\\": true,\n        \\\"waiting_room\\\": false\n      }\n    }\")\n  \n  local join_url start_url meeting_id\n  join_url=$(echo \"$response\" | jq -r '.join_url // empty')\n  start_url=$(echo \"$response\" | jq -r '.start_url // empty')\n  meeting_id=$(echo \"$response\" | jq -r '.id // empty')\n  \n  if [[ -n \"$join_url\" && -n \"$start_url\" && -n \"$meeting_id\" ]]; then\n    echo \"SUCCESS|${join_url}|${start_url}|${meeting_id}\"\n  else\n    local error_msg\n    error_msg=$(echo \"$response\" | jq -r '.message // .error // \"Unknown error\"')\n    echo \"FAILED|${error_msg}\"\n  fi\n}\n\n# Update PD incident conference bridge (set or clear)\nput_pd_conference_url() {\n  local url=\"${1:-}\"\n  local body\n  if [[ -n \"$url\" ]]; then\n    body=$(jq -n --arg u \"$url\" '{\n      incident: {\n        type: \"incident_reference\",\n        conference_bridge: { conference_number: null, conference_url: $u }\n      }\n    }')\n  else\n    body='{\"incident\":{\"type\":\"incident_reference\",\"conference_bridge\":{\"conference_number\":null,\"conference_url\":null}}}'\n  fi\n\n  # Return HTTP code for logging\n  curl -sS -X PUT \"https://api.pagerduty.com/incidents/${INCIDENT_ID}\" \\\n    -H \"Accept: application/json\" \\\n    -H \"Content-Type: application/json\" \\\n    -H \"Authorization: Token token=${PD_API_TOKEN}\" \\\n    -H \"From: ${PD_FROM_EMAIL}\" \\\n    -d \"${body}\" -o /dev/null -w \"%{http_code}\"\n}\n\n# Find available host in pool\nfind_available_host() {\n  local token=\"$1\"\n  shift\n  local pool=(\"$@\")\n  \n  for host in \"${pool[@]}\"; do\n    local count\n    count=$(count_host_meetings \"$token\" \"$host\")\n    echo \"  Checking host $host:\" >&2\n    if [[ \"$count\" -lt \"$MAX_LIVE_PER_HOST\" ]]; then\n      echo \"$host\"\n      return 0\n    fi\n  done\n  echo \"\"\n}\n\n# --- Main Logic ------------------------------------------------------------\n\necho \"=== Zoom Meeting Creation Script ===\"\necho \"Max meetings per host: $MAX_LIVE_PER_HOST\"\necho \"Grace period for new meetings: ${GRACE_PERIOD_MINUTES} minutes\"\necho \"Tracking file: $TRACKING_FILE\"\necho \"Account 1 host: ${HOST_POOL_ACCT1[0]}\"\necho \"Account 2 host: ${HOST_POOL_ACCT2[0]}\"\necho \"\"\n\n# Clean up old tracked meetings first\ncleanup_old_tracked_meetings\n\necho \"Current tracking status:\"\njq '.' \"$TRACKING_FILE\" || true\necho \"\"\n\nMEETING_TOPIC=\"@option.pd-description@\"\nCREATED=false\nJOIN_URL=\"\"\nSTART_URL=\"\"\nSELECTED_ACCOUNT=\"\"\nSELECTED_HOST=\"\"\n\nfor acct in \"${ACCOUNTS[@]}\"; do\n  echo \"--- Trying account: $acct ---\"\n  \n  # Get credentials for this account\n  if [[ \"$acct\" == \"acct1\" ]]; then\n    ACCT_ID=\"@option.zoom-account-id@\"\n    CLIENT_ID=\"@option.zoom-client-id@\"\n    CLIENT_SECRET=\"@option.zoom-client-secret@\"\n    POOL=(\"${HOST_POOL_ACCT1[@]}\")\n  else\n    ACCT_ID=\"@option.zoom-account-id-2@\"\n    CLIENT_ID=\"@option.zoom-client-id-2@\"\n    CLIENT_SECRET=\"@option.zoom-client-secret-2@\"\n    POOL=(\"${HOST_POOL_ACCT2[@]}\")\n  fi\n  \n  # Get token\n  TOKEN=$(get_zoom_token \"$ACCT_ID\" \"$CLIENT_ID\" \"$CLIENT_SECRET\")\n  if [[ -z \"$TOKEN\" || \"$TOKEN\" == \"null\" ]]; then\n    echo \"Failed to get token for $acct, skipping...\"\n    continue\n  fi\n  \n  # Find available host\n  echo \"Using host pool (${#POOL[@]} hosts)\"\n  SELECTED_HOST=$(find_available_host \"$TOKEN\" \"${POOL[@]}\")\n  \n  if [[ -z \"$SELECTED_HOST\" ]]; then\n    echo \"No available host found in $acct (all at capacity)\"\n    continue\n  fi\n  \n  echo \"Selected host: $SELECTED_HOST\"\n  \n  # Create meeting\n  RESULT=$(create_zoom_meeting \"$TOKEN\" \"$SELECTED_HOST\" \"$MEETING_TOPIC\")\n  \n  if [[ \"$RESULT\" == SUCCESS* ]]; then\n    IFS='|' read -r _ join_url start_url meeting_id <<< \"$RESULT\"\n    JOIN_URL=\"$join_url\"\n    START_URL=\"$start_url\"\n    SELECTED_ACCOUNT=\"$acct\"\n    \n    # Track this meeting for the grace period\n    track_meeting \"$SELECTED_HOST\" \"$meeting_id\" \"$acct\"\n    \n    echo \"\"\n    echo \"✓ Meeting created successfully on $acct!\"\n    echo \"Host: $SELECTED_HOST\"\n    echo \"Meeting ID: $meeting_id\"\n    echo \"Join URL: $JOIN_URL\"\n    echo \"Start URL: $START_URL\"\n\n    # Emit key=value so Rundeck export step can capture to Notes\n    echo \"pd_join_url=${JOIN_URL}\"\n    echo \"pd_start_url=${START_URL}\"\n\n    # Immediately set conference bridge on the PD incident\n    echo \"Updating PagerDuty incident conference bridge...\"\n    http_code=$(put_pd_conference_url \"$JOIN_URL\" || true)\n    echo \"PD update HTTP status: ${http_code}\"\n    if [[ \"${http_code}\" != \"200\" && \"${http_code}\" != \"202\" ]]; then\n      echo \"Warning: failed to update PD incident meeting URL (HTTP ${http_code})\"\n    fi\n\n    CREATED=true\n    break\n  else\n    IFS='|' read -r _ error_msg <<< \"$RESULT\"\n    echo \"✗ Failed to create meeting: $error_msg\"\n  fi\ndone\n\nif [[ \"$CREATED\" == false ]]; then\n  echo \"\"\n  echo \"✗ Failed to create meeting on any account\"\n  exit 1\nfi\n\necho \"\"\necho \"=== Script completed successfully ===\"\necho \"Account used: $SELECTED_ACCOUNT\"\necho \"\"\necho \"Updated tracking status:\"\njq '.' \"$TRACKING_FILE\" || true"
+        },
+        {
+          "configuration": {
+            "export": "meeting-details",
+            "group": "export",
+            "value": "${data.meeting-details*}"
+          },
+          "description": "export-meeting-details",
+          "nodeStep": false,
+          "type": "export-var"
+        },
+        {
+          "configuration": {
+            "api_token": "${option.pd-key}",
+            "email": "automation@example.com",
+            "incident_id": "${option.incident-id}",
+            "note": "${export.meeting-details}"
+          },
+          "description": "add-incident-note",
+          "nodeStep": false,
+          "type": "pd-note-step"
+        }
+      ],
+      "keepgoing": true,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "bridge-rotation,incident-management,management,pagerduty,zoom",
+    "uuid": "fb4b8680-2408-42c4-b2db-9dc20383b092"
+  }
+]

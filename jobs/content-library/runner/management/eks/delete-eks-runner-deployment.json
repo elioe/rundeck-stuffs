@@ -1,0 +1,111 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | delete-eks-runner-deployment |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Deletes Kubernetes deployment for runner management<br>- Removes runner registration from Rundeck API<br>- Performs cleanup of both infrastructure and management components<br>- Validates deployment existence before deletion attempt |\n| Last Modified Date | 2026-05-07T15:17:13Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Kubernetes cluster access with kubectl permissions\n- Valid RBA authentication token\n- Target deployment must exist in rundeck namespace\n- Runner ID must be valid in Rundeck system\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| deployment-name | Deployment Name | No | No | eks-runner | Kubernetes deployment identifier |\n| rba-token | RBA authentication token | No | Yes | - | Stored in key storage |\n| runner-id | Runner identifier for API deletion | No | No | - | Must match existing runner |\n\n**External Endpoints**:\n- Kubernetes API (via kubectl)\n\n**Steps**:\n- Delete Kubernetes deployment if it exists in rundeck namespace\n- Validate deployment existence before deletion\n- Remove runner registration via Rundeck API DELETE request\n- Print response codes and status for verification\n\n**Technical Details**:\n- Programming Languages: Bash shell scripting\n- Runtimes: kubectl container (bitnami/kubectl image)\n- Step Types: Node step (Kubernetes script), Workflow step (HTTP API call)\n- Plugins: kubernetes-clusters-run-script, edu.ohio.ais.rundeck.HttpWorkflowStepPlugin\n- Filters: pdt.* kubernetes-cloud-provider: \"aws-eks\"\n- Strategy: node-first execution\n\n**Disclaimer**: This job performs destructive operations on Kubernetes deployments and runner registrations. Ensure proper backup and verification procedures before execution.",
+    "executionEnabled": true,
+    "group": "runner/management/eks",
+    "id": "de6adad7-e637-4569-9abf-e9d945b12aa0",
+    "loglevel": "INFO",
+    "name": "delete-eks-runner-deployment",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "name": "rba-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/rba-token",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "label": "Deployment Name",
+        "name": "deployment-name",
+        "required": true,
+        "type": "text",
+        "value": "eks-runner"
+      },
+      {
+        "name": "runner-id",
+        "required": true,
+        "type": "text"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "jobref": {
+            "group": "functions",
+            "name": "get-rba-api-version",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "project": "ContentLibrary-DEV",
+            "uuid": "9d4d709e-6b98-405c-b94f-98753249779f"
+          }
+        },
+        {
+          "configuration": {
+            "containerImage": "bitnami/kubectl",
+            "imagePullPolicy": "Always",
+            "invocationCommand": "sh -c",
+            "namespace": "rundeck",
+            "script": "#!/bin/bash\n\nDEPLOYMENT=\"${option.deployment-name}\"\nNAMESPACE=\"rundeck\" # Change to your namespace if needed\n\nif kubectl get deployment $DEPLOYMENT -n $NAMESPACE >/dev/null 2>&1; then\n  echo \"Deployment '$DEPLOYMENT' exists in namespace '$NAMESPACE'. Deleting...\"\n  kubectl delete deployment $DEPLOYMENT -n $NAMESPACE\nelse\n  echo \"Deployment '$DEPLOYMENT' does not exist in namespace '$NAMESPACE'.\"\nfi\n"
+          },
+          "description": "delete-kubernetes-deployment",
+          "nodeStep": true,
+          "type": "kubernetes-clusters-run-script"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "headers": "X-Rundeck-Auth-Token: ${option.rba-token}",
+            "method": "DELETE",
+            "printResponse": "true",
+            "printResponseCode": "true",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${job.serverUrl}/api/${export.get-rba-api-version}/runnerManagement/runner/${option.runner-id}",
+            "sslVerify": "true",
+            "timeout": "30000"
+          },
+          "description": "delete-runner-registration",
+          "nodeStep": false,
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "aws,deployment,eks,kubernetes,management,runner",
+    "uuid": "de6adad7-e637-4569-9abf-e9d945b12aa0"
+  }
+]

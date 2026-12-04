@@ -1,0 +1,108 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "Basic CI/CD pipeline using Git, Docker, Heroku with webhooks and remote node execution",
+    "executionEnabled": true,
+    "group": "use-case",
+    "id": "ffb1ba98-839f-4c7a-b376-9a4022216766",
+    "loglevel": "INFO",
+    "name": "app-cicd-pipeline",
+    "nodeFilterEditable": false,
+    "plugins": {
+      "ExecutionLifecycle": {}
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "configuration": {
+            "caller": "admin",
+            "description": "Heroku app deployment initiated",
+            "shortDescription": "Heroku app deployment initiated"
+          },
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "invalidKeyPattern": "\\s|\\$|\\{|\\}|\\\\",
+                  "logData": "false",
+                  "name": "INCIDENTID",
+                  "regex": "^.*=\\s(.*)$"
+                },
+                "type": "key-value-data"
+              }
+            ]
+          },
+          "type": "Service-Now-Incident-Create"
+        },
+        {
+          "configuration": {
+            "number": "${data.INCIDENTID}",
+            "state": "In Progress"
+          },
+          "nodeStep": false,
+          "type": "Service-Now-Incident-Change-State"
+        },
+        {
+          "jobref": {
+            "group": "",
+            "name": "docker.image.build.push",
+            "useName": "true",
+            "uuid": "fc2a93a7-3cf9-4fad-9782-25b3e7f86456"
+          }
+        },
+        {
+          "configuration": {
+            "comment": "Docker image successfully built and deployed to DockerHub",
+            "id": "${data.INCIDENTID}"
+          },
+          "nodeStep": false,
+          "type": "Service-Now-Comment"
+        },
+        {
+          "jobref": {
+            "group": "",
+            "name": "heroku.auth",
+            "uuid": "da32f2d0-b67e-4154-abbc-6309aea7ecb2"
+          }
+        },
+        {
+          "jobref": {
+            "group": "",
+            "name": "heroku.docker.deploy",
+            "uuid": "a4978c6a-8957-42df-8ebf-61e8cd8d0a3e"
+          }
+        },
+        {
+          "configuration": {
+            "comment": "Heroku release deployment finished",
+            "id": "${data.INCIDENTID}"
+          },
+          "nodeStep": false,
+          "type": "Service-Now-Comment"
+        },
+        {
+          "jobref": {
+            "group": "",
+            "name": "docker.image.purge",
+            "uuid": "0b2e1731-1ab2-49a3-9c10-dfcc89493e94"
+          }
+        },
+        {
+          "configuration": {
+            "number": "${data.INCIDENTID}",
+            "state": "Closed"
+          },
+          "nodeStep": false,
+          "type": "Service-Now-Incident-Change-State"
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "tags": "use-case",
+    "uuid": "ffb1ba98-839f-4c7a-b376-9a4022216766"
+  }
+]

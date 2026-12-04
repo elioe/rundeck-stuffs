@@ -1,0 +1,234 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "",
+    "executionEnabled": true,
+    "group": "pagerduty/management",
+    "id": "9a2810cb-5b6f-43d6-85c3-fa148a546f75",
+    "loglevel": "INFO",
+    "name": "run-api-call",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "PagerDuty token",
+        "name": "pd-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/pd-token",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "description": "API call method",
+        "enforced": true,
+        "name": "method",
+        "required": true,
+        "type": "text",
+        "value": "GET",
+        "values": [
+          "GET",
+          "POST",
+          "PUT"
+        ],
+        "valuesListDelimiter": ","
+      },
+      {
+        "description": "URI of API endpoint",
+        "name": "api-uri",
+        "required": true,
+        "type": "text",
+        "value": "/incidents",
+        "values": [
+          "/incidents",
+          "/services",
+          "/schedules",
+          "/users"
+        ],
+        "valuesListDelimiter": ","
+      },
+      {
+        "description": "Body to submit in API call",
+        "name": "body"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "runnerSelector": {
+      "runnerFilterMode": "LOCAL",
+      "runnerFilterType": "LOCAL_RUNNER"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "configuration": {
+            "authentication": "None",
+            "body": "${option.body}",
+            "headers": "Authorization: Token token=${option.pd-token}",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "https://api.pagerduty.com/${option.api-uri}",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "GET",
+          "nodeStep": true,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "true",
+                  "name": "response",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              },
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowNodeStepPlugin"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "body": "${option.body}",
+            "headers": "Authorization: Token token=${option.pd-token}",
+            "method": "POST",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "https://api.pagerduty.com/${option.api-uri}",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "POST",
+          "nodeStep": true,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "true",
+                  "name": "response",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              },
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowNodeStepPlugin"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "body": "${option.body}",
+            "headers": "Authorization: Token token=${option.pd-token}",
+            "method": "PUT",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "https://api.pagerduty.com/${option.api-uri}",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "PUT",
+          "nodeStep": true,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "true",
+                  "name": "response",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              },
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowNodeStepPlugin"
+        },
+        {
+          "configuration": {
+            "export": "${job.name}",
+            "group": "export",
+            "value": "${data.response*}"
+          },
+          "nodeStep": false,
+          "type": "export-var"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "LogFilter": [
+          {
+            "config": {
+              "extraQuotes": "false",
+              "filter": ".",
+              "logData": "false",
+              "prefix": "result"
+            },
+            "type": "json-mapper"
+          }
+        ],
+        "WorkflowStrategy": {
+          "ruleset": {
+            "rules": "[GET] if:option.method==GET\n[POST] if:option.method==POST\n[PUT] if:option.method==PUT\n"
+          }
+        }
+      },
+      "strategy": "ruleset"
+    },
+    "tags": "api,management,pagerduty",
+    "uuid": "9a2810cb-5b6f-43d6-85c3-fa148a546f75"
+  }
+]

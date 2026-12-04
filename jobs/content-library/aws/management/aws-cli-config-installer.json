@@ -1,0 +1,95 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | aws-cli-config-installer |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Installs and configures AWS CLI credentials on target nodes<br>- Creates the necessary AWS configuration directory structure<br>- Sets up default AWS credentials file with access keys and region<br>- Validates the installed credentials by testing S3 access<br>- Provides visual confirmation of successful installation |\n| Last Modified Date | 2026-04-16T20:29:42Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Target nodes must have AWS CLI installed\n- Nodes must have bash shell available\n- Sufficient permissions to create directories in user home directory\n- Network connectivity to AWS services for validation\n- Valid AWS access keys with appropriate permissions\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| aws-access-key | AWS access key | true | true | N/A | Stored securely in project key storage |\n| aws-secret-key | AWS secret key | true | true | N/A | Stored securely in project key storage |\n| aws-region | AWS region | true | false | N/A | Enforced selection from available AWS regions |\n\n**External Endpoints**:\n- AWS S3 service (for credential validation)\n- AWS regional endpoints (based on selected region)\n\n**Steps**:\n- Create AWS configuration directory (.aws) in user home directory if it doesn't exist\n- Generate and write AWS credentials file with provided access keys and region configuration\n- Validate the installed credentials by performing an S3 list operation\n- Display success confirmation with green progress badge\n\n**Technical Details**:\n- **Programming Languages**: Bash scripting\n- **Runtime Environment**: Unix/Linux shell environment\n- **Step Types**: \n  - Node steps: aws-cli-s3-ls-step (AWS CLI S3 list validation)\n  - Workflow steps: progress-badge (visual confirmation)\n- **Plugins Used**: \n  - aws-regions-job-options (for region selection)\n  - aws-cli-s3-ls-step (for S3 validation)\n  - roi-metrics (execution lifecycle)\n- **Execution Strategy**: Node-first with single thread execution\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "aws/management",
+    "id": "a6ed4b36-a05b-41da-b0e9-64ac1a1c4325",
+    "loglevel": "INFO",
+    "name": "aws-cli-config-installer",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "AWS access key",
+        "name": "aws-access-key",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/aws-access-key",
+        "valueExposed": true
+      },
+      {
+        "description": "AWS secret key",
+        "name": "aws-secret-key",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/aws-secret-key",
+        "valueExposed": true
+      },
+      {
+        "description": "AWS region",
+        "enforced": true,
+        "name": "aws-region",
+        "optionValuesPluginType": "aws-regions-job-options",
+        "required": true
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "description": "create-directory",
+          "exec": "mkdir $HOME/.aws || echo 'Directory .aws already exist'"
+        },
+        {
+          "autoSecureInput": "false",
+          "description": "install-credentials",
+          "passSecureInput": "false",
+          "script": "#!/bin/bash\n\nawsAccessKey=\"@option.aws-access-key@\"\nawsSecretKey=\"@option.aws-secret-key@\"\nawsRegion=\"@option.aws-region@\"\n\ncat << EOF > $HOME/.aws/credentials\n[default]\naws_access_key_id = $awsAccessKey\naws_secret_access_key = $awsSecretKey\nregion = $awsRegion\nEOF"
+        },
+        {
+          "configuration": {
+            "S3Uri": "s3://",
+            "human-readable": "true",
+            "page-size": "1000",
+            "recursive": "true",
+            "summarize": "true"
+          },
+          "description": "validate-keys",
+          "nodeStep": true,
+          "type": "aws-cli-s3-ls-step"
+        },
+        {
+          "configuration": {
+            "color": "Green",
+            "text": "AWS config credentials installed successfully"
+          },
+          "nodeStep": false,
+          "type": "progress-badge"
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "tags": "aws,cli,configuration,installer,services",
+    "uuid": "a6ed4b36-a05b-41da-b0e9-64ac1a1c4325"
+  }
+]

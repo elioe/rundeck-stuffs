@@ -1,0 +1,81 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | invoke-genai |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Integrates with AWS Bedrock Runtime to invoke Claude Sonnet AI model for automation tasks<br>- Processes user-provided instructions through a generative AI API endpoint<br>- Captures and exports AI responses for downstream automation workflows<br>- Provides structured data output through key-value logging and variable export |\n| Last Modified Date | 2026-04-16T21:49:42Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- AWS credentials configured with access to Bedrock Runtime service\n- Python runtime environment available on target nodes\n- boto3 Python library installed\n- Network connectivity to AWS us-east-2 region\n- Permissions to access Claude Sonnet model (us.anthropic.claude-sonnet-4-20250514-v1:0)\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| instructions | User instructions to be processed by the AI model | true | false | N/A | Defines the objective for the AI model to execute |\n\n**External Endpoints**:\n- AWS Bedrock Runtime API (us-east-2 region)\n- Claude Sonnet AI model endpoint (us.anthropic.claude-sonnet-4-20250514-v1:0)\n\n**Steps**:\n- Initialize AWS Bedrock Runtime client for us-east-2 region\n- Construct AI prompt using provided instructions with specific role definition\n- Configure conversation structure for Claude Sonnet model interaction\n- Send inference request with configured parameters (maxTokens: 2048, temperature: 0.5, topP: 0.9)\n- Extract response text from AI model output\n- Process and print formatted response text\n- Handle exceptions and exit with error code if failures occur\n- Export captured AI response data to job variable for downstream use\n- Apply key-value data logging filter to capture multiple response values\n\n**Technical Details**:\n- Programming Language: Python\n- Runtime: Python interpreter\n- Step Types: Mixed workflow and node steps\n- Workflows: None specified\n- Plugins: \n  - LogFilter (key-value-data-multilines)\n  - ExecutionLifecycle (roi-metrics)\n- Filters: key-value-data-multilines filter for capturing AI response data\n- External Libraries: boto3 for AWS SDK integration\n- AI Model: Claude Sonnet 4 (2025-05-14 version)\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "genai",
+    "id": "34ee9597-ae16-4ab9-8c1c-1b7eed2d0bc8",
+    "loglevel": "INFO",
+    "name": "invoke-genai",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "name": "instructions",
+        "required": true
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "runnerSelector": {
+      "runnerFilterMode": "LOCAL",
+      "runnerFilterType": "LOCAL_RUNNER"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "autoSecureInput": "false",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "passSecureInput": "false",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "true",
+                  "name": "genai",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          },
+          "script": "import sys\nimport boto3\n\nawsRegion = \"us-east-2\"\ninstructions = \"@option.instructions@\"\nprompt = f\"\"\"\nYou are an API endpoint server.\nYour purpose is integration for automation.\nYou do not reply anything else than what you are built to do.\nYou don't add comments, code formatting, or additional text to the final reply.\nYour objective is:\n{instructions}\n\"\"\"\n\n# Create a Bedrock Runtime client in the AWS Region you want to use.\nclient = boto3.client(\"bedrock-runtime\", region_name=awsRegion)\n\n# Set the model ID\nmodel_id = \"us.anthropic.claude-sonnet-4-20250514-v1:0\"\n\n# Start a conversation with the user message.\nconversation = [\n    {\n     \t\"role\": \"user\",\n        \"content\": [{\"text\": prompt}],\n    }\n]\n\ntry:\n    # Send the message to the model, using a basic inference configuration.\n    response = client.converse(\n        modelId=model_id,\n        messages=conversation,\n        inferenceConfig={\"maxTokens\": 2048, \"temperature\": 0.5, \"topP\": 0.9},\n    )\n\n    # Extract and print the response text.\n    response_text = response[\"output\"][\"message\"][\"content\"][0][\"text\"]\n    print(repr(response_text)[1:-1])\n\nexcept Exception as e:\n    print(e)\n    sys.exit(1)\n",
+          "scriptInterpreter": "python"
+        },
+        {
+          "configuration": {
+            "export": "${job.name}",
+            "group": "export",
+            "value": "${data.genai*}"
+          },
+          "nodeStep": false,
+          "type": "export-var"
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "tags": "genai",
+    "uuid": "34ee9597-ae16-4ab9-8c1c-1b7eed2d0bc8"
+  }
+]

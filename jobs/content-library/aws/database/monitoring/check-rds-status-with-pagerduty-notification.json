@@ -1,0 +1,124 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|--------|\n| Job Name | check-rds-status-with-pagerduty-notification |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Monitors AWS RDS database instance health and status<br>- Retrieves real-time status information from specified RDS instances<br>- Integrates with PagerDuty for incident management and notifications<br>- Provides automated database monitoring capabilities<br>- Supports cross-region RDS monitoring operations |\n| Last Modified Date | 2026-04-21T19:21:17Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid AWS credentials with RDS read permissions\n- Access to Rundeck Key Storage for secure credential management\n- PagerDuty API token with incident management permissions\n- Network connectivity to AWS RDS services\n- Appropriate IAM roles for RDS status retrieval\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| region | AWS Region | true | false | - | Uses aws-regions-job-options plugin |\n| access-key-id | AWS Access Key ID | true | true | - | Stored in key storage, value exposed |\n| secret-key-path | Path to AWS Secret Key in Rundeck Key Storage | true | true | - | Secure storage path reference |\n| target | RDS Database Instance Identifier | true | false | - | Target database instance |\n| pagerduty-incident-id | PagerDuty Incident ID | false | false | - | Optional incident reference |\n| pagerduty-api-token | PagerDuty API Token | false | true | - | Secure token for API access |\n| pagerduty-note | Note to add to PagerDuty incident | false | false | RDS Status Check completed for database ${option.target} in region ${option.region} via Rundeck job. Execution ID: ${job.execid} | Dynamic note with job details |\n| send-to-pagerduty | Send notification to PagerDuty? | true | false | false | Select from true/false values |\n\n**External Endpoints**:\n- AWS RDS API endpoints for database status retrieval\n- PagerDuty API for incident management and notifications\n- Rundeck Key Storage for secure credential access\n\n**Steps**:\n- Retrieve AWS RDS database status using configured credentials and target instance\n- Connect to specified AWS region and query RDS instance status\n- Collect database health metrics and operational status\n- Process status information for notification purposes\n- Send incident notification to PagerDuty if enabled\n- Add detailed note to PagerDuty incident with execution details\n\n**Technical Details**:\n- **Step Types**: Workflow steps (non-node steps)\n- **Plugins Used**: \n  - aws-rds-status plugin for RDS monitoring\n  - pd-note-step plugin for PagerDuty integration\n  - aws-regions-job-options plugin for region selection\n- **Workflow Strategy**: node-first execution strategy\n- **Runtime**: Rundeck automation platform\n- **Integration Framework**: AWS SDK and PagerDuty API\n- **Security**: Secure credential storage and encrypted parameter handling\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "aws/database/monitoring",
+    "id": "90ed540d-176e-4d91-9722-0cf5519cf9e8",
+    "loglevel": "INFO",
+    "name": "check-rds-status-with-pagerduty-notification",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "AWS Region",
+        "name": "region",
+        "optionValuesPluginType": "aws-regions-job-options",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "AWS Access Key ID",
+        "name": "access-key-id",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/aws-access-key",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "description": "Path to AWS Secret Key in Rundeck Key Storage",
+        "name": "secret-key-path",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/aws-access-key",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "description": "RDS Database Instance Identifier",
+        "name": "target",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "PagerDuty Incident ID",
+        "name": "pagerduty-incident-id",
+        "type": "text"
+      },
+      {
+        "description": "PagerDuty API Token",
+        "name": "pagerduty-api-token",
+        "secure": true,
+        "type": "secure"
+      },
+      {
+        "description": "Note to add to PagerDuty incident",
+        "name": "pagerduty-note",
+        "required": true,
+        "type": "text",
+        "value": "RDS Status Check completed via RBA job"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "runnerSelector": {
+      "runnerFilterMode": "LOCAL",
+      "runnerFilterType": "LOCAL_RUNNER"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "configuration": {
+            "accessKeyId": "${option.access-key-id}",
+            "region": "${option.region}",
+            "secretKeyPath": "keys/project/${job.project}/aws-secret-key",
+            "target": "${option.target}"
+          },
+          "description": "retrieve-rds-database-status",
+          "nodeStep": false,
+          "type": "aws-rds-status"
+        },
+        {
+          "configuration": {
+            "api_token": "${option.pagerduty-api-token}",
+            "email": "${job.user.email}",
+            "incident_id": "${option.pagerduty-incident-id}",
+            "note": "${option.pagerduty-note}"
+          },
+          "description": "send-pagerduty-incident-notification",
+          "nodeStep": false,
+          "type": "pd-note-step"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "aws,database,health-check,monitoring,pagerduty,rds,status",
+    "uuid": "90ed540d-176e-4d91-9722-0cf5519cf9e8"
+  }
+]

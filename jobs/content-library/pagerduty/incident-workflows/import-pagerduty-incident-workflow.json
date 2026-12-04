@@ -1,0 +1,96 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | import-pagerduty-incident-workflow |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Imports incident workflow definitions into PagerDuty via REST API<br>- Accepts JSON workflow definitions and creates new incident workflows<br>- Provides secure token-based authentication for PagerDuty API access<br>- Returns API response for verification of successful import |\n| Last Modified Date | 2026-05-13T21:21:37Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid PagerDuty API token with incident workflow management permissions\n- Properly formatted incident workflow JSON definition\n- Network connectivity to PagerDuty API endpoints\n- Rundeck runner with HTTP plugin capabilities\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| pd-token | PagerDuty API token | Yes | Yes | - | Stored in key storage for security |\n| incident-workflow-definition | JSON format definition of the Incident Workflow to import | Yes | No | - | Must be valid JSON format |\n\n**External Endpoints**:\n- PagerDuty API (https://api.pagerduty.com/incident_workflows)\n\n**Steps**:\n- import-incident-workflow-via-api: Sends HTTP POST request to PagerDuty API with workflow definition and authentication headers\n\n**Technical Details**:\n- Step Types: HTTP Workflow Step Plugin\n- Programming Languages: JSON for data format\n- Frameworks: PagerDuty REST API v2\n- Plugins Used: edu.ohio.ais.rundeck.HttpWorkflowStepPlugin\n- Authentication: Token-based via Authorization header\n- Timeout: 30 seconds\n- SSL Verification: Enabled\n\n**Disclaimer**:\nThis automation is provided as-is. Users are responsible for testing in non-production environments and ensuring compliance with organizational policies.",
+    "executionEnabled": true,
+    "group": "pagerduty/incident-workflows",
+    "id": "cbd709f2-52ae-4310-bf3c-bac7050a0301",
+    "loglevel": "INFO",
+    "name": "import-pagerduty-incident-workflow",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "PagerDuty API token",
+        "name": "pd-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/pd-token",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "description": "JSON format definition of the Incident Workflow to import",
+        "name": "incident-workflow-definition",
+        "required": true,
+        "type": "text"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {}
+    },
+    "runnerSelector": {
+      "filter": "20250423",
+      "runnerFilterMode": "TAGS",
+      "runnerFilterType": "TAG_FILTER_AND"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "configuration": {
+            "authentication": "None",
+            "body": "${option.incident-workflow-definition}",
+            "headers": "Authorization: Token token=${option.pd-token}\nAccept: application/vnd.pagerduty+json;version=2\nContent-Type: application/json",
+            "method": "POST",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "https://api.pagerduty.com/incident_workflows",
+            "sslVerify": "true",
+            "timeout": "30000",
+            "useSystemProxySettings": "false"
+          },
+          "description": "import-incident-workflow-via-api",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "filter": ".",
+                  "logData": "true",
+                  "prefix": "result"
+                },
+                "type": "json-mapper"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "import,incident,incident-workflows,pagerduty,workflows",
+    "uuid": "cbd709f2-52ae-4310-bf3c-bac7050a0301"
+  }
+]

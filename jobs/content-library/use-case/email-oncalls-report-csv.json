@@ -1,0 +1,230 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | email-oncalls-report-csv |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Retrieves on-call information from PagerDuty API<br>- Processes and formats the data into CSV structure<br>- Generates a comprehensive report of current on-call users<br>- Emails the CSV report to specified recipients<br>- Provides visibility into escalation policies and user assignments |\n| Last Modified Date | 2026-04-16T21:46:17Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid PagerDuty API token with read permissions for on-call data\n- Access to PagerDuty list-resource job in the pagerduty group\n- Email system configured for sending reports\n- Network connectivity to PagerDuty API endpoints\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| pd-token | PagerDuty API authentication token | true | true | N/A | Stored in keys/project/${job.project}/pd-token |\n| report-email | Email addresses to receive the CSV report | true | false | manager@example.com | Accepts multiple values, must match domain pattern |\n\n**External Endpoints**:\n- PagerDuty API (via list-resource job)\n- Email system for report delivery\n\n**Steps**:\n- Execute PagerDuty list-resource job to retrieve on-call data\n- Extract and display raw on-call information from API response\n- Process JSON data using json-mapper filter to structure on-call details\n- Format the processed data for CSV conversion\n- Iterate through each on-call user record to extract individual details\n- Generate CSV headers for the report structure\n- Compile all on-call data into CSV format\n- Display the complete CSV report in job output\n- Export the formatted CSV data for email attachment\n\n**Technical Details**:\n- **Programming Languages**: Shell scripting (bash)\n- **Step Types**: Mixed workflow and node steps\n- **Workflows Referenced**: list-resource (pagerduty group)\n- **Plugins Used**: \n  - json-mapper (LogFilter)\n  - quiet-output (LogFilter)\n  - json-store-filter (LogFilter)\n  - iterate-json-script-nodestep-plugin\n  - key-value-data-multilines (LogFilter)\n  - export-var\n- **Filters Applied**: JSON processing, data extraction, output formatting\n- **Runtime**: Rundeck automation platform with JSON processing capabilities\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "use-case",
+    "id": "481c0e19-54e5-536d-bdec-3b52771facc7",
+    "loglevel": "INFO",
+    "name": "email-oncalls-report-csv",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "notification": {
+      "onsuccess": {
+        "email": {
+          "attachLog": true,
+          "attachLogInFile": true,
+          "recipients": "${option.report-email}",
+          "subject": "${job.name} (${execution.dateStarted})"
+        }
+      }
+    },
+    "notifyAvgDurationThreshold": null,
+    "options": [
+      {
+        "name": "pd-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/pd-token",
+        "valueExposed": true
+      },
+      {
+        "delimiter": ",",
+        "multivalued": true,
+        "name": "report-email",
+        "regex": "^[^@ ]+@[^@ ]+[.][a-z]+$",
+        "required": true,
+        "value": "manager@example.com"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "description": "get-oncalls",
+          "jobref": {
+            "args": "-pd-resource oncalls",
+            "group": "pagerduty",
+            "name": "list-resource",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "6639adb8-740e-4885-b070-0dee4f4f100c"
+          }
+        },
+        {
+          "description": "list-oncalls",
+          "exec": "echo ${export.list-resource}",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".oncalls | map( [ { \"user\": .user.summary, \"user_url\": .user.html_url, \"escalation_policy\": .escalation_policy.summary, \"ep_level\": .escalation_level } ] ) | add | [.]",
+                  "logData": "false",
+                  "prefix": "json"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          }
+        },
+        {
+          "description": "format-oncalls",
+          "exec": "echo ${data.json.0}",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "group": "data",
+                  "logData": "false",
+                  "path": "extract"
+                },
+                "type": "json-store-filter"
+              },
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          }
+        },
+        {
+          "configuration": {
+            "jsonDataContextArray": "data.extract",
+            "printIterationData": "false",
+            "script": "ONCALL_USER=\"$vars.user\"\nONCALL_USERURL=\"$vars.user_url\"\nONCALL_EP=\"$vars.escalation_policy\"\nONCALL_EPLEVEL=\"$vars.ep_level\"\n\necho \"$ONCALL_USER,$ONCALL_USERURL,$ONCALL_EP,$ONCALL_EPLEVEL\"",
+            "stopIterationOnFailure": "true"
+          },
+          "description": "print-per-user-oncalls",
+          "nodeStep": true,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "false",
+                  "name": "oncalls",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              },
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          },
+          "type": "iterate-json-script-nodestep-plugin"
+        },
+        {
+          "description": "set-csv-headers",
+          "exec": "echo \"Oncall User,User URL,Escalation Policy,Escalation Policy Level\"",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "false",
+                  "name": "headers",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          }
+        },
+        {
+          "description": "set-csv-data",
+          "exec": "echo ${data.oncalls*}",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "false",
+                  "name": "csv",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          }
+        },
+        {
+          "description": "print-csv",
+          "exec": "echo ${data.headers*} && echo ${data.csv*}",
+          "plugins": {
+            "LogFilter": []
+          }
+        },
+        {
+          "configuration": {
+            "export": "${job.name}",
+            "group": "export",
+            "value": "${data.headers*}\\n${data.csv*}"
+          },
+          "nodeStep": false,
+          "type": "export-var"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "LogFilter": [
+          {
+            "config": {
+              "loglevel": "verbose",
+              "matchLoglevel": "all",
+              "quietMatch": "true",
+              "regex": "^\\{.*\\}$"
+            },
+            "type": "quiet-output"
+          }
+        ]
+      },
+      "strategy": "node-first"
+    },
+    "tags": "todo",
+    "uuid": "481c0e19-54e5-536d-bdec-3b52771facc7"
+  }
+]

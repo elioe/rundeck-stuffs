@@ -1,0 +1,50 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | install-windows-updates-autoreboot |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Automates Windows Update installation with automatic reboot capability<br>- Downloads and installs all available Microsoft updates<br>- Automatically reboots the system when required by updates<br>- Executes across multiple Windows nodes simultaneously<br>- Provides comprehensive logging of update installation process |\n| Last Modified Date | 2026-05-12T19:46:52Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Windows PowerShell execution policy must allow script execution\n- PSWindowsUpdate module must be installed on target nodes\n- Administrative privileges required on target systems\n- Network connectivity to Microsoft Update servers\n- Sufficient disk space for update downloads and installation\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| N/A | No configurable options | N/A | N/A | N/A | Job uses default Microsoft Update settings |\n\n**External Endpoints**:\n- Microsoft Update servers\n- Windows Update catalog services\n\n**Steps**:\n- download-and-install-windows-updates: Executes PowerShell command to download, install, and auto-reboot for Windows updates\n\n**Technical Details**:\n- Programming Language: PowerShell\n- Runtime: Windows PowerShell\n- Step Types: Node step (script execution)\n- Execution Strategy: Node-first (completes all steps on each node before moving to next)\n- Thread Count: 5 concurrent executions\n- PowerShell Module: PSWindowsUpdate (Install-WindowsUpdate cmdlet)\n\n**Disclaimer**:\nThis automation job is provided as-is. Always test in non-production environments first. Ensure proper backup and recovery procedures are in place before executing system updates.",
+    "executionEnabled": true,
+    "group": "windows/management",
+    "id": "1961af76-7eca-4939-8112-5bf91406fa13",
+    "loglevel": "INFO",
+    "name": "install-windows-updates-autoreboot",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "5"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "plugins": {
+      "ExecutionLifecycle": {}
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "description": "download-and-install-windows-updates",
+          "fileExtension": "ps1",
+          "interpreterArgsQuoted": false,
+          "script": "Install-WindowsUpdate -MicrosoftUpdate -AcceptAll -AutoReboot",
+          "scriptInterpreter": "powershell"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "automation,reboot,updates,windows",
+    "uuid": "1961af76-7eca-4939-8112-5bf91406fa13"
+  }
+]

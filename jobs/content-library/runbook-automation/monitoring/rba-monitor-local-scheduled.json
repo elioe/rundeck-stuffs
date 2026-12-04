@@ -1,0 +1,179 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | rba-monitor-local-scheduled |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Automated monitoring job that executes local RBA monitoring tasks on a scheduled basis<br>- Runs monitoring checks every hour at the top of the minute (0 seconds)<br>- Performs repeated monitoring cycles with 10-minute intervals between each execution<br>- Executes the rba-monitor-local job six times in sequence with sleep periods<br>- Designed for continuous monitoring and alerting in runbook automation environments<br>- Self-hosted only solution for security and logging purposes |\n| Last Modified Date | 2026-04-16T21:41:22Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid RBA API token stored in the project key storage\n- Access to the runbook-automation/monitoring group\n- Proper permissions to execute the referenced rba-monitor-local job\n- Self-hosted Rundeck environment (not compatible with cloud instances)\n- Unix-based system environment\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|---------|---------|-------|\n| rd-token | RBA API token | true | true | N/A | Stored in keys/project/${job.project}/rd-token |\n| project | Project to use. Current project by default | true | false | ${job.project} | Values loaded from rba-data-option-project.json |\n\n**External Endpoints**:\n- RBA API endpoints (accessed via rd-token)\n- Local file system for project data options\n- Referenced monitoring job endpoints through rba-monitor-local\n\n**Steps**:\n- Execute rba-monitor-local job with node intersection filtering\n- Sleep for 600 seconds (10 minutes)\n- Execute rba-monitor-local job again with node intersection filtering\n- Sleep for 600 seconds (10 minutes)\n- Execute rba-monitor-local job again with node intersection filtering\n- Sleep for 600 seconds (10 minutes)\n- Execute rba-monitor-local job again with node intersection filtering\n- Sleep for 600 seconds (10 minutes)\n- Execute rba-monitor-local job again with node intersection filtering\n- Sleep for 600 seconds (10 minutes)\n- Execute rba-monitor-local job final time with node intersection filtering\n\n**Technical Details**:\n- Step Types: Workflow steps (job references and sleep commands)\n- Referenced Workflows: rba-monitor-local (UUID: f1769062-edee-425d-809c-fce402316f21)\n- Plugins: ExecutionLifecycle with roi-metrics for user ROI data collection\n- Execution Strategy: node-first with keepgoing disabled\n- Schedule Configuration: Cron-based scheduling (every hour at minute 0)\n- Node Filtering: Uses nodeIntersect dispatch method for targeted execution\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "runbook-automation/monitoring",
+    "id": "3d336e82-4fe1-4e86-a4a3-410b7900d0df",
+    "loglevel": "INFO",
+    "name": "rba-monitor-local-scheduled",
+    "nodeFilterEditable": false,
+    "options": [
+      {
+        "description": "RBA API token",
+        "name": "rd-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/rd-token",
+        "valueExposed": true
+      },
+      {
+        "description": "Project to use. Current project by default",
+        "name": "project",
+        "required": true,
+        "type": "text",
+        "value": "${job.project}",
+        "valuesUrl": "file:${rundeck.basedir}/var/rba-data-option-local-project.json"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "schedule": {
+      "month": "*",
+      "time": {
+        "hour": "*",
+        "minute": "0",
+        "seconds": "0"
+      },
+      "weekday": {
+        "day": "*"
+      },
+      "year": "*"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "jobref": {
+            "group": "runbook-automation/monitoring",
+            "name": "rba-monitor-local",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "f1769062-edee-425d-809c-fce402316f21"
+          }
+        },
+        {
+          "configuration": {
+            "duration": "600"
+          },
+          "nodeStep": false,
+          "type": "sleep"
+        },
+        {
+          "jobref": {
+            "group": "runbook-automation/monitoring",
+            "name": "rba-monitor-local",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "f1769062-edee-425d-809c-fce402316f21"
+          }
+        },
+        {
+          "configuration": {
+            "duration": "600"
+          },
+          "nodeStep": false,
+          "type": "sleep"
+        },
+        {
+          "jobref": {
+            "group": "runbook-automation/monitoring",
+            "name": "rba-monitor-local",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "f1769062-edee-425d-809c-fce402316f21"
+          }
+        },
+        {
+          "configuration": {
+            "duration": "600"
+          },
+          "nodeStep": false,
+          "type": "sleep"
+        },
+        {
+          "jobref": {
+            "group": "runbook-automation/monitoring",
+            "name": "rba-monitor-local",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "f1769062-edee-425d-809c-fce402316f21"
+          }
+        },
+        {
+          "configuration": {
+            "duration": "600"
+          },
+          "nodeStep": false,
+          "type": "sleep"
+        },
+        {
+          "jobref": {
+            "group": "runbook-automation/monitoring",
+            "name": "rba-monitor-local",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "f1769062-edee-425d-809c-fce402316f21"
+          }
+        },
+        {
+          "configuration": {
+            "duration": "600"
+          },
+          "nodeStep": false,
+          "type": "sleep"
+        },
+        {
+          "jobref": {
+            "group": "runbook-automation/monitoring",
+            "name": "rba-monitor-local",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "f1769062-edee-425d-809c-fce402316f21"
+          }
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "logging,monitoring,notification,runbook-automation,scheduled,security,self-hosted-only,unix",
+    "uuid": "3d336e82-4fe1-4e86-a4a3-410b7900d0df"
+  }
+]

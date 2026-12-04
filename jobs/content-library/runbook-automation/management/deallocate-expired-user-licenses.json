@@ -1,0 +1,164 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**\n\n| Field | Value |\n|-------|-------|\n| Job Name | deallocate-expired-user-licenses |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Automatically identifies users who have been inactive for a specified period based on last login or job execution dates<br>- Deallocates licenses from expired users to optimize resource allocation<br>- Frees up license resources for active users in the system<br>- Provides automated license management and cost optimization<br>- Supports configurable expiration timeframes for flexible policy enforcement |\n| Last Modified Date | 2026-04-16T21:32:42Z |\n\n**Readme**\nClick on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**\n- Valid Rundeck API token with administrative privileges\n- Access to user management and license allocation endpoints\n- Python runtime environment available on execution nodes\n- Network connectivity to Rundeck API endpoints\n- Sufficient permissions to modify user license allocations\n\n**Options**\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| rd-token | RBA token | Yes | Yes | N/A | Stored in project keys |\n| expired-timeframe | Time frame range (days) to search for expired user licenses | Yes | No | 30 | Available values: 30, 90, 180, 365 |\n\n**External Endpoints**\n- `/user/list` - Retrieves list of all users\n- `/userclass/allocations` - Gets current license allocations\n- `/userclass/update` - Updates user license allocations\n- Rundeck API server URL for authentication and data retrieval\n\n**Steps**\n- Get RBA API version information using workflow step\n- Retrieve complete user list from the system via API call\n- Store user data for processing using JSON store filter\n- Fetch current license allocation information through API\n- Process allocation data and map to users using JSON mapper\n- Iterate through each user using JSON iteration plugin\n- Check expiration status based on last login or job execution dates\n- Compare user activity against configured timeframe threshold\n- Identify expired users who exceed the inactivity period\n- Deallocate licenses from expired users automatically via API calls\n- Log deallocation results and handle any API errors\n\n**Technical Details**\n- **Programming Language**: Python\n- **Runtime**: Python interpreter on execution nodes\n- **Framework**: Rundeck job orchestration with plugin integration\n- **Step Types**: Combination of workflow steps and node steps\n- **Workflows Used**: get-rba-api-version, run-api-call\n- **Plugins Used**: json-store-filter, json-mapper, quiet-output, iterate-json-script-nodestep-plugin\n- **Filters Used**: LogFilter for JSON processing and output management\n- **Data Processing**: JSON manipulation and filtering\n- **API Integration**: RESTful API calls with authentication headers\n\n**Disclaimer**\nThis document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "runbook-automation/management",
+    "id": "bc7c8a4b-6f09-41e5-9749-02a55faa186f",
+    "loglevel": "INFO",
+    "name": "deallocate-expired-user-licenses",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "RBA token",
+        "name": "rd-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/rd-token",
+        "valueExposed": true
+      },
+      {
+        "description": "Time frame range (days) to search for expired user licenses",
+        "enforced": true,
+        "name": "expired-timeframe",
+        "required": true,
+        "value": "30",
+        "values": [
+          "30",
+          "90",
+          "180",
+          "365"
+        ],
+        "valuesListDelimiter": ","
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "jobref": {
+            "group": "functions",
+            "name": "get-rba-api-version",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "9d4d709e-6b98-405c-b94f-98753249779f"
+          }
+        },
+        {
+          "jobref": {
+            "args": "-method GET -api-uri /user/list",
+            "group": "rba/management",
+            "name": "run-api-call",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "a18bde94-7e28-41c2-9149-82b540528a6b"
+          }
+        },
+        {
+          "exec": "echo ${export.run-api-call}",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "group": "data",
+                  "logData": "true",
+                  "path": "users"
+                },
+                "type": "json-store-filter"
+              },
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          }
+        },
+        {
+          "jobref": {
+            "args": "-method GET -api-uri /userclass/allocations",
+            "group": "runbook-automation/management",
+            "name": "run-api-call",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "a18bde94-7e28-41c2-9149-82b540528a6b"
+          }
+        },
+        {
+          "exec": "echo ${export.run-api-call}",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".allocations | to_entries | map([ { \"user\": .key, \"allocation\": .value} ] ) | add | [.]",
+                  "logData": "true",
+                  "prefix": "allocations"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          }
+        },
+        {
+          "configuration": {
+            "fileExtension": "py",
+            "jsonDataContextArray": "data.users",
+            "printIterationData": "true",
+            "script": "from datetime import datetime, timedelta\nimport json\nimport requests\nimport sys\n\nrdUrl = \"@job.serverUrl@\"\nrdToken = \"@option.rd-token@\"\nexpiredTimeframe = int(\"@option.expired-timeframe@\")\napiVersion = \"@export.apiversion@\"\n\nuserLogin = '$vars.login' if '${vars' not in '$vars.login' else ''\nuserLastLogin = '$vars.updated' if '${vars' not in '$vars.updated' else ''\nuserLastExecution = '$vars.lastJob' if '${vars' not in '$vars.lastJob' else ''\nallocations = json.loads('@data.allocations.0@') if '@data.allocations.0@' != None else ''\n\nexpired = False\ntoday = datetime.now()\nif userLastExecution:\n    lastExecutionDate = datetime.strptime(userLastExecution, '%Y-%m-%dT%H:%M:%SZ')\n    if today - lastExecutionDate > timedelta(days=expiredTimeframe):\n        expired = True\nelse:\n    lastLoginDate = datetime.strptime(userLastLogin, '%Y-%m-%dT%H:%M:%SZ')\n    if today - lastLoginDate > timedelta(days=expiredTimeframe):\n        expired = True\n\nif not expired:\n    print(f\"{userLogin} / Last Login: {userLastLogin} / Last Job Execution: {userLastExecution}\")\nelse:\n    print(f\"[EXPIRED] {userLogin} / Last Login: {userLastLogin} / Last Job Execution: {userLastExecution}\")\n    if allocations:\n        for license in allocations:\n            if license['user'] == userLogin:\n                endpointLicenseUpdate = f\"{rdUrl}/api/{apiVersion}/userclass/update\"\n                headers = {\n                    \"X-Rundeck-Auth-Token\": rdToken,\n                    \"Accept\": \"application/json\",\n                    \"Content-Type\": \"application/json\"\n                }\n                data = {\n                    \"bulkRemove\": \"true\",\n                    \"usernames\": [userLogin]\n                }\n                response = requests.post(endpointLicenseUpdate, headers=headers, json=data)\n                if response.status_code == 200:\n                    print(f\"License deallocated: {license['allocation']}\\n\")\n                else:\n                    print(response.text)\n                    sys.exit(1)\n",
+            "scriptInterpreter": "python",
+            "stopIterationOnFailure": "false"
+          },
+          "nodeStep": true,
+          "type": "iterate-json-script-nodestep-plugin"
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "tags": "licensing,management,runbook-automation,users",
+    "uuid": "bc7c8a4b-6f09-41e5-9749-02a55faa186f"
+  }
+]

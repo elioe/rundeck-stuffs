@@ -1,0 +1,54 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | create-test-pods-with-mixed-states |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Creates three test pods in an EKS cluster for testing purposes<br>- Deploys two pods in running state using valid busybox images<br>- Creates one pod with intentional error state using invalid image tag<br>- Useful for testing monitoring, alerting, and pod management workflows |\n| Last Modified Date | 2026-05-04T19:50:17Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- EKS cluster must be accessible and configured\n- Kubernetes plugin must be installed and configured\n- Target node must have kubectl access to the EKS cluster\n- Test namespace must exist or be creatable\n- Appropriate RBAC permissions for pod creation\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| N/A | No configurable options | N/A | N/A | N/A | Uses hardcoded values |\n\n**External Endpoints**:\n- AWS EKS Cluster API\n- Docker Hub (for busybox images)\n\n**Steps**:\n- create-mixed-state-test-pods: Creates three pods with different states for testing\n\n**Technical Details**:\n- Step Types: Node step using kubernetes-clusters-create-object plugin\n- Plugins Used: kubernetes-clusters-create-object\n- Filters Used: name: cw-eks-cluster\n- Output Format: JSON\n- Kubernetes Resources: Pod objects in test namespace\n- Container Images: busybox:1.36 (valid), busybox:notfound (invalid)\n\n**Disclaimer**:\nThis job is provided as-is for testing purposes. The intentional failure pod is designed to create an error state. Ensure proper cleanup procedures are in place.",
+    "executionEnabled": true,
+    "group": "aws/eks",
+    "id": "44de602b-d8a3-4661-8bdc-f2f7b530da78",
+    "loglevel": "INFO",
+    "name": "create-test-pods-with-mixed-states",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "plugins": {
+      "ExecutionLifecycle": {}
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "configuration": {
+            "namespace": "test",
+            "objectType": "Pods",
+            "objectYaml": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: ok-busybox-1\n  namespace: test\nspec:\n  containers:\n  - name: bb\n    image: busybox:1.36\n    command: [\"sh\",\"-c\",\"sleep 3600\"]\n  restartPolicy: Always\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: ok-busybox-2\n  namespace: test\nspec:\n  containers:\n  - name: bb\n    image: busybox:1.36\n    command: [\"sh\",\"-c\",\"sleep 3600\"]\n  restartPolicy: Always\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: fail-badimage\n  namespace: test\nspec:\n  containers:\n  - name: bb\n    image: busybox:notfound\n    command: [\"sh\",\"-c\",\"sleep 3600\"]\n  restartPolicy: Always",
+            "outputFormat": "JSON"
+          },
+          "description": "create-mixed-state-test-pods",
+          "nodeStep": true,
+          "type": "kubernetes-clusters-create-object"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "aws,eks,kubernetes,pods,testing",
+    "uuid": "44de602b-d8a3-4661-8bdc-f2f7b530da78"
+  }
+]

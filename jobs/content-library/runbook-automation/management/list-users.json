@@ -1,0 +1,64 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | list-users |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Retrieves a comprehensive list of users from the system via API call<br>- Processes user data through JSON iteration for structured output<br>- Provides management capabilities for user administration tasks<br>- Enables automated user inventory and reporting functionality |\n| Last Modified Date | 2026-04-16T21:33:17Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Access to the management API endpoint (/user/list)\n- Valid authentication credentials for API calls\n- Network connectivity to the target system\n- Appropriate permissions to execute user management operations\n- Runner node with runnerId matching the filter pattern\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| No user-configurable options | This job uses predefined parameters | N/A | N/A | N/A | All parameters are hardcoded in the job definition |\n\n**External Endpoints**:\n- User Management API - /user/list endpoint (GET method)\n\n**Steps**:\n- Execute API call to retrieve user list data using GET method on /user/list endpoint\n- Process the returned JSON data through iteration plugin\n- Print iteration data for each user record found\n- Continue processing all user records without stopping on individual failures\n- Generate structured output of all users in the system\n\n**Technical Details**:\n- **Step Types**: Combination of job reference steps and node steps\n- **Referenced Jobs**: run-api-call (UUID: a18bde94-7e28-41c2-9149-82b540528a6b)\n- **Plugins Used**: iterate-json-script-nodestep-plugin\n- **Execution Strategy**: node-first with keepgoing disabled\n- **Node Filtering**: Uses runner-based filtering with runnerId pattern matching\n- **Thread Count**: Single-threaded execution (threadcount: 1)\n- **Log Level**: INFO level logging enabled\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "runbook-automation/management",
+    "id": "8d41acc9-b637-48cb-963c-d2dc5e020479",
+    "loglevel": "INFO",
+    "name": "list-users",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "jobref": {
+            "args": "-method GET -api-uri /user/list",
+            "group": "rba/management",
+            "name": "run-api-call",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "a18bde94-7e28-41c2-9149-82b540528a6b"
+          }
+        },
+        {
+          "configuration": {
+            "jsonDataContextArray": "export.run-api-call",
+            "printIterationData": "true",
+            "script": "true",
+            "stopIterationOnFailure": "false"
+          },
+          "nodeStep": true,
+          "type": "iterate-json-script-nodestep-plugin"
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "tags": "management,runbook-automation,users",
+    "uuid": "8d41acc9-b637-48cb-963c-d2dc5e020479"
+  }
+]

@@ -1,0 +1,124 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|--------|\n| Job Name | list-services |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Retrieves a comprehensive list of services from PagerDuty platform<br>- Processes and transforms service data into structured JSON format<br>- Extracts key service attributes including ID, name, status, and HTML URL<br>- Iterates through each service to display individual service details<br>- Provides formatted output for service monitoring and management purposes |\n| Last Modified Date | 2026-04-16T21:24:27Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Access to PagerDuty API with appropriate authentication credentials\n- Runner node with proper connectivity to PagerDuty services\n- Bash shell environment available on target nodes\n- JSON processing capabilities (jq or equivalent)\n- Proper network connectivity to external PagerDuty endpoints\n- Valid PagerDuty instance configuration\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|---------|---------|-------|\n| pd-instance | PagerDuty IM instance | true | false | your-subdomain.pagerduty.com | Enforced value from predefined list |\n\n**External Endpoints**:\n- PagerDuty API services endpoint\n- PagerDuty HTML interface URLs for service access\n- your-subdomain.pagerduty.com instance\n\n**Steps**:\n- Execute PagerDuty list-resource job with services parameter to retrieve raw service data\n- Process the exported service data and apply JSON mapping transformation to extract services array\n- Filter service data to extract relevant fields: id, name, status, and html_url for each service\n- Store the processed JSON data in the data context under the extract path\n- Iterate through each service record in the extracted data array using the iterate-json plugin\n- Display individual service details including ID, name, status, and URL for each service\n- Apply quiet output filtering throughout the process to reduce verbose logging\n\n**Technical Details**:\n- **Programming Languages**: Bash scripting\n- **Runtime Environment**: Unix/Linux shell environment\n- **Step Types**: Mixed workflow steps and node steps\n- **Workflows Referenced**: PagerDuty/list-resource workflow\n- **Plugins Used**: \n  - json-mapper (LogFilter)\n  - quiet-output (LogFilter)\n  - json-store-filter (LogFilter)\n  - iterate-json-script-nodestep-plugin (NodeStep)\n- **Filters Applied**: JSON mapping, quiet output, and data storage filters\n- **Execution Strategy**: Node-first strategy with single thread execution\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "pagerduty",
+    "id": "ad941d7d-a4cb-43d8-8579-1ec65c2147d8",
+    "loglevel": "INFO",
+    "name": "list-services",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "PagerDuty IM instance",
+        "enforced": true,
+        "name": "pd-instance",
+        "required": true,
+        "value": "your-subdomain.pagerduty.com",
+        "values": [
+          "your-subdomain.pagerduty.com"
+        ],
+        "valuesListDelimiter": ","
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "jobref": {
+            "args": "-pd-resource services",
+            "group": "PagerDuty",
+            "name": "list-resource",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "6639adb8-740e-4885-b070-0dee4f4f100c"
+          }
+        },
+        {
+          "exec": "echo ${export.list-resource}",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".services | map( [ { \"id\": .id, \"name\": .name, \"status\": .status, \"url\": .html_url } ] ) | add | [.]",
+                  "logData": "true",
+                  "prefix": "json"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          }
+        },
+        {
+          "exec": "echo ${data.json.0}",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "group": "data",
+                  "logData": "true",
+                  "path": "extract"
+                },
+                "type": "json-store-filter"
+              },
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          }
+        },
+        {
+          "configuration": {
+            "jsonDataContextArray": "data.extract",
+            "printIterationData": "true",
+            "script": "#!/bin/bash\n\n[[ -n \"$vars.id\" ]] && echo \"$vars.id\"\n[[ -n \"$vars.name\" ]] && echo \"$vars.name\"\n[[ -n \"$vars.status\" ]] && echo \"$vars.status\"\n[[ -n \"$vars.url\" ]] && echo \"$vars.url\"",
+            "stopIterationOnFailure": "false"
+          },
+          "nodeStep": true,
+          "type": "iterate-json-script-nodestep-plugin"
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "tags": "api,list,pagerduty,services",
+    "uuid": "ad941d7d-a4cb-43d8-8579-1ec65c2147d8"
+  }
+]

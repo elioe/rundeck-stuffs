@@ -1,0 +1,118 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | list-resource |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Automation job designed to interact with PagerDuty API to retrieve resource information<br>- Fetches comprehensive data from various PagerDuty resources including escalation policies, incidents, maintenance windows, oncalls, schedules, services, teams, and users<br>- Provides total count information for the requested resources<br>- Captures and exports the JSON response data for further processing or analysis<br>- Supports secure token-based authentication for PagerDuty API access |\n| Last Modified Date | 2026-04-16T21:24:42Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid PagerDuty API token with appropriate permissions\n- Network connectivity to PagerDuty API (https://api.pagerduty.com)\n- Rundeck node with runner capability matching the filter criteria\n- Proper SSL/TLS configuration for secure API communication\n- PagerDuty token stored in project key storage at keys/project/${job.project}/pd-token\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| pd-token | PD token | No | Yes | N/A | Stored securely in project key storage |\n| pd-instance | PagerDuty IM instance | Yes | No | your-subdomain.pagerduty.com | Enforced value selection |\n| pd-resource | PD resource | Yes | No | N/A | Must be one of: escalation_policies, incidents, maintenance_windows, oncalls, schedules, services, teams, users |\n\n**External Endpoints**:\n- PagerDuty API (https://api.pagerduty.com)\n\n**Steps**:\n- Execute HTTP GET request to PagerDuty API endpoint with specified resource type\n- Include total count parameter in the API request for comprehensive data retrieval\n- Apply secure token-based authentication using Authorization header with Token token format\n- Set request timeout to 30 seconds with SSL verification enabled\n- Capture and parse the JSON response using key-value data filter with multiline support\n- Hide sensitive output while logging structured data for security\n- Export the captured JSON data to a variable named after the job name for downstream use\n\n**Technical Details**:\n- **Step Types**: Workflow steps\n- **Plugins Used**: \n  - edu.ohio.ais.rundeck.HttpWorkflowStepPlugin (HTTP request execution)\n  - key-value-data-multilines (Log filtering and data capture)\n  - export-var (Variable export functionality)\n- **Filters**: LogFilter with JSON data capture capabilities using regex pattern matching\n- **Runtime**: Rundeck workflow engine\n- **Authentication Method**: Token-based API authentication with secure storage\n- **Data Format**: JSON response processing and export\n- **Execution Strategy**: node-first with single thread execution\n- **Node Filter**: Universal filter (.*) with exclude precedence enabled\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "pagerduty",
+    "id": "6639adb8-740e-4885-b070-0dee4f4f100c",
+    "loglevel": "INFO",
+    "name": "list-resource",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "PD token",
+        "name": "pd-token",
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/pd-token",
+        "valueExposed": true
+      },
+      {
+        "description": "PagerDuty IM instance",
+        "enforced": true,
+        "name": "pd-instance",
+        "required": true,
+        "value": "your-subdomain.pagerduty.com",
+        "values": [
+          "your-subdomain.pagerduty.com"
+        ],
+        "valuesListDelimiter": ","
+      },
+      {
+        "description": "PD resource",
+        "enforced": true,
+        "name": "pd-resource",
+        "required": true,
+        "sortValues": true,
+        "values": [
+          "escalation_policies",
+          "incidents",
+          "maintenance_windows",
+          "oncalls",
+          "schedules",
+          "services",
+          "teams",
+          "users"
+        ],
+        "valuesListDelimiter": ","
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "configuration": {
+            "authentication": "None",
+            "checkResponseCode": "false",
+            "headers": "Authorization: Token token=${option.pd-token}",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "https://api.pagerduty.com/${option.pd-resource}?total=true",
+            "sslVerify": "true",
+            "timeout": "30000"
+          },
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "true",
+                  "name": "json",
+                  "regex": "^(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "export": "${job.name}",
+            "group": "export",
+            "value": "${data.json}"
+          },
+          "nodeStep": false,
+          "type": "export-var"
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "tags": "api,list,pagerduty,resource",
+    "uuid": "6639adb8-740e-4885-b070-0dee4f4f100c"
+  }
+]

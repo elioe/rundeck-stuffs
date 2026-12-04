@@ -1,0 +1,93 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | get-pagerduty-user-email |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Retrieves user email address from PagerDuty API using user ID<br>- Authenticates with PagerDuty using secure API token<br>- Extracts and displays the email field from user profile data<br>- Provides quick lookup functionality for PagerDuty user contact information |\n| Last Modified Date | 2026-05-13T03:03:17Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid PagerDuty API token with user read permissions\n- PagerDuty user ID for target user\n- Network connectivity to PagerDuty API endpoints\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| pd-token | PagerDuty API token | Yes | Yes | - | Stored in key storage |\n| user-id | PagerDuty user identifier | Yes | No | - | Target user to retrieve email for |\n\n**External Endpoints**:\n- PagerDuty REST API (api.pagerduty.com)\n\n**Steps**:\n- retrieve-user-profile: Query PagerDuty API for user details and extract email address\n- display-email-result: Output the retrieved email address to job log\n\n**Technical Details**:\n- Step Types: Plugin step, Node step\n- Plugins: pagerduty-get-user, json-mapper log filter\n- Runtime: Rundeck execution environment\n- API Integration: PagerDuty REST API v2\n- Data Processing: JSON response parsing and field extraction\n\n**Disclaimer**:\nThis job definition was generated following RBA standards. Verify all configurations and test thoroughly before production use. Ensure proper access controls and security measures are in place.",
+    "executionEnabled": true,
+    "group": "pagerduty/users",
+    "id": "cfdc204c-fdd8-4823-ab69-68ddad874b05",
+    "loglevel": "INFO",
+    "name": "get-pagerduty-user-email",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "PagerDuty API token",
+        "name": "pd-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/pd-token",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "description": "PagerDuty user identifier",
+        "name": "user-id",
+        "required": true,
+        "type": "text"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "runnerSelector": {
+      "runnerFilterMode": "LOCAL",
+      "runnerFilterType": "LOCAL_RUNNER"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "configuration": {
+            "apiKey": "${option.pd-token}",
+            "pd-id": "${option.user-id}"
+          },
+          "description": "retrieve-user-profile",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "filter": ".user.email",
+                  "logData": "true",
+                  "prefix": "email"
+                },
+                "type": "json-mapper"
+              }
+            ]
+          },
+          "type": "pagerduty-get-user"
+        },
+        {
+          "description": "display-email-result",
+          "exec": "echo ${data.email}"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "email-lookup,user-management",
+    "uuid": "cfdc204c-fdd8-4823-ab69-68ddad874b05"
+  }
+]

@@ -1,0 +1,69 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "",
+    "executionEnabled": true,
+    "group": "runner/management",
+    "id": "23df1464-572e-47c6-97ba-1b3379cbdb98",
+    "loglevel": "INFO",
+    "name": "runner-plugin-upload",
+    "nodeFilterEditable": false,
+    "options": [
+      {
+        "name": "file",
+        "required": true,
+        "type": "file"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "exec": "cat ${file.file} | base64 -w 0",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "false",
+                  "name": "file",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          }
+        },
+        {
+          "configuration": {
+            "export": "${job.name}",
+            "group": "export",
+            "value": "${data.file*}"
+          },
+          "nodeStep": false,
+          "type": "export-var"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "plugin,runner,self-hosted-only,upload",
+    "uuid": "23df1464-572e-47c6-97ba-1b3379cbdb98"
+  }
+]

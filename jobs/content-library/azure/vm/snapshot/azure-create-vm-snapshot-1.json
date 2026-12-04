@@ -1,0 +1,77 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | azure-create-vm-snapshot-1 |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Orchestrates Azure virtual machine snapshot creation across multiple nodes<br>- Executes parallel snapshot operations for OS disks<br>- Generates unique snapshot names using execution ID for traceability<br>- Manages resource group-based VM filtering and processing<br>- Provides centralized snapshot management for Azure infrastructure |\n| Last Modified Date | 2026-04-22T14:41:07Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Azure CLI or PowerShell modules installed on target nodes\n- Appropriate Azure permissions for snapshot creation\n- Access to target resource groups\n- Network connectivity to Azure APIs\n- Valid node properties: osDisk:name, resourceGroup\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| N/A | No user-defined options | N/A | N/A | N/A | Uses node properties and job execution ID |\n\n**External Endpoints**:\n- Azure Resource Manager API\n- Azure Storage Services\n- Azure Compute Services\n\n**Steps**:\n- execute-snapshot-creation: Calls child job to create individual VM snapshots with generated snapshot names\n\n**Technical Details**:\n- Step Types: Workflow step (job reference)\n- Workflows referenced: Azure Snapshot Child Job\n- Execution strategy: Parallel processing\n- Node filters: Name-based filtering for resource groups\n- Runtime: Azure infrastructure\n\n**Disclaimer**: This automation job is provided as-is. Always test in non-production environments first. Ensure proper backup and recovery procedures are in place before executing snapshot operations.",
+    "executionEnabled": true,
+    "group": "azure/vm/snapshot",
+    "id": "1bf99374-4e6b-4f91-aead-c3f0ab8eaa6c",
+    "loglevel": "INFO",
+    "name": "azure-create-vm-snapshot-1",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "Azure resource group containing the disk",
+        "name": "resource-group",
+        "required": true,
+        "type": "text",
+        "value": "rg-automation-demos"
+      },
+      {
+        "description": "Name of the OS disk to create snapshot from",
+        "name": "os-disk-name",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "Name for the created snapshot",
+        "name": "snapshot-name",
+        "required": true,
+        "type": "text"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {}
+    },
+    "runnerSelector": {
+      "runnerFilterMode": "LOCAL",
+      "runnerFilterType": "LOCAL_RUNNER"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "description": "execute-snapshot-creation",
+          "jobref": {
+            "args": "-resource-group ${option.resource-group} -os-disk-name ${option.os-disk-name} -snapshot-name ${option.snapshot-name}",
+            "group": "azure/vm/snapshot",
+            "name": "azure-create-vm-snapshot-2",
+            "nodeStep": "true",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "project": "ContentLibrary-DEV",
+            "uuid": "37a40994-a422-48d9-b166-c93019c280a3"
+          }
+        }
+      ],
+      "keepgoing": true,
+      "strategy": "parallel"
+    },
+    "tags": "azure,backup,snapshot,storage,vm",
+    "uuid": "1bf99374-4e6b-4f91-aead-c3f0ab8eaa6c"
+  }
+]

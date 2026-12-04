@@ -1,0 +1,132 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | database-cli |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Provides a command-line interface for executing SQL queries against various database systems<br>- Supports multiple database drivers including MariaDB, PostgreSQL, SQL Server, and Oracle<br>- Allows execution of SQL queries either through direct input or file upload<br>- Returns query results in JSON format for easy processing and integration<br>- Implements conditional execution logic to handle different query input methods |\n| Last Modified Date | 2026-04-16T20:53:42Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Database server must be accessible from the runner node\n- Appropriate database drivers must be installed on the target system\n- Valid database credentials with necessary permissions for query execution\n- Network connectivity to the database server\n- SQLRunner plugin must be installed and configured\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| username | Database username for authentication | true | false | - | User must have appropriate database permissions |\n| password | Database password for authentication | true | true | - | Password is secured and exposed for plugin use |\n| jdbc-driver | JDBC driver class for database connection | true | false | org.mariadb.jdbc.Driver | Enforced selection from predefined driver list |\n| jdbc-url | JDBC connection URL for target database | true | false | jdbc:mysql://localhost:3306/test?useSSL=false&allowPublicKeyRetrieval=true | Includes sample URLs for different database types |\n| queries | SQL queries to execute (semicolon delimited) | false | false | SELECT 1 | Multi-valued option supporting multiple queries |\n| file-queries | File containing SQL queries to execute | false | false | - | File upload option for batch query execution |\n\n**External Endpoints**:\n- Target database server (configurable via jdbc-url option)\n- Database systems supported: MySQL/MariaDB, PostgreSQL, SQL Server, Oracle\n\n**Steps**:\n- Validate input parameters and database connection settings\n- Execute conditional logic to determine query source (direct input vs file)\n- If queries provided via options: Execute SQL queries from the queries parameter using SQLRunner plugin\n- If file provided: Execute SQL queries from uploaded file using SQLRunner plugin\n- Process each SQL statement using semicolon as delimiter\n- Commit database transactions upon successful execution\n- Format and return query results in JSON format\n- Handle errors and rollback transactions if necessary\n\n**Technical Details**:\n- **Step Types**: Node steps exclusively\n- **Plugins Used**: \n  - org.rundeck.sqlrunner.SQLRunnerNodeStepPlugin (SQL execution)\n  - ExecutionLifecycle roi-metrics plugin (ROI tracking)\n- **Workflow Strategy**: Ruleset-based conditional execution\n- **Execution Rules**:\n  - run-queries step executes when file-queries is not provided\n  - run-queries-file step executes when file-queries is provided\n- **Runtime Environment**: Requires JDBC drivers and database connectivity\n- **Output Format**: JSON formatted query results\n- **Transaction Management**: Auto-commit enabled for all operations\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "database/management",
+    "id": "b5a885e0-1ddc-45fc-8147-8626178ab6bc",
+    "loglevel": "INFO",
+    "name": "database-cli",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "name": "username",
+        "required": true
+      },
+      {
+        "name": "password",
+        "required": true,
+        "secure": true,
+        "valueExposed": true
+      },
+      {
+        "enforced": true,
+        "name": "jdbc-driver",
+        "required": true,
+        "value": "org.mariadb.jdbc.Driver",
+        "values": [
+          "com.microsoft.sqlserver.jdbc.SQLServerDriver",
+          "oracle.jdbc.driver.OracleDriver",
+          "org.mariadb.jdbc.Driver",
+          "org.postgresql.Driver"
+        ],
+        "valuesListDelimiter": ","
+      },
+      {
+        "name": "jdbc-url",
+        "required": true,
+        "value": "jdbc:mysql://localhost:3306/test?useSSL=false&allowPublicKeyRetrieval=true",
+        "values": [
+          "jdbc:mysql://localhost:3306/test?useSSL=false&allowPublicKeyRetrieval=true",
+          "jdbc:mariadb://localhost:3309/test?useSSL=false&allowPublicKeyRetrieval=true",
+          "jdbc:postgresql://localhost:5432/test",
+          "jdbc:sqlserver://localhost:1433;databaseName=test",
+          "jdbc:oracle:thin:@localhost:1521:test"
+        ],
+        "valuesListDelimiter": ","
+      },
+      {
+        "delimiter": " ; ",
+        "multivalued": true,
+        "name": "queries",
+        "values": [
+          "SELECT 1"
+        ],
+        "valuesListDelimiter": ","
+      },
+      {
+        "name": "file-queries",
+        "type": "file"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "runnerSelector": {
+      "runnerFilterMode": "LOCAL",
+      "runnerFilterType": "LOCAL_RUNNER"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "configuration": {
+            "commit": "true",
+            "format": "json",
+            "jdbcDriver": "${option.jdbc-driver}",
+            "jdbcUrl": "${option.jdbc-url}",
+            "password": "${option.password}",
+            "scriptBody": "${option.queries}",
+            "statementDelimiter": ";",
+            "user": "${option.username}"
+          },
+          "description": "run-queries",
+          "nodeStep": true,
+          "type": "org.rundeck.sqlrunner.SQLRunnerNodeStepPlugin"
+        },
+        {
+          "configuration": {
+            "commit": "true",
+            "format": "json",
+            "jdbcDriver": "${option.jdbc-driver}",
+            "jdbcUrl": "${option.jdbc-url}",
+            "password": "${option.password}",
+            "scriptPath": "${file.file-queries}",
+            "statementDelimiter": ";",
+            "user": "${option.username}"
+          },
+          "description": "run-queries-file",
+          "nodeStep": true,
+          "type": "org.rundeck.sqlrunner.SQLRunnerNodeStepPlugin"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "ruleset": {
+            "rules": "[run-queries] if:file.queries-file!~.*\n[run-queries-file] if:file.queries-file=~.*\n"
+          }
+        }
+      },
+      "strategy": "ruleset"
+    },
+    "tags": "cli,database,management,sql",
+    "uuid": "b5a885e0-1ddc-45fc-8147-8626178ab6bc"
+  }
+]

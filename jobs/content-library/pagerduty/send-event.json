@@ -1,0 +1,169 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | send-event |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Sends events to PagerDuty for incident management and alerting<br>- Supports multiple event actions including trigger, acknowledge, and resolve<br>- Allows customization of event severity, source, component, and custom details<br>- Provides flexible routing with deduplication keys for event management<br>- Estimated duration: 30-60 seconds |\n| Last Modified Date | 2026-04-22T19:03:52Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid PagerDuty service key with appropriate permissions\n- Network connectivity to PagerDuty Events API (events.pagerduty.com)\n- Proper authentication credentials stored in secure storage\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| pd-service-key | PagerDuty service key for authentication | Yes | Yes | - | Stored in secure key storage |\n| pd-event-dedupe-key | Event deduplication key for grouping related events | Yes | No | - | Used to prevent duplicate alerts |\n| pd-event-action | Action to perform on the event | Yes | No | trigger | Options: trigger, acknowledge, resolve |\n| pd-event-severity | Severity level of the event | Yes | No | critical | Options: critical, warning, error, info |\n| pd-event-summary | Brief description of the event | Yes | No | - | Main event message |\n| pd-event-source | Source system or service generating the event | Yes | No | ${job.name} | Defaults to job name |\n| pd-event-component | Component or service affected | No | No | ${job.name} | Defaults to job name |\n| pd-event-group | Logical grouping for the event | No | No | - | Optional categorization |\n| pd-event-class | Classification of the event type | No | No | - | Optional event classification |\n| pd-event-custom-details | Custom key-value pairs for additional event context | No | No | - | JSON format with validation |\n\n**External Endpoints**:\n- PagerDuty Events API v2: https://events.pagerduty.com/v2/enqueue\n\n**Steps**:\n- send-event: Sends basic PagerDuty event using native plugin when no custom details provided\n- send-event-with-custom-details: Sends enhanced PagerDuty event with custom details using HTTP workflow step\n\n**Technical Details**:\n- Step Types: Workflow steps using PagerDuty plugin and HTTP workflow plugin\n- Strategy: Ruleset-based conditional execution\n- Plugins: pd-sent-event-step, edu.ohio.ais.rundeck.HttpWorkflowStepPlugin\n- Node Filters: .* (all nodes)\n- Timeout: 30 seconds for HTTP requests\n- SSL Verification: Enabled\n\n**Disclaimer**:\nThis job definition is provided as-is for automation purposes. Users are responsible for testing in non-production environments, ensuring proper access controls, and validating that all security requirements are met before production deployment.",
+    "executionEnabled": true,
+    "group": "pagerduty",
+    "id": "e2129545-0f94-40bb-ad84-fc7dd4445994",
+    "loglevel": "INFO",
+    "name": "send-event",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "PagerDuty service key for authentication",
+        "name": "pd-service-key",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/pd-service-key",
+        "type": "secure",
+        "valueExposed": true
+      },
+      {
+        "description": "Event deduplication key for grouping related events",
+        "name": "pd-event-dedupe-key",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "Action to perform on the event",
+        "enforced": true,
+        "name": "pd-event-action",
+        "required": true,
+        "type": "select",
+        "value": "trigger",
+        "values": [
+          "trigger",
+          "acknowledge",
+          "resolve"
+        ],
+        "valuesListDelimiter": ","
+      },
+      {
+        "description": "Severity level of the event",
+        "enforced": true,
+        "name": "pd-event-severity",
+        "required": true,
+        "type": "select",
+        "value": "critical",
+        "values": [
+          "critical",
+          "warning",
+          "error",
+          "info"
+        ],
+        "valuesListDelimiter": ","
+      },
+      {
+        "description": "Brief description of the event",
+        "name": "pd-event-summary",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "Source system or service generating the event",
+        "name": "pd-event-source",
+        "required": true,
+        "type": "text",
+        "values": [
+          "${job.name}"
+        ],
+        "valuesListDelimiter": ","
+      },
+      {
+        "description": "Component or service affected",
+        "name": "pd-event-component",
+        "type": "text",
+        "values": [
+          "${job.name}"
+        ],
+        "valuesListDelimiter": ","
+      },
+      {
+        "description": "Logical grouping for the event",
+        "name": "pd-event-group",
+        "type": "text"
+      },
+      {
+        "description": "Classification of the event type",
+        "name": "pd-event-class",
+        "type": "text"
+      },
+      {
+        "description": "Custom key-value pairs for additional event context\n- Validates comma-separated key-value pairs where keys are quoted strings and values can be either quoted strings OR nested objects in curly braces.\n- (e.g., \"key1\":\"value1\", \"key2\":{\"subkey\":\"subvalue\"}).\n- Allows one or more entries with optional whitespace, supporting nested objects at any position.",
+        "name": "pd-event-custom-details",
+        "regex": "^\"[^\"]+\"\\s*:\\s*(\"([^\"]|\\\\\")*\"|\\{[^}]+\\})\\s*(,\\s*\"[^\"]+\"\\s*:\\s*(\"([^\"]|\\\\\")*\"|\\{[^}]+\\})\\s*)*$",
+        "type": "text"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "configuration": {
+            "component": "${option.pd-event-component}",
+            "dedupe_key": "${option.pd-event-dedupe-key}",
+            "event_action": "${option.pd-event-action}",
+            "group": "${option.pd-event-group}",
+            "images": "https://www.rundeck.com/hubfs/rundeck-app-assets/rundeck-by-pagerduty-icon.png",
+            "payload_class": "${option.pd-event-class}",
+            "payload_severity": "${option.pd-event-severity}",
+            "payload_source": "${option.pd-event-source}",
+            "payload_summary": "${option.pd-event-summary}",
+            "service_key": "${option.pd-service-key}"
+          },
+          "description": "send-basic-event",
+          "nodeStep": false,
+          "type": "pd-sent-event-step"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "body": "{\n  \"payload\": {\n    \"summary\": \"${option.pd-event-summary}\",\n    \"severity\": \"${option.pd-event-severity}\",\n    \"source\": \"${option.pd-event-source}\",\n    \"component\": \"${option.pd-event-component}\",\n    \"group\": \"${option.pd-event-group}\",\n    \"class\": \"${option.pd-event-class}\",\n    \"custom_details\": {\n      \"custom\": \"true\",\n      ${option.pd-event-custom-details}\n    }\n  },\n  \"routing_key\": \"${option.pd-service-key}\",\n  \"dedup_key\": \"${option.pd-event-dedupe-key}\",\n  \"event_action\": \"trigger\"\n}",
+            "method": "POST",
+            "printResponse": "true",
+            "printResponseCode": "true",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "https://events.pagerduty.com/v2/enqueue",
+            "sslVerify": "true",
+            "timeout": "30000",
+            "useSystemProxySettings": "false"
+          },
+          "description": "send-event-with-custom-details",
+          "nodeStep": false,
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "ruleset": {
+            "rules": "[send-basic-event] if:option.pd-event-custom-details!~.*\n[send-event-with-custom-details] if:option.pd-event-custom-details=~.*\n"
+          }
+        }
+      },
+      "strategy": "ruleset"
+    },
+    "tags": "alerting,event,incident,pagerduty",
+    "uuid": "e2129545-0f94-40bb-ad84-fc7dd4445994"
+  }
+]

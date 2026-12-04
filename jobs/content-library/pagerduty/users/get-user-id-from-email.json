@@ -1,0 +1,125 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | get-user-id-from-email |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Retrieves PagerDuty user ID by email address using API lookup\n- Subscribes the found user to incident status updates\n- Automatically resolves the specified PagerDuty incident\n- Provides secure token-based authentication for all API operations |\n| Last Modified Date | 2026-05-14T20:19:32Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid PagerDuty API token with user and incident management permissions\n- Python runtime environment with requests library\n- Network access to PagerDuty API endpoints\n- Valid incident ID for subscription and resolution operations\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| pd-token | PagerDuty API authentication token | true | true | | Stored in key storage |\n| user-email | Email address of user to find and subscribe | true | false | | Must match PagerDuty user email exactly |\n| incident-id | PagerDuty incident ID for subscription and resolution | true | false | | Valid incident identifier |\n\n**External Endpoints**:\n- https://api.pagerduty.com/users (GET - user lookup)\n- https://api.pagerduty.com/incidents/{id}/status_updates/subscribers (POST - subscription)\n- PagerDuty incident update API (via plugin)\n\n**Steps**:\n- lookup-user-by-email: Execute Python script to find user ID from email address\n- subscribe-user-to-incident: Add user as subscriber to incident status updates\n- resolve-incident: Close and resolve the PagerDuty incident\n\n**Technical Details**:\n- Programming Languages: Python\n- Runtimes: Python interpreter\n- Frameworks: requests library for HTTP operations\n- Step Types: Script step, HTTP workflow step, PagerDuty plugin step\n- Plugins: HttpWorkflowStepPlugin, pd-update-incident-step, key-value-data log filter\n- Filters: Password masking, key-value data extraction\n\n**Disclaimer**: This automation job interacts with external PagerDuty services. Ensure proper authentication and permissions before execution. Monitor job logs for sensitive information exposure.",
+    "executionEnabled": true,
+    "group": "pagerduty/users",
+    "id": "edc0d572-edc7-4a31-96ac-9e27dd94576d",
+    "loglevel": "INFO",
+    "name": "get-user-id-from-email",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "hidden": true,
+        "name": "pd-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/content-library/pd-token",
+        "valueExposed": true
+      },
+      {
+        "description": "Email address of the user to find in PagerDuty",
+        "name": "user-email",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "PagerDuty incident ID for subscription and resolution",
+        "name": "incident-id",
+        "required": true,
+        "type": "text"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {}
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "description": "lookup-user-by-email",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "invalidKeyPattern": "\\s|\\$|\\{|\\}|\\\\",
+                  "logData": "true",
+                  "name": "user_id",
+                  "regex": "(.*)",
+                  "replaceFilteredResult": "false"
+                },
+                "type": "key-value-data"
+              }
+            ]
+          },
+          "script": "import requests\n\ndef get_user_id(api_key, email):\n    headers = {\n        'Authorization': f'Token token={api_key}',\n        'Content-Type': 'application/json',\n    }\n    params = {\n        'query': email\n    }\n    response = requests.get('https://api.pagerduty.com/users', headers=headers, params=params)\n    if response.status_code == 200:\n        data = response.json()\n        if 'users' in data:\n            for user in data['users']:\n                if user['email'].lower() == email.lower():\n                    return user['id']\n        print(\"User not found.\")\n    else:\n        print(f\"Error: {response.status_code}\")\n        print(response.text)\n\n# Replace 'YOUR_API_KEY' with your PagerDuty API key\napi_key = '${option.pd-token}'\nemail = '${option.user-email}'  # Replace with the email address of the user you want to find\n\nuser_id = get_user_id(api_key, email)\nif user_id:\n    print(f\"{user_id}\")",
+          "scriptInterpreter": "python"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "body": "{\n  \"subscribers\": [\n    {\n      \"subscriber_id\": \"${data.user_id*}\",\n      \"subscriber_type\": \"user\"\n    }\n  ]\n}",
+            "headers": "{\"Accept\": \"application/vnd.pagerduty+json;version=2\",\"Authorization\": \"Token token=${option.pd-token}\",\"Content-Type\": \"application/json\"}",
+            "method": "POST",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "https://api.pagerduty.com/incidents/${option.incident-id}/status_updates/subscribers",
+            "sslVerify": "true",
+            "timeout": "30000"
+          },
+          "description": "subscribe-user-to-incident",
+          "nodeStep": false,
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "api_token": "keys/project/content-library/pd-token",
+            "email": "user2@example.com",
+            "incident_id": "${option.incident-id}",
+            "resolution": "resolved",
+            "status": "resolved"
+          },
+          "description": "resolve-incident",
+          "nodeStep": false,
+          "type": "pd-update-incident-step"
+        }
+      ],
+      "keepgoing": true,
+      "pluginConfig": {
+        "LogFilter": [
+          {
+            "config": {
+              "color": "red",
+              "replacement": "[SECURE]"
+            },
+            "type": "mask-passwords"
+          }
+        ],
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "api-integration,incident-management,pagerduty,user-management",
+    "uuid": "edc0d572-edc7-4a31-96ac-9e27dd94576d"
+  }
+]

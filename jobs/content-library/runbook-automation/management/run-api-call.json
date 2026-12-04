@@ -1,0 +1,252 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | run-api-call |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Executes API calls against the Rundeck RBA system itself<br>- Supports multiple HTTP methods (GET, POST, PUT) for different API operations<br>- Provides access to various system endpoints including system information, metrics, configuration, user management, and storage<br>- Captures and exports API response data for further processing or analysis<br>- Includes authentication handling using secure token storage<br>- Implements conditional execution based on selected HTTP method |\n| Last Modified Date | 2026-04-16T21:36:27Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid Rundeck authentication token stored in secure storage\n- Network connectivity to the Rundeck server\n- Appropriate permissions to access the selected API endpoints\n- Runner node with HTTP client capabilities\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|---------|---------|-------|\n| rd-token | RBA token | No | Yes | N/A | Stored in keys/project/${job.project}/rd-token |\n| method | API call method | Yes | No | GET | Enforced values: GET, POST, PUT |\n| api-uri | URI of API endpoint | Yes | No | /system/info | Predefined list includes system, metrics, config, user, storage endpoints |\n| body | Body to submit in API call | No | No | N/A | Optional parameter for request payload |\n\n**External Endpoints**:\n- Rundeck RBA API server (self-referential)\n- Various Rundeck API endpoints: /system/info, /metrics/metrics, /config/list, /user/list/, /system/acl/, /storage/keys, /projects, /tokens, /plugin/list, /system/calendars\n\n**Steps**:\n- Retrieve RBA API version by calling the get-rba-api-version job reference\n- Execute conditional HTTP request based on selected method:\n  - GET request: Performs GET operation against specified API endpoint\n  - POST request: Performs POST operation with optional body content\n  - PUT request: Performs PUT operation with optional body content\n- Configure HTTP client with authentication headers using secure token\n- Set request timeout to 30 seconds with SSL verification disabled\n- Capture API response using key-value data filter\n- Apply quiet output filter to manage log verbosity\n- Export captured response data for downstream consumption\n\n**Technical Details**:\n- **Step Types**: Combination of workflow steps (job reference, export variable) and node steps (HTTP requests)\n- **Workflows**: References get-rba-api-version job from functions group\n- **Plugins**: \n  - HTTP Workflow Node Step Plugin (edu.ohio.ais.rundeck.HttpWorkflowNodeStepPlugin)\n  - Export Variable plugin (export-var)\n- **Filters**: \n  - Key-value data multilines filter for response capture\n  - Quiet output filter for log management\n  - JSON mapper filter for result formatting\n- **Strategy**: Ruleset-based workflow execution with conditional logic\n- **Runtime**: Rundeck automation platform with plugin-based architecture\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "runbook-automation/management",
+    "id": "a18bde94-7e28-41c2-9149-82b540528a6b",
+    "loglevel": "INFO",
+    "name": "run-api-call",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "RBA token",
+        "name": "rd-token",
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/rd-token",
+        "valueExposed": true
+      },
+      {
+        "description": "API call method",
+        "enforced": true,
+        "name": "method",
+        "required": true,
+        "value": "GET",
+        "values": [
+          "GET",
+          "POST",
+          "PUT"
+        ],
+        "valuesListDelimiter": ","
+      },
+      {
+        "description": "URI of API endpoint",
+        "name": "api-uri",
+        "required": true,
+        "value": "/system/info",
+        "values": [
+          "/system/info",
+          "/metrics/metrics",
+          "/config/list",
+          "/user/list/",
+          "/system/acl/",
+          "/storage/keys",
+          "/projects",
+          "/tokens",
+          "/plugin/list",
+          "/system/calendars"
+        ],
+        "valuesListDelimiter": ","
+      },
+      {
+        "description": "Body to submit in API call",
+        "name": "body"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "runnerSelector": {
+      "runnerFilterMode": "LOCAL",
+      "runnerFilterType": "LOCAL_RUNNER"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "jobref": {
+            "group": "functions",
+            "name": "get-rba-api-version",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "9d4d709e-6b98-405c-b94f-98753249779f"
+          }
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "body": "${option.body}",
+            "checkResponseCode": "false",
+            "headers": "X-Rundeck-Auth-Token: ${option.rd-token}",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${job.serverUrl}/api/${export.get-rba-api-version}/${option.api-uri}",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "GET",
+          "nodeStep": true,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "true",
+                  "name": "response",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              },
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowNodeStepPlugin"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "body": "${option.body}",
+            "checkResponseCode": "false",
+            "headers": "X-Rundeck-Auth-Token: ${option.rd-token}",
+            "method": "POST",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${job.serverUrl}/api/${export.get-rba-api-version}/${option.api-uri}",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "POST",
+          "nodeStep": true,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "true",
+                  "name": "response",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              },
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowNodeStepPlugin"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "body": "${option.body}",
+            "checkResponseCode": "false",
+            "headers": "X-Rundeck-Auth-Token: ${option.rd-token}",
+            "method": "PUT",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${job.serverUrl}/api/${export.get-rba-api-version}/${option.api-uri}",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "PUT",
+          "nodeStep": true,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "true",
+                  "name": "response",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              },
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowNodeStepPlugin"
+        },
+        {
+          "configuration": {
+            "export": "${job.name}",
+            "group": "export",
+            "value": "${data.response*}"
+          },
+          "nodeStep": false,
+          "type": "export-var"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "LogFilter": [
+          {
+            "config": {
+              "extraQuotes": "false",
+              "filter": ".",
+              "logData": "false",
+              "prefix": "result"
+            },
+            "type": "json-mapper"
+          }
+        ],
+        "WorkflowStrategy": {
+          "ruleset": {
+            "rules": "[GET] if:option.method==GET\n[POST] if:option.method==POST\n[PUT] if:option.method==PUT\n"
+          }
+        }
+      },
+      "strategy": "ruleset"
+    },
+    "tags": "api,functions,management,runbook-automation",
+    "uuid": "a18bde94-7e28-41c2-9149-82b540528a6b"
+  }
+]

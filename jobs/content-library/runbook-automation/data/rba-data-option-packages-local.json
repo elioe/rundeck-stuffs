@@ -1,0 +1,79 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | rba-data-option-packages-local |\n| Can be executed | true |\n| Can be scheduled | false |\n| Description | - Scrapes package information from PagerDuty's PackageCloud repository<br>- Extracts available RundeckPro package versions across multiple pages<br>- Generates download URLs for DEB, RPM, and WAR package formats<br>- Creates a JSON file containing version-to-URL mappings for automation consumption<br>- Provides data source for package selection in other automation workflows |\n| Last Modified Date | 2026-04-16T21:30:42Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Python runtime environment with required libraries (requests, lxml)\n- Network connectivity to packagecloud.io\n- Write permissions to the global work directory\n- Access to PagerDuty RundeckPro package repository\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|---------|---------|-------|\n| packages-url | URL to PagerDuty RundeckPro package repository | true | false | https://packagecloud.io/pagerduty/rundeckpro | Enforced value, limited to predefined options |\n| packages | Available packages list | false | false | N/A | Populated from generated JSON file, sorted values enabled |\n\n**External Endpoints**:\n- https://packagecloud.io/pagerduty/rundeckpro - PagerDuty RundeckPro package repository\n- Package download endpoints for DEB, RPM, and WAR files\n\n**Steps**:\n- Initialize variables for work directory, file paths, and URL configurations\n- Validate work directory accessibility and permissions\n- Iterate through repository pages (up to 2 pages) to discover packages\n- Send HTTP requests to package repository with appropriate headers\n- Parse HTML content using XPath to extract package URLs\n- Filter URLs for DEB, RPM, and WAR package types excluding signature files\n- Extract version numbers using regular expressions\n- Generate download URLs for each package type and version\n- Create JSON mapping of version identifiers to download URLs\n- Write consolidated package data to JSON file in work directory\n- Implement rate limiting between page requests\n\n**Technical Details**:\n- Programming Language: Python\n- Step Type: Node step using script interpreter\n- Required Libraries: os, sys, requests, time, re, json, lxml\n- Script Interpreter: python\n- Execution Strategy: node-first with keepgoing disabled\n- Runner Selector: Local runner mode\n- Plugins: ExecutionLifecycle with ROI metrics tracking\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "runbook-automation/data",
+    "id": "d7d29753-1551-5145-bd12-29c0a98e515a",
+    "loglevel": "INFO",
+    "name": "rba-data-option-packages-local",
+    "nodeFilterEditable": true,
+    "options": [
+      {
+        "enforced": true,
+        "name": "packages-url",
+        "required": true,
+        "type": "text",
+        "value": "https://packagecloud.io/pagerduty/rundeckpro",
+        "values": [
+          "https://packagecloud.io/pagerduty/rundeckpro"
+        ],
+        "valuesListDelimiter": ","
+      },
+      {
+        "description": "Available packages list\n## ========== Option displayed for visibility only ==========",
+        "name": "packages",
+        "sortValues": true,
+        "type": "text",
+        "valuesUrl": "file:${globals.workdir}/${job.name}.json"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "runnerSelector": {
+      "canChange": true,
+      "runnerFilterMode": "LOCAL",
+      "runnerFilterType": "LOCAL_RUNNER"
+    },
+    "schedule": {
+      "dayofmonth": {
+        "day": "1/7"
+      },
+      "month": "*",
+      "time": {
+        "hour": "9",
+        "minute": "0",
+        "seconds": "0"
+      },
+      "year": "*"
+    },
+    "scheduleEnabled": false,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "script": "import os\nimport sys\nimport requests\nimport time\nimport re\nimport json\nfrom lxml import html\n\n## SET VARS\nworkDir = \"@globals.workdir@\"\nlistFile = workDir + \"/@job.name@\"\nbaseUrl = \"@option.packages-url@\"\nminPage = 0\nmaxPage = 2\nurlList = {}\n\n## CHECKS\nif not os.path.isdir(workDir):\n  print(\"Cannot access %s: No such file or directory\" % (workDir))\n  sys.exit(1)\n\n## GET VERSIONS\nwhile minPage != maxPage:\n  minPage = minPage + 1\n  pageSection = baseUrl + \"?page=\" + str(minPage)\n  print(\"Listing page section: %s\" % ((pageSection)))\n  page = requests.get(pageSection, headers={\"Host\":baseUrl.replace(\"https://\",\"\").split(\"/\")[0], \"User-Agent\":\"curl\"})\n  tree = html.fromstring(page.content.decode())\n  for url in tree.xpath(\"//a/@href\"):\n    if \"?distro_version\" in url and not \".asc\" in url:\n      version = re.search(\"(\\d+\\.\\d+\\.\\d+)\", url).group()\n      versionUrl = baseUrl.replace(\"/pagerduty/rundeckpro\", url)\n      if \".deb\" in versionUrl:\n        urlList[version + \"-DEB\"] = versionUrl.replace(\"?distro\", \"/download.deb?distro\")\n      if \".rpm\" in versionUrl:\n        urlList[version + \"-RPM\"] = versionUrl.replace(\"?distro\", \"/download.rpm?distro\")\n      if \".war\" in versionUrl:\n        urlList[version + \"-WAR\"] = versionUrl.replace(\"?distro\", \"/download?distro\")\n      print(\"Found version: %s\" % (version))\n  time.sleep(2)\npkgList = json.dumps(urlList)\n\n## WRITE FILE\nprint(\"Writing versions to JSON file: %s.json\" % (listFile))\nwith open(listFile + \".json\", \"w\") as f:\n  f.write(pkgList)\n",
+          "scriptInterpreter": "python"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "data,option,runbook-automation,scheduled,self-hosted-only,version",
+    "uuid": "d7d29753-1551-5145-bd12-29c0a98e515a"
+  }
+]

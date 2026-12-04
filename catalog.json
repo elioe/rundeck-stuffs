@@ -1105,5 +1105,895 @@
     "notes": "Requires the WaitFor plugin.",
     "source": "own",
     "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "atlassian/confluence",
+    "file": "jobs/content-library/atlassian/confluence/create-space-page.json",
+    "job": "create-space-page",
+    "description": "Creates a new page in a specified Confluence space; encodes user credentials for secure API authentication.",
+    "notes": "Calls: `encode-to-base64`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "atlassian/confluence",
+    "file": "jobs/content-library/atlassian/confluence/list-folder-pages.json",
+    "job": "list-folder-pages",
+    "description": "Lists all pages from a specific Confluence folder within a space; retrieves page metadata including titles, IDs, and URLs.",
+    "notes": "Calls: `encode-to-base64`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "aws/authentication",
+    "file": "jobs/content-library/aws/authentication/validate-aws-credentials.json",
+    "job": "validate-aws-credentials",
+    "description": "Validates AWS credentials to ensure proper authentication and access; verifies that configured AWS credentials are valid and functional.",
+    "notes": "Plugins: `aws-validate-credentials-step`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "aws/database/management",
+    "file": "jobs/content-library/aws/database/management/aws-capture-rds-snapshot.json",
+    "job": "aws-capture-rds-snapshot",
+    "description": "Creates manual snapshots of AWS RDS database instances for backup and recovery purposes; integrates with PagerDuty to send automated notifications confirming successful snapshot creation.",
+    "notes": "Plugins: `aws-rds-instance-capture-snapshot-step`, `pd-note-step`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "aws/database/monitoring",
+    "file": "jobs/content-library/aws/database/monitoring/check-rds-status-with-pagerduty-notification.json",
+    "job": "check-rds-status-with-pagerduty-notification",
+    "description": "Monitors AWS RDS database instance health and status; retrieves real-time status information from specified RDS instances.",
+    "notes": "Plugins: `aws-rds-status`, `pd-note-step`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "aws/ec2/management",
+    "file": "jobs/content-library/aws/ec2/management/aws-create-ec2-from-snapshot.json",
+    "job": "aws-create-ec2-from-snapshot",
+    "description": "Creates an AWS EC2 instance from an existing snapshot; configures instance with specified network settings and security groups.",
+    "notes": "Plugins: `aws-create-resource-step`, `pd-note-step`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "aws/ec2/management",
+    "file": "jobs/content-library/aws/ec2/management/stop-ec2-instance-with-pagerduty-notification.json",
+    "job": "stop-ec2-instance-with-pagerduty-notification",
+    "description": "Stops an EC2 instance in the selected region and optionally adds a note to a PagerDuty incident.",
+    "notes": "Plugins: `aws-vm-stop-step`, `pd-note-step`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "aws/eks",
+    "file": "jobs/content-library/aws/eks/create-test-pods-with-mixed-states.json",
+    "job": "create-test-pods-with-mixed-states",
+    "description": "Creates three test pods in an EKS cluster for testing purposes; deploys two pods in running state using valid busybox images.",
+    "notes": "Plugins: `kubernetes-clusters-create-object`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "aws/eks",
+    "file": "jobs/content-library/aws/eks/delete-eks-pods.json",
+    "job": "delete-eks-pods",
+    "description": "Deletes specified pods from an Amazon EKS cluster; connects to Kubernetes cluster and removes pod resources.",
+    "notes": "Plugins: `kubernetes-clusters-delete-object`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "aws/eks",
+    "file": "jobs/content-library/aws/eks/list-eks-pods.json",
+    "job": "list-eks-pods",
+    "description": "Lists Kubernetes pods from a specified namespace in an EKS cluster; retrieves pod metadata including name, namespace, UID, creation timestamp, and phase status.",
+    "notes": "Plugins: `kubernetes-clusters-list-objects`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "aws/management",
+    "file": "jobs/content-library/aws/management/aws-cli-config-installer.json",
+    "job": "aws-cli-config-installer",
+    "description": "Installs and configures AWS CLI credentials on target nodes; creates the necessary AWS configuration directory structure.",
+    "notes": "Plugins: `aws-cli-s3-ls-step`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "aws/management",
+    "file": "jobs/content-library/aws/management/aws-cli.json",
+    "job": "aws-cli",
+    "description": "Provides a comprehensive interface for executing AWS CLI commands across multiple AWS services and resources.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "aws/monitoring",
+    "file": "jobs/content-library/aws/monitoring/aws-exposed-securitygroup-monitor.json",
+    "job": "aws-exposed-securitygroup-monitor",
+    "description": "Monitors AWS security groups across multiple regions to identify groups with open access to the internet (0.0.0.0/0).",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "azure/aks/cluster-management",
+    "file": "jobs/content-library/azure/aks/cluster-management/restart-failed-stopped-aks-clusters.json",
+    "job": "restart-failed-stopped-aks-clusters",
+    "description": "Monitors Azure Kubernetes Service (AKS) clusters across subscription; identifies clusters in stopped or failed states.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "azure/vm/snapshot",
+    "file": "jobs/content-library/azure/vm/snapshot/azure-create-vm-snapshot-1.json",
+    "job": "azure-create-vm-snapshot-1",
+    "description": "Orchestrates Azure virtual machine snapshot creation across multiple nodes; executes parallel snapshot operations for OS disks.",
+    "notes": "Calls: `azure-create-vm-snapshot-2`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "azure/vm/snapshot",
+    "file": "jobs/content-library/azure/vm/snapshot/azure-create-vm-snapshot-2.json",
+    "job": "azure-create-vm-snapshot-2",
+    "description": "Creates Azure managed disk snapshots for backup and recovery purposes; validates input parameters including disk name, resource group, and snapshot name.",
+    "notes": "Plugins: `azure-vm-capture-snapshot-managedDisk-step`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "database/management",
+    "file": "jobs/content-library/database/management/database-cli.json",
+    "job": "database-cli",
+    "description": "Provides a command-line interface for executing SQL queries against various database systems.",
+    "notes": "Plugins: `org.rundeck.sqlrunner.SQLRunnerNodeStepPlugin`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "examples/basic-commands",
+    "file": "jobs/content-library/examples/basic-commands/hello-world-command.json",
+    "job": "hello-world-command",
+    "description": "Executes a simple hello world greeting command; demonstrates basic job execution with parameterized input.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "examples/basic-scripts",
+    "file": "jobs/content-library/examples/basic-scripts/hello-world-script.json",
+    "job": "hello-world-script",
+    "description": "Simple greeting script that displays a personalized hello message; accepts a customizable recipient name parameter.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "functions",
+    "file": "jobs/content-library/functions/decode-from-base64.json",
+    "job": "decode-from-base64",
+    "description": "Decodes Base64 encoded data back to its original format; accepts Base64 encoded input through a required data parameter.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "functions",
+    "file": "jobs/content-library/functions/encode-to-base64.json",
+    "job": "encode-to-base64",
+    "description": "Encodes input data to Base64 format using standard Unix utilities; processes user-provided text data and converts it to Base64 encoding.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "functions",
+    "file": "jobs/content-library/functions/export-job-definition.json",
+    "job": "export-job-definition",
+    "description": "Exports job definitions from Rundeck API using specified project and job parameters; retrieves API version information to ensure compatibility with target Rundeck instance.",
+    "notes": "Calls: `get-rba-api-version`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "functions",
+    "file": "jobs/content-library/functions/generate-random-string.json",
+    "job": "generate-random-string",
+    "description": "Generates cryptographically secure random strings using OpenSSL; supports multiple encoding formats (hexadecimal and base64).",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "functions",
+    "file": "jobs/content-library/functions/generate-uuid.json",
+    "job": "generate-uuid",
+    "description": "Generates a universally unique identifier (UUID) from the system's kernel random UUID generator.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "functions",
+    "file": "jobs/content-library/functions/get-date-iso8601.json",
+    "job": "get-date-iso8601",
+    "description": "Generates current date and time in ISO 8601 format; captures the formatted date output using log filtering.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "functions",
+    "file": "jobs/content-library/functions/get-rba-api-version.json",
+    "job": "get-rba-api-version",
+    "description": "Retrieves the API version information from the Rundeck server; makes an authenticated HTTP GET request to the Rundeck API endpoint.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "functions",
+    "file": "jobs/content-library/functions/import-job-definition.json",
+    "job": "import-job-definition",
+    "description": "Imports job definitions into Rundeck projects through API integration; supports both inline job definition JSON and file path-based imports.",
+    "notes": "Calls: `get-rba-api-version`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "functions",
+    "file": "jobs/content-library/functions/upload-file-to-base64.json",
+    "job": "upload-file-to-base64",
+    "description": "Accepts a file upload through job options; converts the uploaded file content to base64 encoding.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "genai",
+    "file": "jobs/content-library/genai/add-incident-workflow-documentation-confluence-kb.json",
+    "job": "add-incident-workflow-documentation-confluence-kb",
+    "description": "Analyzes PagerDuty Incident Workflow JSON definitions using AWS Bedrock Claude AI; generates professional documentation in Confluence Storage Format (XHTML).",
+    "notes": "Calls: `create-space-page`, `encode-to-base64`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "genai",
+    "file": "jobs/content-library/genai/add-incident-workflows-documentation-confluence-kb.json",
+    "job": "add-incident-workflows-documentation-confluence-kb",
+    "description": "Documents an uploaded PagerDuty Incident Workflow JSON with Claude on AWS Bedrock and publishes it as a labeled page in a Confluence space.",
+    "notes": "Calls: `create-space-page`, `encode-to-base64`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "genai",
+    "file": "jobs/content-library/genai/add-job-documentation-confluence-kb.json",
+    "job": "add-job-documentation-confluence-kb",
+    "description": "Automatically generates comprehensive documentation for Rundeck automation jobs; leverages AWS Bedrock Claude AI to analyze job definitions and create professional documentation.",
+    "notes": "Calls: `create-space-page`, `export-job-definition`, `get-date-iso8601`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "genai",
+    "file": "jobs/content-library/genai/add-rba-job-documentation.json",
+    "job": "add-rba-job-documentation",
+    "description": "Automatically generates comprehensive documentation for automation jobs using AI technology.",
+    "notes": "Calls: `export-job-definition`, `get-date-iso8601`, `get-rba-api-version`, `import-job-definition`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "genai",
+    "file": "jobs/content-library/genai/add-rba-job-documentation-confluence-kb.json",
+    "job": "add-rba-job-documentation-confluence-kb",
+    "description": "Automatically generates comprehensive documentation for Rundeck automation jobs using AI; leverages AWS Bedrock Claude AI to analyze job definitions and create professional documentation.",
+    "notes": "Calls: `create-space-page`, `encode-to-base64`, `export-job-definition`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "genai",
+    "file": "jobs/content-library/genai/format-rba-job-standards.json",
+    "job": "format-rba-job-standards",
+    "description": "Analyzes exported job definitions and ensures they follow official RBA standards; retrieves job definitions from the automation platform and processes them through AWS Bedrock Claude AI model.",
+    "notes": "Calls: `export-job-definition`, `generate-uuid`, `get-date-iso8601`, `get-rba-api-version`, `import-job-definition`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "genai",
+    "file": "jobs/content-library/genai/generate-rba-job.json",
+    "job": "generate-rba-job",
+    "description": "Generates Rundeck job definitions using AI-powered automation based on user instructions; creates UUID for new job identification through function call.",
+    "notes": "Calls: `generate-uuid`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "genai",
+    "file": "jobs/content-library/genai/invoke-genai.json",
+    "job": "invoke-genai",
+    "description": "Integrates with AWS Bedrock Runtime to invoke Claude Sonnet AI model for automation tasks.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "genai",
+    "file": "jobs/content-library/genai/send-highlights-slack.json",
+    "job": "send-highlights-slack",
+    "description": "Generates AI-powered Slack messages for content highlights using GenAI capabilities; creates well-formatted promotional content with friendly and insightful tone.",
+    "notes": "Calls: `invoke-genai`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "github",
+    "file": "jobs/content-library/github/run-github-script.json",
+    "job": "run-github-script",
+    "description": "Executes GitHub-hosted scripts remotely through API integration; downloads and runs bash scripts from specified GitHub repository paths.",
+    "notes": "Plugins: `github-script-step`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "pagerduty/automation-actions",
+    "file": "jobs/content-library/pagerduty/automation-actions/job-re-run.json",
+    "job": "job-re-run",
+    "description": "Re-executes a specific job in Rundeck using a provided Execution ID; integrates with PagerDuty to log re-run status and execution details as incident notes.",
+    "notes": "Plugins: `pd-note-step`, `pd-update-incident-step`, `result-executions`, `run-executions`. Calls: `get-rba-api-version`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "pagerduty",
+    "file": "jobs/content-library/pagerduty/create-maintenance-window.json",
+    "job": "create-maintenance-window",
+    "description": "Creates maintenance windows in PagerDuty to suppress alerts during planned maintenance activities.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "pagerduty",
+    "file": "jobs/content-library/pagerduty/get-pd-incident.json",
+    "job": "get-pd-incident",
+    "description": "Retrieves incident details from PagerDuty using the PagerDuty API; fetches comprehensive incident information including trigger log entries.",
+    "notes": "Plugins: `pagerduty-get-incident`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "pagerduty",
+    "file": "jobs/content-library/pagerduty/get-service-by-filter.json",
+    "job": "get-service-by-filter",
+    "description": "Retrieves PagerDuty service information by filtering services based on user-provided keywords.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "pagerduty/incident-workflows",
+    "file": "jobs/content-library/pagerduty/incident-workflows/export-pagerduty-incident-workflow.json",
+    "job": "export-pagerduty-incident-workflow",
+    "description": "Exports PagerDuty incident workflow configurations via API; retrieves detailed workflow information including steps, triggers, and actions.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "pagerduty/incident-workflows",
+    "file": "jobs/content-library/pagerduty/incident-workflows/import-pagerduty-incident-workflow.json",
+    "job": "import-pagerduty-incident-workflow",
+    "description": "Imports incident workflow definitions into PagerDuty via REST API; accepts JSON workflow definitions and creates new incident workflows.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "pagerduty/incident-workflows",
+    "file": "jobs/content-library/pagerduty/incident-workflows/list-pagerduty-incident-workflows.json",
+    "job": "list-pagerduty-incident-workflows",
+    "description": "Retrieves a comprehensive list of all incident workflows configured in PagerDuty; connects to PagerDuty API using secure authentication token.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "pagerduty",
+    "file": "jobs/content-library/pagerduty/list-resource.json",
+    "job": "list-resource",
+    "description": "Automation job designed to interact with PagerDuty API to retrieve resource information; fetches comprehensive data from various PagerDuty resources including escalation policies, incidents, maintenance windows, oncalls, schedules, services, teams, and users.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "pagerduty",
+    "file": "jobs/content-library/pagerduty/list-services.json",
+    "job": "list-services",
+    "description": "Retrieves a comprehensive list of services from PagerDuty platform; processes and transforms service data into structured JSON format.",
+    "notes": "Plugins: `iterate-json-script-nodestep-plugin`. Calls: `list-resource`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "pagerduty",
+    "file": "jobs/content-library/pagerduty/list-users.json",
+    "job": "list-users",
+    "description": "Retrieves and processes PagerDuty user information through API calls; extracts user details including name, email, role, team assignment, and contact methods.",
+    "notes": "Plugins: `iterate-json-script-nodestep-plugin`. Calls: `list-resource`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "pagerduty/management",
+    "file": "jobs/content-library/pagerduty/management/rotate-zoom-bridge-with-notes.json",
+    "job": "rotate-zoom-bridge-with-notes",
+    "description": "Rotates Zoom meeting bridges using two Zoom accounts for PagerDuty incidents; automatically selects available Zoom account based on capacity limits.",
+    "notes": "Plugins: `pd-note-step`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "pagerduty/management",
+    "file": "jobs/content-library/pagerduty/management/run-api-call.json",
+    "job": "run-api-call",
+    "description": "Generic PagerDuty REST API call (GET/POST/PUT) to a chosen endpoint with a token option; exports the response.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "pagerduty",
+    "file": "jobs/content-library/pagerduty/pagerduty-news-to-slack.json",
+    "job": "pagerduty-news-to-slack",
+    "description": "Fetches the latest PagerDuty changelog updates from their RSS feed; parses XML data to extract relevant information including titles, links, and publication dates.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "pagerduty/reporting",
+    "file": "jobs/content-library/pagerduty/reporting/send-email-report-oncalls-csv.json",
+    "job": "send-email-report-oncalls-csv",
+    "description": "Retrieves on-call information from PagerDuty API; processes and formats the data into CSV structure.",
+    "notes": "Plugins: `iterate-json-script-nodestep-plugin`. Calls: `list-resource`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "pagerduty",
+    "file": "jobs/content-library/pagerduty/send-event.json",
+    "job": "send-event",
+    "description": "Sends events to PagerDuty for incident management and alerting; supports multiple event actions including trigger, acknowledge, and resolve.",
+    "notes": "Plugins: `pd-sent-event-step`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "pagerduty/users",
+    "file": "jobs/content-library/pagerduty/users/get-pagerduty-user-email.json",
+    "job": "get-pagerduty-user-email",
+    "description": "Retrieves user email address from PagerDuty API using user ID; authenticates with PagerDuty using secure API token.",
+    "notes": "Plugins: `pagerduty-get-user`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "pagerduty/users",
+    "file": "jobs/content-library/pagerduty/users/get-user-id-from-email.json",
+    "job": "get-user-id-from-email",
+    "description": "Looks up a PagerDuty user ID by email, subscribes the user to an incident's status updates and resolves the incident.",
+    "notes": "Plugins: `pd-update-incident-step`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runbook-automation/data",
+    "file": "jobs/content-library/runbook-automation/data/download-acl-policies.json",
+    "job": "download-acl-policies",
+    "description": "Downloads all ACL (Access Control List) policies from Rundeck server via REST API; creates a local ACL directory in user's home folder for organized storage.",
+    "notes": "Calls: `get-rba-api-version`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runbook-automation/data",
+    "file": "jobs/content-library/runbook-automation/data/get-execution-output.json",
+    "job": "get-execution-output",
+    "description": "Retrieves and displays real-time execution output from Rundeck API; monitors job execution progress with live tailing functionality.",
+    "notes": "Calls: `get-rba-api-version`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runbook-automation/data",
+    "file": "jobs/content-library/runbook-automation/data/rba-data-option.json",
+    "job": "rba-data-option",
+    "description": "Collects and generates RBA (Runbook Automation) data into JSON files for dynamic options; retrieves system configuration data from Rundeck API endpoints.",
+    "notes": "Calls: `get-rba-api-version`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runbook-automation/data",
+    "file": "jobs/content-library/runbook-automation/data/rba-data-option-local.json",
+    "job": "rba-data-option-local",
+    "description": "Collects and generates RBA (Runbook Automation) data into JSON files for dynamic options; retrieves system configuration data from Rundeck API endpoints.",
+    "notes": "Calls: `get-rba-api-version`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runbook-automation/data",
+    "file": "jobs/content-library/runbook-automation/data/rba-data-option-packages.json",
+    "job": "rba-data-option-packages",
+    "description": "Scrapes package information from PagerDuty's PackageCloud repository; extracts available RundeckPro package versions across multiple pages.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runbook-automation/data",
+    "file": "jobs/content-library/runbook-automation/data/rba-data-option-packages-local.json",
+    "job": "rba-data-option-packages-local",
+    "description": "Scrapes package information from PagerDuty's PackageCloud repository; extracts available RundeckPro package versions across multiple pages.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runbook-automation/data",
+    "file": "jobs/content-library/runbook-automation/data/rba-system-report.json",
+    "job": "rba-system-report",
+    "description": "Generates comprehensive system reports for Rundeck/RBA instances; collects system statistics, configuration data, and health metrics.",
+    "notes": "Calls: `get-date-iso8601`, `get-rba-api-version`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runbook-automation/data",
+    "file": "jobs/content-library/runbook-automation/data/rba-system-report-local.json",
+    "job": "rba-system-report-local",
+    "description": "Comprehensive Rundeck system analyzer and diagnostic reporter that collects critical system metrics and configuration data.",
+    "notes": "Calls: `get-date-iso8601`, `get-rba-api-version`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runbook-automation/management",
+    "file": "jobs/content-library/runbook-automation/management/crawl-jobs-find-pattern.json",
+    "job": "crawl-jobs-find-pattern",
+    "description": "Crawls all jobs across projects in the Rundeck cluster to identify jobs containing specific regex patterns.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runbook-automation/management",
+    "file": "jobs/content-library/runbook-automation/management/deallocate-expired-user-licenses.json",
+    "job": "deallocate-expired-user-licenses",
+    "description": "Automatically identifies users who have been inactive for a specified period based on last login or job execution dates.",
+    "notes": "Plugins: `iterate-json-script-nodestep-plugin`. Calls: `get-rba-api-version`, `run-api-call`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runbook-automation/management",
+    "file": "jobs/content-library/runbook-automation/management/list-users.json",
+    "job": "list-users",
+    "description": "Retrieves a comprehensive list of users from the system via API call; processes user data through JSON iteration for structured output.",
+    "notes": "Plugins: `iterate-json-script-nodestep-plugin`. Calls: `run-api-call`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runbook-automation/management",
+    "file": "jobs/content-library/runbook-automation/management/manage-login-maintenance-banner.json",
+    "job": "manage-login-maintenance-banner",
+    "description": "Updates the system-wide login welcome message for maintenance announcements; uses Config Management API to set/clear the rundeck.gui.login.welcome property.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runbook-automation/management",
+    "file": "jobs/content-library/runbook-automation/management/manage-project-motd.json",
+    "job": "manage-project-motd",
+    "description": "Updates or clears project-level Message of the Day (MOTD) for maintenance announcements via Rundeck API.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runbook-automation/management",
+    "file": "jobs/content-library/runbook-automation/management/manage-project-readme.json",
+    "job": "manage-project-readme",
+    "description": "Manages project README announcements for maintenance windows; creates or updates maintenance notifications with scheduled times and impact details.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runbook-automation/management",
+    "file": "jobs/content-library/runbook-automation/management/rba-systemconfig-manager.json",
+    "job": "rba-systemconfig-manager",
+    "description": "Manages system configuration properties for RBA infrastructure; provides upload functionality to add or update configuration properties from files.",
+    "notes": "Calls: `get-rba-api-version`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runbook-automation/management",
+    "file": "jobs/content-library/runbook-automation/management/run-api-call.json",
+    "job": "run-api-call",
+    "description": "Executes API calls against the Rundeck RBA system itself; supports multiple HTTP methods (GET, POST, PUT) for different API operations.",
+    "notes": "Calls: `get-rba-api-version`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runbook-automation/management",
+    "file": "jobs/content-library/runbook-automation/management/scm-export-all-jobs.json",
+    "job": "scm-export-all-jobs",
+    "description": "Automates SCM export commit process for all jobs in a specified project; retrieves RBA API version for compatibility.",
+    "notes": "Calls: `get-rba-api-version`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runbook-automation/monitoring",
+    "file": "jobs/content-library/runbook-automation/monitoring/rba-monitor.json",
+    "job": "rba-monitor",
+    "description": "Comprehensive monitoring solution for Runbook Automation (RBA) systems; collects system information, metrics, and health status from RBA API endpoints.",
+    "notes": "Calls: `get-date-iso8601`, `get-rba-api-version`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runbook-automation/monitoring",
+    "file": "jobs/content-library/runbook-automation/monitoring/rba-monitor-local.json",
+    "job": "rba-monitor-local",
+    "description": "This automation job provides comprehensive monitoring and reporting for Rundeck Business Automation (RBA) systems. The job performs the following key functions:.",
+    "notes": "Plugins: `nixy-file-exists`. Calls: `get-date-iso8601`, `get-rba-api-version`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runbook-automation/monitoring",
+    "file": "jobs/content-library/runbook-automation/monitoring/rba-monitor-local-scheduled.json",
+    "job": "rba-monitor-local-scheduled",
+    "description": "Automated monitoring job that executes local RBA monitoring tasks on a scheduled basis; runs monitoring checks every hour at the top of the minute (0 seconds).",
+    "notes": "Calls: `rba-monitor-local`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runbook-automation/monitoring",
+    "file": "jobs/content-library/runbook-automation/monitoring/rba-monitor-scheduled.json",
+    "job": "rba-monitor-scheduled",
+    "description": "Automated scheduled monitoring job that executes runbook automation monitoring tasks at regular intervals.",
+    "notes": "Calls: `rba-monitor`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runbook-automation/security/monitoring",
+    "file": "jobs/content-library/runbook-automation/security/monitoring/rba-api-token-expiration-monitor.json",
+    "job": "rba-api-token-expiration-monitor",
+    "description": "Monitors Rundeck API token expiration dates automatically; evaluates tokens against configurable threshold in days.",
+    "notes": "Calls: `get-rba-api-version`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runner/management/docker",
+    "file": "jobs/content-library/runner/management/docker/check-runner-version-dockerhub.json",
+    "job": "check-runner-version-dockerhub",
+    "description": "Queries DockerHub API to retrieve the latest semantic version tag for the Rundeck Runner image.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runner/management/eks",
+    "file": "jobs/content-library/runner/management/eks/create-eks-runner-deployment.json",
+    "job": "create-eks-runner-deployment",
+    "description": "Creates a new Rundeck runner in Kubernetes EKS cluster; registers the runner with Rundeck server via API.",
+    "notes": "Plugins: `kubernetes-clusters-create-object`. Calls: `get-rba-api-version`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runner/management/eks",
+    "file": "jobs/content-library/runner/management/eks/delete-eks-runner-deployment.json",
+    "job": "delete-eks-runner-deployment",
+    "description": "Deletes Kubernetes deployment for runner management; removes runner registration from Rundeck API.",
+    "notes": "Plugins: `kubernetes-clusters-run-script`. Calls: `get-rba-api-version`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runner/management",
+    "file": "jobs/content-library/runner/management/runner-plugin-upload.json",
+    "job": "runner-plugin-upload",
+    "description": "Encodes an uploaded plugin file as base64 and exports it, so a parent job can push the plugin to a Runner.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runner/management",
+    "file": "jobs/content-library/runner/management/runner-plugin-upload-install.json",
+    "job": "runner-plugin-upload-install",
+    "description": "Automates the process of uploading and installing plugins into Runner environments; converts uploaded plugin files into base64 format for secure transmission.",
+    "notes": "Plugins: `nixy-file-exists`. Calls: `runner-plugin-upload`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "runner/management",
+    "file": "jobs/content-library/runner/management/runner-service-manager.json",
+    "job": "runner-service-manager",
+    "description": "Comprehensive runner management system for both RBA (Runbook Automation) and PagerDuty runners.",
+    "notes": "Calls: `get-rba-api-version`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "servicenow",
+    "file": "jobs/content-library/servicenow/get-sn-incident.json",
+    "job": "get-sn-incident",
+    "description": "Retrieves incident information from ServiceNow using REST API; authenticates to ServiceNow instance using basic authentication.",
+    "notes": "Plugins: `Service-Now-Incident-View`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "servicenow/management",
+    "file": "jobs/content-library/servicenow/management/update-change-request-risk.json",
+    "job": "update-change-request-risk",
+    "description": "Updates risk assessment for ServiceNow change requests via REST API; authenticates using Azure OAuth 2.0 for secure access.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "servicenow/management",
+    "file": "jobs/content-library/servicenow/management/update-change-state.json",
+    "job": "update-change-state",
+    "description": "Moves a ServiceNow change request to a new state (New, Assess, Canceled).",
+    "notes": "Plugins: `Service-Now-Change-Update-State`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "use-case",
+    "file": "jobs/content-library/use-case/app-cicd-pipeline.json",
+    "job": "app-cicd-pipeline",
+    "description": "Use case: basic CI/CD pipeline with ServiceNow incident tracking, Git, Docker and Heroku steps run as job references.",
+    "notes": "Plugins: `Service-Now-Comment`, `Service-Now-Incident-Change-State`, `Service-Now-Incident-Create`. Calls: `docker.image.build.push`, `docker.image.purge`, `heroku.auth`, `heroku.docker.deploy`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "use-case",
+    "file": "jobs/content-library/use-case/email-oncalls-report-csv.json",
+    "job": "email-oncalls-report-csv",
+    "description": "Retrieves on-call information from PagerDuty API; processes and formats the data into CSV structure.",
+    "notes": "Plugins: `iterate-json-script-nodestep-plugin`. Calls: `list-resource`.",
+    "source": "content-library",
+    "upstream": ""
+  },
+  {
+    "category": "content-library",
+    "group": "windows/management",
+    "file": "jobs/content-library/windows/management/install-windows-updates-autoreboot.json",
+    "job": "install-windows-updates-autoreboot",
+    "description": "Automates Windows Update installation with automatic reboot capability; downloads and installs all available Microsoft updates.",
+    "notes": "",
+    "source": "content-library",
+    "upstream": ""
   }
 ]

@@ -1,0 +1,66 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | generate-uuid |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Generates a universally unique identifier (UUID) from the system's kernel random UUID generator<br>- Captures the generated UUID using log filtering and data extraction<br>- Exports the UUID value as a job variable for use by other automation jobs<br>- Provides a reusable function for UUID generation across automation workflows |\n| Last Modified Date | 2026-04-16T21:01:17Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Linux/Unix system with /proc/sys/kernel/random/uuid available\n- Execute permissions on target nodes\n- Node runner with appropriate system access\n- key-value-data-multilines log filter plugin installed\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| No user options | This job does not require user input parameters | N/A | N/A | N/A | Fully automated execution |\n\n**External Endpoints**:\n- System kernel random UUID generator (/proc/sys/kernel/random/uuid)\n\n**Steps**:\n- Execute system command to read UUID from kernel random generator\n- Apply log filter to capture the generated UUID output\n- Hide the raw command output from logs while preserving the data\n- Extract UUID value using regex pattern matching\n- Store captured UUID in data variable with key 'uuid'\n- Export the UUID value as a job-level variable using the job name as the export key\n- Make the UUID available for consumption by other automation jobs\n\n**Technical Details**:\n- **Runtime Environment**: Shell command execution\n- **Step Types**: \n  - Node steps: Shell command execution\n  - Workflow steps: Variable export functionality\n- **Plugins Used**: \n  - key-value-data-multilines (Log Filter)\n  - export-var (Workflow step)\n  - roi-metrics (Execution Lifecycle)\n- **Execution Strategy**: node-first with single thread execution\n- **Node Filtering**: Targets all available nodes\n- **Log Level**: INFO\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "functions",
+    "id": "bee278f3-11ff-4ef1-966c-34c467e8bf63",
+    "loglevel": "INFO",
+    "name": "generate-uuid",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "exec": "cat /proc/sys/kernel/random/uuid ",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "true",
+                  "name": "uuid",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          }
+        },
+        {
+          "configuration": {
+            "export": "${job.name}",
+            "group": "export",
+            "value": "${data.uuid*}"
+          },
+          "nodeStep": false,
+          "type": "export-var"
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "tags": "functions,uuid",
+    "uuid": "bee278f3-11ff-4ef1-966c-34c467e8bf63"
+  }
+]

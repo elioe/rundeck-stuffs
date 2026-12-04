@@ -1,0 +1,155 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | aws-exposed-securitygroup-monitor |\n| Can be executed | true |\n| Can be scheduled | false |\n| Description | - Monitors AWS security groups across multiple regions to identify groups with open access to the internet (0.0.0.0/0)<br>- Executes AWS CLI commands to query security group configurations and filter for potentially exposed groups<br>- Provides automated security compliance monitoring for AWS infrastructure<br>- Sends notifications via Slack webhook for both successful and failed executions<br>- Runs on a scheduled basis every Monday at 9:00 AM EST for proactive security monitoring |\n| Last Modified Date | 2026-04-16T20:31:17Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- AWS CLI installed and configured on the target node\n- Valid AWS credentials with permissions to describe EC2 security groups\n- Python runtime environment available on the execution node\n- Network connectivity to AWS APIs and Slack webhook endpoints\n- Node with runner ID matching the filter pattern\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| aws-region | AWS regions to monitor for exposed security groups | Yes | No | us-east-1,us-east-2,us-west-1,us-west-2,af-south-1,ap-east-1,ap-south-1,ap-northeast-3,ap-northeast-2,ap-southeast-1,ap-southeast-2,ap-southeast-3,ap-northeast-1,ca-central-1,cn-north-1,cn-northwest-1,eu-central-1,eu-west-1,eu-west-2,eu-south-1,eu-west-3,eu-north-1,me-south-1,sa-east-1,us-gov-east-1,us-gov-west-1 | Multi-value selection enabled with comma delimiter |\n\n**External Endpoints**:\n- AWS EC2 API endpoints (region-specific)\n- Slack webhook endpoint (hooks.slack.com)\n\n**Steps**:\n- Parse the selected AWS regions from job options using comma delimiter\n- Iterate through each specified AWS region sequentially\n- Execute AWS CLI command to describe security groups with filter for 0.0.0.0/0 CIDR blocks\n- Query security groups using JSON output format for structured data processing\n- Capture command output and implement error handling for each region\n- Process and parse JSON response to extract security group details\n- Display security group information including GroupName, GroupId, and Description\n- Analyze ingress rules to identify open CIDR blocks (0.0.0.0/0)\n- Format and display protocol, port ranges, and rule descriptions\n- Export captured output data using export-var workflow step\n- Send formatted results to Slack webhook for both success and failure notifications\n\n**Technical Details**:\n- **Programming Language**: Python\n- **Runtime**: Python interpreter\n- **Step Types**: \n  - Node steps: Python script execution with key-value-data-multilines log filter\n  - Workflow steps: export-var for data export\n- **Plugins Used**: \n  - key-value-data-multilines (log filter for output capture)\n  - HttpNotification (for Slack notifications on success and failure)\n  - roi-metrics (execution lifecycle tracking)\n- **Filters Used**: key-value-data-multilines filter for capturing multi-line output with regex pattern\n- **External Dependencies**: AWS CLI, subprocess module, json module, sys module\n- **Scheduling**: Configured to run every Monday at 9:00 AM EST\n- **Node Filtering**: Uses runner ID pattern matching with subset orchestrator\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "aws/monitoring",
+    "id": "e27f9eb6-ac60-41bc-9b66-4d7e821da454",
+    "loglevel": "INFO",
+    "name": "aws-exposed-securitygroup-monitor",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": "runner:runnerId: .*"
+    },
+    "nodesSelectedByDefault": false,
+    "notification": {
+      "onfailure": {
+        "plugin": {
+          "configuration": {
+            "authentication": "None",
+            "body": "{\n  \"msg\":\"${export.output}\"\n}",
+            "contentType": "application/json",
+            "method": "POST",
+            "remoteUrl": "https://hooks.slack.com/triggers/CHANGE_ME",
+            "timeout": "30000"
+          },
+          "type": "HttpNotification"
+        }
+      },
+      "onsuccess": {
+        "plugin": {
+          "configuration": {
+            "authentication": "None",
+            "body": "{\n  \"msg\":\"${export.output}\"\n}",
+            "contentType": "application/json",
+            "method": "POST",
+            "remoteUrl": "https://hooks.slack.com/triggers/CHANGE_ME",
+            "timeout": "30000"
+          },
+          "type": "HttpNotification"
+        }
+      }
+    },
+    "notifyAvgDurationThreshold": null,
+    "options": [
+      {
+        "name": "aws-region",
+        "required": true,
+        "value": "us-east-1,us-east-2,us-west-1,us-west-2,af-south-1,ap-east-1,ap-south-1,ap-northeast-3,ap-northeast-2,ap-southeast-1,ap-southeast-2,ap-southeast-3,ap-northeast-1,ca-central-1,cn-north-1,cn-northwest-1,eu-central-1,eu-west-1,eu-west-2,eu-south-1,eu-west-3,eu-north-1,me-south-1,sa-east-1,us-gov-east-1,us-gov-west-1",
+        "values": [
+          "us-east-1",
+          "us-east-2",
+          "us-west-1",
+          "us-west-2",
+          "af-south-1",
+          "ap-east-1",
+          "ap-south-1",
+          "ap-northeast-3",
+          "ap-northeast-2",
+          "ap-southeast-1",
+          "ap-southeast-2",
+          "ap-southeast-3",
+          "ap-northeast-1",
+          "ca-central-1",
+          "cn-north-1",
+          "cn-northwest-1",
+          "eu-central-1",
+          "eu-west-1",
+          "eu-west-2",
+          "eu-south-1",
+          "eu-west-3",
+          "eu-north-1",
+          "me-south-1",
+          "sa-east-1",
+          "us-gov-east-1",
+          "us-gov-west-1"
+        ],
+        "valuesListDelimiter": ","
+      }
+    ],
+    "orchestrator": {
+      "configuration": {
+        "count": "1"
+      },
+      "type": "subset"
+    },
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "schedule": {
+      "month": "*",
+      "time": {
+        "hour": "09",
+        "minute": "00",
+        "seconds": "0"
+      },
+      "weekday": {
+        "day": "2"
+      },
+      "year": "*"
+    },
+    "scheduleEnabled": false,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "autoSecureInput": "false",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "passSecureInput": "false",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "true",
+                  "name": "output",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          },
+          "script": "import subprocess\nimport json\nimport sys\nfrom typing import List, Dict, Union\n\n# Get regions from option\nregions = \"@option.aws-region@\"\n\ndef run_aws_command(region: str) -> Union[List[Dict], None]:\n    \"\"\"\n    Run AWS CLI command to describe security groups in a region\n    \"\"\"\n    cmd = [\n        'aws', 'ec2', 'describe-security-groups',\n        '--filter', 'Name=ip-permission.cidr,Values=0.0.0.0/0',\n        '--output', 'json',\n        '--region', region\n    ]\n\n    try:\n        # Run AWS CLI command\n        result = subprocess.run(\n            cmd,\n            capture_output=True,\n            text=True,\n            check=False  # Don't raise exception on non-zero exit\n        )\n\n        # Return parsed JSON if not empty\n        if result.stdout.strip():\n            return json.loads(result.stdout.strip())\n        \n        return None\n\n    except subprocess.SubprocessError as e:\n        print(f\"Failed to run AWS command in region {region}: {str(e)}\", file=sys.stderr)\n        return None\n\ndef display_sg_rules(security_groups: List[Dict], region: str):\n    \"\"\"\n    Display security group rules with detailed information\n    \"\"\"\n    print(f\"\\n\\n---\\n{region}\\n---\")\n    \n    for sg in security_groups:\n        print(f\"\\n⚪️ Security Group: {sg['GroupName']} ({sg['GroupId']})\")\n        print(f\"Description: {sg.get('Description', 'N/A')}\")\n        \n        # Check ingress rules\n        for rule in sg.get('IpPermissions', []):\n            # Only show rules that have 0.0.0.0/0 CIDR\n            has_open_cidr = any(\n                ip_range.get('CidrIp') == '0.0.0.0/0' \n                for ip_range in rule.get('IpRanges', [])\n            )\n            \n            if has_open_cidr:\n                protocol = rule.get('IpProtocol', 'N/A')\n                from_port = rule.get('FromPort', 'N/A')\n                to_port = rule.get('ToPort', 'N/A')\n                \n                # Format port range\n                if from_port == to_port:\n                    port_info = str(from_port) if from_port != 'N/A' else 'All'\n                elif from_port == 'N/A' or to_port == 'N/A':\n                    port_info = 'All'\n                else:\n                    port_info = f\"{from_port}-{to_port}\"\n                \n                print(f\"  Rule: Protocol={protocol}, Ports={port_info}\")\n                \n                # Show IP ranges with descriptions\n                for ip_range in rule.get('IpRanges', []):\n                    if ip_range.get('CidrIp') == '0.0.0.0/0':\n                        description = ip_range.get('Description', 'No description')\n                        print(f\"    CIDR: {ip_range['CidrIp']} - {description}\")\n\ndef main():\n    # Process each region\n    for region in regions.split(','):\n        sg_data = run_aws_command(region)\n        if sg_data and sg_data.get('SecurityGroups'):\n            display_sg_rules(sg_data['SecurityGroups'], region)\n\nif __name__ == \"__main__\":\n    main()",
+          "scriptInterpreter": "python"
+        },
+        {
+          "configuration": {
+            "export": "output",
+            "group": "export",
+            "value": "${data.output*}"
+          },
+          "nodeStep": false,
+          "type": "export-var"
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "tags": "aws,monitoring,scheduled,security",
+    "timeZone": "EST",
+    "uuid": "e27f9eb6-ac60-41bc-9b66-4d7e821da454"
+  }
+]

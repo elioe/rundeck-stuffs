@@ -1,0 +1,140 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | create-eks-runner-deployment |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Creates a new Rundeck runner in Kubernetes EKS cluster<br>- Registers the runner with Rundeck server via API<br>- Deploys runner as Kubernetes deployment with specified replicas<br>- Configures runner with authentication tokens and server connection |\n| Last Modified Date | 2026-05-07T15:16:52Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Access to Kubernetes cluster with EKS provider\n- Valid Rundeck authentication token stored in key storage\n- Kubernetes cluster must have rundeck namespace\n- Network connectivity to Rundeck server from cluster\n- Appropriate RBAC permissions for deployment creation\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| deployment-name | Deployment Name in EKS | No | No | eks-runner | Kubernetes deployment identifier |\n| rba-token | Authentication token for Rundeck API | No | Yes | (from key storage) | Hidden secure option |\n| replica-count | Nr of replicas | No | No | 1 | Number of runner instances |\n| runner-description | Runner Description | No | No | Runner deployed in EKS | Human readable description |\n| runner-name | Runner Name | Yes | No | - | Unique runner identifier |\n| runner-tags | Runner Tags | No | No | aws-eks | Comma-separated tags for runner classification |\n| runner-version | Runner Image Version | No | No | 5.18.0-20251216 | Docker image tag for runner |\n\n**External Endpoints**:\n- Kubernetes API server (EKS cluster)\n\n**Steps**:\n- register-runner-with-api: Creates runner registration via Rundeck API with specified configuration\n- deploy-runner-to-kubernetes: Creates Kubernetes deployment with runner container and environment variables\n\n**Technical Details**:\n- Step Types: HTTP Workflow Step Plugin, Kubernetes Create Object Plugin\n- Programming Languages: YAML (Kubernetes manifests), JSON (API requests)\n- Runtimes: Kubernetes, Docker containers\n- Frameworks: Rundeck Pro Runner\n- Plugins Used: edu.ohio.ais.rundeck.HttpWorkflowStepPlugin, kubernetes-clusters-create-object\n- Filters Used: Node filter targeting kubernetes-cloud-provider aws-eks\n- Log Filters: JSON mapper for API response processing\n\n**Disclaimer**:\nThis automation is provided as-is. Always test in non-production environments first. Ensure proper backup and rollback procedures are in place before execution.",
+    "executionEnabled": true,
+    "group": "runner/management/eks",
+    "id": "d786273d-d856-4f06-b012-1454cfd7c0d0",
+    "loglevel": "INFO",
+    "name": "create-eks-runner-deployment",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "name": "rba-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/rba-token",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "label": "Nr of replicas",
+        "name": "replica-count",
+        "value": "1"
+      },
+      {
+        "label": "Deployment Name in EKS",
+        "name": "deployment-name",
+        "value": "eks-runner"
+      },
+      {
+        "label": "Runner Image Version",
+        "name": "runner-version",
+        "value": "5.18.0-20251216"
+      },
+      {
+        "label": "Runner Name",
+        "name": "runner-name",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "label": "Runner Description",
+        "name": "runner-description",
+        "value": "Runner deployed in EKS"
+      },
+      {
+        "description": "Use comma-separated values for multiple tags.",
+        "label": "Runner Tags",
+        "name": "runner-tags",
+        "value": "aws-eks"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {}
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "jobref": {
+            "group": "functions",
+            "name": "get-rba-api-version",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "project": "ContentLibrary-DEV",
+            "uuid": "9d4d709e-6b98-405c-b94f-98753249779f"
+          }
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "body": "{\n  \"name\": \"${option.runner-name}\",\n  \"description\": \"${option.runner-description}\",\n  \"assignedProjects\": {\n    \"dev\": \".*\",\n    \"cluster-mgmt\": \".*\"\n  },\n  \"tagNames\": \"${option.runner-tags}\",\n  \"installationType\": \"kubernetes\",\n  \"replicaType\": \"ephemeral\"\n}",
+            "headers": "Content-Type: application/json\nX-Rundeck-Auth-Token: ${option.rba-token}",
+            "method": "POST",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${job.serverUrl}/api/${export.get-rba-api-version}/runnerManagement/runners",
+            "sslVerify": "true",
+            "timeout": "30000"
+          },
+          "description": "register-runner-with-api",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".",
+                  "logData": "true",
+                  "prefix": "result"
+                },
+                "type": "json-mapper"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "namespace": "automation-demos",
+            "objectType": "Deployments",
+            "objectYaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: ${option.deployment-name}\n  namespace: rundeck\nspec:\n  replicas: ${option.replica-count}\n  selector:\n    matchLabels:\n      app: runner\n  template:\n    metadata:\n      labels:\n        app: runner\n    spec:\n      containers:\n        - name: runner\n          image: rundeckpro/runner:${option.runner-version}\n          env:\n            - name: RUNNER_RUNDECK_SERVER_TOKEN\n              value: \"${data.token}\"\n            - name: RUNNER_RUNDECK_SERVER_URL\n              value: \"${job.serverUrl}\"\n            - name: RUNNER_RUNDECK_CLIENT_ID\n              value: \"${data.runnerId}\"\n            - name: RUNNER_LOG_OUTPUT\n              value: \"console\"\n",
+            "outputFormat": "JSON"
+          },
+          "description": "deploy-runner-to-kubernetes",
+          "nodeStep": true,
+          "type": "kubernetes-clusters-create-object"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "aws,deployment,eks,kubernetes,management,runner",
+    "uuid": "d786273d-d856-4f06-b012-1454cfd7c0d0"
+  }
+]

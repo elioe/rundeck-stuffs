@@ -1,0 +1,211 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | add-rba-job-documentation-confluence-kb |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Automatically generates comprehensive documentation for Rundeck automation jobs using AI<br>- Leverages AWS Bedrock Claude AI to analyze job definitions and create professional documentation<br>- Converts job metadata and scripts into structured Confluence knowledge base pages<br>- Streamlines documentation processes by eliminating manual documentation creation<br>- Ensures consistent documentation standards across all automation jobs<br>- Automatically tags pages using labels extracted from the job group |\n| Last Modified Date | 2026-04-16T20:34:42Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- AWS Bedrock access with Claude Sonnet model permissions in us-east-2 region\n- Valid AWS credentials configured for the execution environment\n- Python runtime environment with boto3 library installed\n- Access to Confluence instance (your-domain.atlassian.net)\n- Confluence user credentials with page creation permissions\n- Target Rundeck project must exist and be accessible\n- Job definition export functionality must be available\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| confluence-token | Confluence API token from https://id.atlassian.com/manage-profile/security/api-tokens | Yes | Yes | N/A | Stored in keys/project/${job.project}/${job.username}/confluence-token |\n| confluence-url | Confluence URL | Yes | No | https://your-domain.atlassian.net | Text input field |\n| project | Project where job definition is located | Yes | No | N/A | Values loaded from rba-data-option-project.json |\n| job | UUID of job to document | Yes | No | N/A | Values loaded from rba-data-option-job-content-library.json |\n\n**External Endpoints**:\n- AWS Bedrock Runtime API (us-east-2 region)\n- Claude Sonnet AI model (us.anthropic.claude-sonnet-4-20250514-v1:0)\n- Confluence API (https://your-domain.atlassian.net)\n- Rundeck job definition export service\n- Local file system for option data retrieval\n\n**Steps**:\n- Export the target job definition in JSON format using the export-job-definition workflow\n- Execute Python script to process job definition and generate documentation using AI\n- Initialize AWS Bedrock client for us-east-2 region\n- Configure Claude Sonnet model parameters (max tokens: 2048, temperature: 0.5, top P: 0.9)\n- Send job definition and structured prompt to Claude AI for analysis\n- Process AI response to extract title, content, and labels in JSON format\n- Parse and validate generated JSON response using json-mapper filter\n- Create new Confluence page in specified space and folder using create-space-page workflow\n- Execute base64 encoding job to securely encode user credentials\n- Assign extracted labels via HTTP POST request to the new page using formatted headers\n- Publish documentation with generated title and content to Confluence knowledge base\n\n**Technical Details**:\n- **Programming Language**: Python\n- **Runtime**: Python interpreter with boto3 AWS SDK\n- **Step Types**: Mixed workflow and node steps\n- **Referenced Workflows**:\n  - export-job-definition (functions group)\n  - create-space-page (atlassian/confluence group)\n  - encode-to-base64 (functions group)\n- **Plugins Used**:\n  - LogFilter with json-mapper configuration\n  - ExecutionLifecycle with roi-metrics tracking\n  - HttpWorkflowStepPlugin (edu.ohio.ais.rundeck.HttpWorkflowStepPlugin)\n- **AI Integration**: AWS Bedrock with Claude Sonnet model\n- **Output Format**: Confluence Storage Format (XHTML)\n- **Strategy**: Node-first execution strategy\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "genai",
+    "id": "ba025e91-5a15-4649-9eab-aadef0134537",
+    "loglevel": "INFO",
+    "multipleExecutions": true,
+    "name": "add-rba-job-documentation-confluence-kb",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "notification": {
+      "onsuccess": {
+        "plugin": {
+          "configuration": {
+            "authentication": "None",
+            "body": "{\"msg\":\":checkmark: ${option.contributor} submitted an RBA job page: ${export.title}\"}",
+            "contentType": "application/json",
+            "method": "POST",
+            "noSSLVerification": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "https://hooks.slack.com/triggers/CHANGE_ME",
+            "timeout": "30000"
+          },
+          "type": "HttpNotification"
+        }
+      }
+    },
+    "notifyAvgDurationThreshold": null,
+    "options": [
+      {
+        "description": "Confluence API token from https://id.atlassian.com/manage-profile/security/api-tokens",
+        "name": "confluence-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/confluence-token",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "description": "Confluence URL",
+        "name": "confluence-url",
+        "required": true,
+        "type": "text",
+        "value": "https://your-domain.atlassian.net"
+      },
+      {
+        "description": "Project where job definition is located",
+        "name": "project",
+        "required": true,
+        "valuesUrl": "file:${globals.workdir}/rba-data-option-project.json"
+      },
+      {
+        "description": "UUID of job to document",
+        "name": "job",
+        "required": true,
+        "valuesUrl": "file:${globals.workdir}/rba-data-option-job-content-library.json"
+      },
+      {
+        "description": "Contributor/Submitter of the page",
+        "name": "contributor",
+        "required": true,
+        "type": "text"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "runnerSelector": {
+      "runnerFilterMode": "LOCAL",
+      "runnerFilterType": "LOCAL_RUNNER"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "jobref": {
+            "group": "functions",
+            "importOptions": true,
+            "name": "export-job-definition",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "68c2ee78-360d-42b3-a595-dd5a8408c8d1"
+          }
+        },
+        {
+          "description": "add-rba-job-documentation",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".",
+                  "logData": "true",
+                  "prefix": "result"
+                },
+                "type": "json-mapper"
+              }
+            ]
+          },
+          "script": "import sys\nimport json\nimport boto3\n\nawsRegion = \"us-east-2\"\nproject = \"@option.project@\"\ncontributor = \"@option.contributor@\"\njobDefinition = '''@export.export-job-definition@'''\nprompt = \"\"\"\nYou are a professional enterprise automation documentation generator.\n\nPurpose:\n- Analyze a single automation job definition (JSON) and produce Confluence Storage Format (XHTML) content for a knowledge base page.\n- Output ONLY a single, valid JSON object with exactly three fields: \"title\", \"content\", and \"label\".\n- The \"label\" field must be formatted as a JSON array of objects required by the Confluence API, extracting the subgroups from the job's \"group\" field. For example, if the job group is \"genai/test\", the label should be: [{\"prefix\": \"global\", \"name\": \"genai\"}, {\"prefix\": \"global\", \"name\": \"test\"}]. If no group is present, use a default label.\n\nInput:\n- One job definition JSON object.\n- If the input is an array, process ONLY the first element of the array.\n\nStrict output contract:\n- Return exactly one liner JSON object with this shape:\n  {\"title\": \"…\", \"content\": \"…\", \"label\": [{\"prefix\": \"global\", \"name\": \"…\"}]}\n- No arrays, no extra keys, no comments, no prose before/after.\n- JSON must be valid and parseable (escape quotes; use \\n for line breaks).\n- Do NOT wrap the JSON in code fences.\n\nTitle rules:\n- \"JobGroup/JobName (BriefLineAboutJob)\".\n\nContent rules (Confluence Storage Format (XHTML) to be uploaded to Confluence):\n- Provide the link to job with this format (no quotes at href): <a href=https://example.com/project/content-library/job/show/JobId>\n- Contributor/Submitter: @option.contributor@\".\n- Provide an useful use case output example\n- Provide the technical and non technical details of the job for the content.\n- What is the job about and how/where can it help automating. All the useful data about the job.\n- Single and double quotes are forbidden to avoid breaking the JSON.\n- Use emojis where useful.\n\nAbsolutely forbidden in the output:\n- The original job definition (fully or partially).\n- Additional wrapper arrays or keys.\n- Code fences or surrounding prose.\n- Single and double quotes are forbidden to avoid breaking the JSON.\n\nNow process the following job definition:\n\"\"\" + jobDefinition\n\n# Create a Bedrock Runtime client in the AWS Region you want to use.\nclient = boto3.client(\"bedrock-runtime\", region_name=awsRegion)\n\n# Set the model ID\nmodel_id = \"us.anthropic.claude-sonnet-4-20250514-v1:0\"\n\n# Start a conversation with the user message.\nconversation = [\n    {\n     \t\"role\": \"user\",\n        \"content\": [{\"text\": prompt}],\n    }\n]\n\ntry:\n    # Send the message to the model, using a basic inference configuration.\n    response = client.converse(\n        modelId=model_id,\n        messages=conversation,\n        inferenceConfig={\"maxTokens\": 2048, \"temperature\": 0.5, \"topP\": 0.9},\n    )\n\n    # Extract and print the response text.\n    response_text = response[\"output\"][\"message\"][\"content\"][0][\"text\"]\n    generatedContent = json.loads(response_text)\n    print(repr(json.dumps(generatedContent))[1:-1])\n\nexcept Exception as e:\n    print(e)\n    sys.exit(1)\n",
+          "scriptInterpreter": "python"
+        },
+        {
+          "jobref": {
+            "args": "-confluence-url ${option.confluence-url} -confluence-user contributor@example.com -confluence-token ${option.confluence-token} -confluence-space CHANGE_ME_SPACE_ID -confluence-space-folder CHANGE_ME_FOLDER_ID -confluence-page-title '${data.title*}' -confluence-page-content '${data.content*}'",
+            "group": "atlassian/confluence",
+            "importOptions": true,
+            "name": "create-space-page",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "project": "ContentLibrary-DEV",
+            "useName": "true",
+            "uuid": "dc8d0af6-e6b2-48d4-872d-67fa8576676c"
+          }
+        },
+        {
+          "jobref": {
+            "args": "-data contributor@example.com:${option.confluence-token}",
+            "group": "functions",
+            "name": "encode-to-base64",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "project": "ContentLibrary-DEV",
+            "useName": "true",
+            "uuid": "4e1e5cfe-ccd3-44a9-b60b-a04a5f45c0ad"
+          }
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "body": "${data.label*}",
+            "headers": "Authorization: Basic ${export.encode-to-base64}\nContent-Type: application/json\nAccept: application/json",
+            "method": "POST",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${option.confluence-url}/wiki/rest/api/content/${export.create-space-page}/label",
+            "sslVerify": "true",
+            "timeout": "30000"
+          },
+          "description": "Add labels to Confluence page via HTTP Request",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "filter": ".",
+                  "logData": "true",
+                  "prefix": "result"
+                },
+                "type": "json-mapper"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "export": "title",
+            "group": "export",
+            "value": "${data.title*}"
+          },
+          "nodeStep": false,
+          "type": "export-var"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "confluence,documentation,genai,job,runbook-automation",
+    "uuid": "ba025e91-5a15-4649-9eab-aadef0134537"
+  }
+]

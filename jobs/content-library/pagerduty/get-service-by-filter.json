@@ -1,0 +1,128 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | get-service-by-filter |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Retrieves PagerDuty service information by filtering services based on user-provided keywords<br>- Enables users to search and select specific PagerDuty services from the available services<br>- Provides detailed service information through PagerDuty API integration<br>- Supports secure token-based authentication for API access<br>- Returns structured JSON response with service details for further processing |\n| Last Modified Date | 2026-04-16T21:24:17Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid PagerDuty API token with appropriate permissions to read services\n- Network connectivity to PagerDuty API (api.pagerduty.com)\n- Rundeck node with runner capability matching the filter criteria\n- Access to project key storage for secure token management\n- PagerDuty IM instance access (your-subdomain.pagerduty.com)\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| pd-token | PD token | Yes | Yes | N/A | Stored in project key storage path |\n| pd-instance | PagerDuty IM instance | Yes | No | your-subdomain.pagerduty.com | Enforced value selection |\n| pd-service-filter | Type keywords of an existing service in the PagerDuty IM instance, then hit TAB key | Yes | No | N/A | Used to filter available services |\n| pd-service | Select ID of PD service | Yes | No | N/A | Dynamically populated based on filter results |\n\n**External Endpoints**:\n- PagerDuty API: https://api.pagerduty.com/services/${option.pd-service} (GET requests for specific service retrieval)\n- PagerDuty API: https://api.pagerduty.com/services?query=${option.pd-service-filter.value} (GET requests for service filtering)\n\n**Steps**:\n- Execute HTTP GET request to PagerDuty API services endpoint with specific service ID\n- Authenticate using secure token in Authorization header with Token authentication\n- Retrieve specific service details using selected service ID parameter\n- Process JSON response and extract service information using json-mapper filter\n- Capture service data using key-value-data-multilines filter for structured output\n- Export captured service data as job variable for further processing\n- Apply SSL verification and timeout configuration for secure communication\n\n**Technical Details**:\n- **Programming Language**: HTTP REST API calls\n- **Runtime**: Rundeck workflow execution engine\n- **Step Types**: Workflow steps (non-node steps)\n- **Workflows Used**: node-first strategy with keepgoing disabled\n- **Plugins Used**:\n  - edu.ohio.ais.rundeck.HttpWorkflowStepPlugin (HTTP workflow step)\n  - roi-metrics (execution lifecycle plugin)\n  - export-var (variable export plugin)\n- **Filters Used**:\n  - json-mapper (for JSON response processing)\n  - key-value-data-multilines (for multi-line data capture)\n- **Authentication**: Token-based API authentication with secure storage\n- **Response Format**: JSON with structured service data exported as variables\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "pagerduty",
+    "id": "d040977a-2a41-44e0-a6d8-6de7a049d53f",
+    "loglevel": "INFO",
+    "name": "get-service-by-filter",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "PD token",
+        "name": "pd-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/pd-token",
+        "valueExposed": true
+      },
+      {
+        "description": "PagerDuty IM instance",
+        "enforced": true,
+        "name": "pd-instance",
+        "required": true,
+        "value": "your-subdomain.pagerduty.com",
+        "values": [
+          "your-subdomain.pagerduty.com"
+        ],
+        "valuesListDelimiter": ","
+      },
+      {
+        "description": "Type keywords of an existing service in the PagerDuty IM instance, then hit TAB key",
+        "name": "pd-service-filter",
+        "required": true
+      },
+      {
+        "configRemoteUrl": {
+          "apiTokenReporter": "HEADER",
+          "authenticationType": "API_KEY",
+          "jsonFilter": "$.services[0]",
+          "keyName": "Authorization",
+          "tokenStoragePath": "keys/project/content-library/header-pd-token"
+        },
+        "description": "Select ID of PD service",
+        "name": "pd-service",
+        "required": true,
+        "valuesUrl": "https://api.pagerduty.com/services?query=${option.pd-service-filter.value}"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "configuration": {
+            "authentication": "None",
+            "checkResponseCode": "false",
+            "headers": "Authorization: Token token=${option.pd-token}",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "https://api.pagerduty.com/services/${option.pd-service}",
+            "sslVerify": "true",
+            "timeout": "30000"
+          },
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".",
+                  "logData": "true",
+                  "prefix": "result"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "false",
+                  "logData": "true",
+                  "name": "service-data",
+                  "regex": "^(.+)$"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "export": "${job.name}",
+            "group": "export",
+            "value": "${data.service-data}"
+          },
+          "nodeStep": false,
+          "type": "export-var"
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "tags": "data,filter,pagerduty,service",
+    "uuid": "d040977a-2a41-44e0-a6d8-6de7a049d53f"
+  }
+]

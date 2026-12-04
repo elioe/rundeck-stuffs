@@ -1,0 +1,399 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | rba-monitor-local |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | This automation job provides comprehensive monitoring and reporting for Rundeck Business Automation (RBA) systems. The job performs the following key functions: <br>- Retrieves system information, metrics, and health status from RBA APIs<br>- Monitors system resources including CPU, memory, and storage utilization<br>- Analyzes service logs for errors and anomalies<br>- Collects authentication statistics and runner status information<br>- Generates detailed audit log analysis with security alerts<br>- Creates a comprehensive status report and updates the project MOTD |\n| Last Modified Date | 2026-04-16T21:41:17Z |\n\n**Author**: admin\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid RBA API token with appropriate permissions\n- Access to system log files (/var/log/rundeck/service.log)\n- Network connectivity to RBA API endpoints\n- Python runtime environment for log analysis\n- Sufficient disk space for log processing\n- Read permissions on Rundeck log directory\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| rd-token | RBA API token | true | true | keys/project/${job.project}/rd-token | Stored securely in key storage |\n| project | Project to use. Current project by default | true | false | ${job.project} | Uses dynamic project list from file |\n| service-log | Alternative path for service.log based on install type | false | false | - | Optional alternative path |\n| audit-log-dir | Alternative path for audit logs directory based on install type | false | false | - | Optional alternative path |\n\n**External Endpoints**:\n- RBA API system info endpoint: `/api/{version}/system/info`\n- RBA API metrics endpoint: `/api/{version}/metrics/metrics`\n- RBA API health check endpoint: `/api/{version}/metrics/healthcheck`\n- RBA API statistics endpoint: `/api/{version}/enterprise/system-report/datasets/projectStats`\n- RBA API scheduler endpoint: `/api/{version}/scheduler/jobs`\n- RBA API project MOTD endpoint: `/api/{version}/project/{project}/motd.md`\n\n**Steps**:\n- Execute get-rba-api-version job to determine API version\n- Execute get-date-iso8601 job to retrieve current timestamp\n- Check for service log file existence at /var/log/rundeck/service.log with fallback to alternative path\n- Retrieve system information via RBA API including datetime, uptime, node details, and system specs\n- Collect comprehensive metrics data from RBA metrics endpoint\n- Perform health check validation through RBA health endpoint\n- Gather detailed statistics including user counts, cluster status, and project information\n- Query scheduled jobs information from RBA scheduler\n- Extract recent error entries from service logs using grep pattern matching\n- Identify \"Caused by\" exceptions from service logs\n- Monitor current CPU utilization using top command\n- Check memory usage from /proc/meminfo\n- Analyze disk storage usage with df command\n- Execute comprehensive Python script for detailed log analysis and security monitoring\n- Generate formatted status report with system metrics, resource usage, and security alerts\n- Update project MOTD with the complete monitoring report\n\n**Technical Details**:\n- Programming Languages: Python, Shell scripting\n- Runtime: Python interpreter for log analysis script\n- Step Types: Mixed workflow and node steps\n- Workflows used: get-rba-api-version, get-date-iso8601\n- Plugins used: nixy-file-exists, edu.ohio.ais.rundeck.HttpWorkflowStepPlugin\n- Filters used: json-mapper, key-value-data, key-value-data-multilines\n- Log processing includes regex pattern matching for error detection\n- Concurrent processing with ProcessPoolExecutor for performance optimization\n- JSON data transformation and CSV output capabilities\n- Security alert system with anomaly detection algorithms\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "runbook-automation/monitoring",
+    "id": "f1769062-edee-425d-809c-fce402316f21",
+    "loglevel": "INFO",
+    "name": "rba-monitor-local",
+    "nodeFilterEditable": false,
+    "options": [
+      {
+        "description": "RBA API token",
+        "name": "rd-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/rd-token",
+        "valueExposed": true
+      },
+      {
+        "description": "Project to use. Current project by default",
+        "name": "project",
+        "required": true,
+        "value": "${job.project}",
+        "valuesUrl": "file:${rundeck.basedir}/var/rba-data-option-project.json"
+      },
+      {
+        "description": "Alternative path for service.log based on install type",
+        "name": "service-log"
+      },
+      {
+        "description": "Alternative path for audit logs directory based on install type",
+        "name": "audit-log-dir"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "runnerSelector": {
+      "canChange": true,
+      "runnerFilterMode": "LOCAL",
+      "runnerFilterType": "LOCAL_RUNNER"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "jobref": {
+            "group": "functions",
+            "name": "get-rba-api-version",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "9d4d709e-6b98-405c-b94f-98753249779f"
+          }
+        },
+        {
+          "description": "get-date",
+          "jobref": {
+            "group": "functions",
+            "name": "get-date-iso8601",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "032dbdca-eea8-4ac2-bf51-aab4e89e5e07"
+          }
+        },
+        {
+          "configuration": {
+            "file": "/var/log/rundeck/service.log"
+          },
+          "description": "get-service-log",
+          "errorhandler": {
+            "configuration": {
+              "file": "${option.service-log}"
+            },
+            "keepgoingOnSuccess": true,
+            "nodeStep": true,
+            "type": "nixy-file-exists"
+          },
+          "nodeStep": true,
+          "plugins": {
+            "LogFilter": []
+          },
+          "type": "nixy-file-exists"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "headers": "{\n  \"X-Rundeck-Auth-Token\":\"${option.rd-token}\"\n}",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${job.serverUrl}/api/${export.get-rba-api-version}/system/info",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "get-system-info",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": "\"- System DateTime: \\(.system.timestamp.datetime)\\n- Uptime DateTime: \\(.system.stats.uptime.since.datetime)\\n- RBA Node: \\(.system.rundeck.node)\\n- RBA Node UUID: \\(.system.rundeck.uuid)\\n- Rundeck Version: \\(.system.rundeck.version)\\n- Execution Mode: \\(.system.executions.executionMode)\\n- OS Arch/Name/Version: \\(.system.os.arch) / \\(.system.os.name) / \\(.system.os.version)\\n- Java Vendor/Name/Version: \\(.system.jvm.vendor) / \\(.system.jvm.name) / \\(.system.jvm.version)\\n- CPU Processors/Load: \\(.system.stats.cpu.processors) / \\(.system.stats.cpu.loadAverage.average)\\n- Memory Max/Free/Total: \\(.system.stats.memory.max) / \\(.system.stats.memory.free) / \\(.system.stats.memory.total)\"",
+                  "logData": "true",
+                  "prefix": "system-info"
+                },
+                "type": "json-mapper"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "headers": "{\n  \"X-Rundeck-Auth-Token\":\"${option.rd-token}\"\n}",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${job.serverUrl}/api/${export.get-rba-api-version}/metrics/metrics",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "get-metrics",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".",
+                  "logData": "true",
+                  "prefix": "result"
+                },
+                "type": "json-mapper"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "headers": "{\n  \"X-Rundeck-Auth-Token\":\"${option.rd-token}\"\n}",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${job.serverUrl}/api/${export.get-rba-api-version}/metrics/healthcheck",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "get-healthcheck",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".",
+                  "logData": "true",
+                  "prefix": "result"
+                },
+                "type": "json-mapper"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "headers": "{\n  \"X-Rundeck-Auth-Token\":\"${option.rd-token}\"\n}",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${job.serverUrl}/api/${export.get-rba-api-version}/enterprise/system-report/datasets/projectStats",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "get-statistics",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": "[.[]|.entries[]] as $e | def v(k): ([$e[]|select(.key==k)|.value][0] // 0); def sum(p): ([$e[]|select(.key|test(p))|.value]|add // 0); def alive: ([$e[]|select(.key|test(\"^cluster\\\\.nodes\\\\.[0-9]+\\\\.alive$\"))|select((.value|tostring|ascii_downcase)==\"yes\")]|length); def known: (v(\"cluster.nodes.known\")|tonumber); def dead: (known - alive); \"- Total User Count: \\(v(\"usr.count\"))\\n- Active Users 30d: \\(v(\"usr.active.30days.count\"))\\n- Active Users 7d: \\(v(\"usr.active.7days.count\"))\\n- Active Users 1d: \\(v(\"usr.active.1days.count\"))\\n- Total Cluster Nodes: \\(known)\\n- Cluster Nodes Alive: \\(alive)\\n- Cluster Nodes Dead: \\(dead)\\n- ACLs (File System): \\(v(\"global.acl.file.count\"))\\n- ACLs (Storage): \\(v(\"global.acl.storage.count\"))\\n- System Calendars: \\(v(\"global.calendars.count\"))\\n- Project Calendars: \\(sum(\"^project\\\\.[0-9]+\\\\.calendars\\\\.count$\"))\\n- Projects: \\(v(\"project.count\"))\\n- Jobs (All Projects): \\(sum(\"^project\\\\.[0-9]+\\\\.job\\\\.count$\"))\\n- Executions (All Projects): \\(sum(\"^project\\\\.[0-9]+\\\\.exec\\\\.count$\"))\"",
+                  "logData": "true",
+                  "prefix": "statistics"
+                },
+                "type": "json-mapper"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "headers": "{\n  \"X-Rundeck-Auth-Token\":\"${option.rd-token}\"\n}",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${job.serverUrl}/api/${export.get-rba-api-version}/scheduler/jobs",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "get-jobs-scheduled",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".",
+                  "logData": "true",
+                  "prefix": "result"
+                },
+                "type": "json-mapper"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "description": "get-servicelog-error",
+          "exec": "grep -E '\"^\\[.+\\]\\sERROR\"' ${data.service-log*} | sort | uniq | tail -5 | sed '\"s/^/- /g\"'",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "true",
+                  "name": "servicelog-error",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          }
+        },
+        {
+          "description": "get-servicelog-causedby",
+          "exec": "grep -E '\"^Caused by\"' ${data.service-log*} | sort | uniq | tail -3 | sed '\"s/^/- /g\"'",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "true",
+                  "name": "servicelog-causedby",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          }
+        },
+        {
+          "description": "get-cpu",
+          "exec": "echo `top -bn1 | awk -F'''[, ]+''' '''/^%?Cpu/ {print 100-$8}'''` %",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "true",
+                  "name": "cpu",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          }
+        },
+        {
+          "description": "get-memory",
+          "exec": "awk '''/MemTotal:/ {t=$2} /MemAvailable:/ {a=$2} END {u=t-a; printf \"used: %.0f MiB / total: %.0f MiB (%.1f%%)\\n\", u/1024, t/1024, u*100/t}''' /proc/meminfo",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "true",
+                  "name": "memory",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          }
+        },
+        {
+          "description": "get-storage",
+          "exec": "df -h --total | awk '''/total/ {printf \"Storage: used %s / total %s (%s)\\n\", $3, $2, $5}'''",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "true",
+                  "name": "storage",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          }
+        },
+        {
+          "autoSecureInput": "false",
+          "description": "get-rba-logs",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "passSecureInput": "false",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".",
+                  "logData": "true",
+                  "prefix": "result"
+                },
+                "type": "json-mapper"
+              }
+            ]
+          },
+          "script": "import os\nimport sys\nimport re\nimport json\nimport csv\nimport argparse\nfrom datetime import datetime, timezone, timedelta\nfrom concurrent.futures import ProcessPoolExecutor, as_completed\n\n# ---------- Defaults (no environment overrides) ----------\nDEFAULT_LOG_DIR = \"@option.audit-log-dir@\" if \"@option.audit-log-dir@\" else \"@data.service-log*@\".replace(\"/service.log\", \"\")\nDEFAULT_FORMAT = \"json\"\nLAST_EVENTS_N = 10             # how many recent \"interesting\" events to include (structured)\nMAX_WORKERS = max(1, min((os.cpu_count() or 2), 4))\nANOMALY_MIN_MS = 1000          # for \"slow\" access/api/options last_events filtering\nALERTS_MAX_LINES = 5           # max lines to include in security.alerts per file\n\n# File prefix registry\nKIND_PREFIXES = {\n    \"access\": \"rundeck.access.log\",\n    \"api\": \"rundeck.api.log\",\n    \"audit_events\": \"rundeck.audit.events.log\",\n    \"audit\": \"rundeck.audit.log\",\n    \"cleanup\": \"rundeck.cleanup.log\",\n    \"executions\": \"rundeck.executions.log\",\n    \"jobs\": \"rundeck.jobs.log\",\n    \"options\": \"rundeck.options.log\",\n    \"project\": \"rundeck.project.log\",\n    \"storage\": \"rundeck.storage.log\",\n    \"webhooks\": \"rundeck.webhooks.log\",\n}\n\n# ---------- Time helpers ----------\ndef parse_ts(ts_str):\n    if not ts_str:\n        return None\n    try:\n        s = ts_str.replace(\",\", \".\")\n        dt = datetime.fromisoformat(s)\n        if dt.tzinfo is None:\n            dt = dt.replace(tzinfo=timezone.utc)\n        return dt\n    except Exception:\n        return None\n\ndef iso_now():\n    return datetime.now(timezone.utc).strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n\n# ---------- Discovery ----------\ndef file_kind(filename):\n    for kind, prefix in KIND_PREFIXES.items():\n        if filename.startswith(prefix):\n            return kind\n    return \"unknown\"\n\ndef discover_files(log_dir):\n    files = []\n    try:\n        for name in os.listdir(log_dir):\n            if not name.startswith(\"rundeck.\") or not name.endswith(\".log\"):\n                continue\n            base, ext = os.path.splitext(name)\n            if ext != \".log\":\n                continue\n            path = os.path.join(log_dir, name)\n            if os.path.isfile(path):\n                files.append(path)\n    except FileNotFoundError:\n        pass\n    return files\n\ndef safe_open_lines(path):\n    with open(path, \"rb\") as f:\n        for raw in f:\n            yield raw.decode(\"utf-8\", errors=\"replace\").rstrip(\"\\r\\n\")\n\n# ---------- Regex ----------\nRE_TS_BRACKET = re.compile(r\"^\\[(?P<ts>[^\\]]+)\\]\\s+\")\nRE_LEVEL = re.compile(r\"^\\[[^\\]]+\\]\\s+(?P<lvl>[A-Z]+)\\s+\")\nRE_ACCESS_API = re.compile(\n    r'^\\[(?P<ts>[^\\]]+)\\]\\s+\\S+\\s+\\S+\\s+\"(?P<method>[A-Z]+)\\s+(?P<path>[^\"]+)\"\\s+'\n    r'(?P<ip>\\S+)\\s+(?P<scheme>\\S+)\\s+(?P<user>\\S+)\\s+(?P<auth>\\S+)\\s+'\n    r'(?P<dur>\\d+)\\s+(?P<project>\\S+)\\s+\\[(?P<ctype>[^\\]]*)\\]\\s+\\((?P<ua>.*)\\)\\s*$'\n)\nRE_AUDIT_EVENTS = re.compile(\n    r\"ActionType='(?P<action>[^']+)'.*?UserInfo=\\{.*?username='(?P<user>[^']+)'.*?\\}.*?\"\n    r\"ResourceInfo=\\{.*?resourceType='(?P<rtype>[^']+)'.*?resourceName='(?P<rname>[^']+)'.*?\\}\"\n)\nRE_AUDIT_AUTH = re.compile(\n    r\"subject<Username:(?P<user>\\S+).*?>\\s+action<(?P<action>[^>]+)>\\s+env<(?P<env>[^>]+)>:\\s+authorized:\\s+(?P<auth>true|false)\",\n    re.IGNORECASE\n)\nRE_AUDIT_PROJECT = re.compile(r\"project:(?P<project>[A-Za-z0-9_.-]+)\")\nRE_CLEANUP_EXECID = re.compile(r\"\\{\\{Execution\\s+(?P<execid>\\d+)\\}\\}\")\nRE_EXEC = re.compile(\n    r'^\\[(?P<ts>[^\\]]+)\\]\\s+\\S+\\s+execution\\.status\\s+(?P<user>\\S+)\\s+'\n    r'(?P<phase>start|finish)\\s+\\[(?P<execid>\\d+):(?P<status>[a-z]+)\\]\\s+'\n    r'(?P<project>\\S+)\\s+(?P<user2>\\S+)\\s+\"(?P<job>[^\"]+)\"\\[(?P<uuid>[^\\]]+)\\]'\n)\nRE_JOBS = re.compile(\n    r'^\\[(?P<ts>[^\\]]+)\\]\\s+\\S+\\s+jobs\\.changes\\s+(?P<user>\\S+)\\s+(?P<action>\\S+)\\s+\\[(?P<uuid>[^\\]]+)\\]\\s+(?P<project>\\S+)\\s+\"(?P<job>[^\"]+)\"'\n)\nRE_OPTIONS = re.compile(\n    r'^\\[(?P<ts>[^\\]]+)\\]\\s+\\S+\\s+http\\.options\\s+-\\s+(?P<size>\\d+|-\\w)B?\\s+(?P<dur>\\d+)ms\\s+\\d+\\s+\\[(?P<job>[^\\]]+)\\]\\s+(?P<src>\\S+)(?:\\s+(?P<checksum>[a-f0-9]{8,}))?$',\n    re.IGNORECASE\n)\nRE_STORAGE = re.compile(\n    r'^\\[(?P<ts>[^\\]]+)\\]\\s+\\S+\\s+storage\\.events\\s+(?P<op>\\S+)\\s+(?P<type>\\S+)\\s+(?P<key>\\S+)\\s+-\\s+\\{(?P<meta>.*)\\}\\s*$'\n)\n\n# ---------- Helpers ----------\ndef keep_last(buf, item, maxn):\n    buf.append(item)\n    if len(buf) > maxn:\n        buf.pop(0)\n\ndef push_alert_line(alert_interesting, alert_recent, ts, raw_line):\n    # Maintain up to ALERTS_MAX_LINES in each buffer; we’ll pick interesting first, then backfill from recent.\n    entry = {\"ts\": ts, \"line\": raw_line[:500]}\n    alert_recent.append(entry)\n    if len(alert_recent) > ALERTS_MAX_LINES:\n        alert_recent.pop(0)\n    # We’ll decide if it’s “interesting” at call sites and push there as well.\n\n# ---------- Interesting (simple, broad) ----------\nANOMALY_ACTIONS = set([\"create\",\"update\",\"modify\",\"delete\",\"enable\",\"disable\",\"import\",\"export\",\"login_failed\",\"fail\",\"failed\",\"error\",\"remove\"])\nERROR_WORDS = re.compile(r\"\\b(ERROR|WARN|Exception|Failed|denied|timeout|unauthorized|forbidden|unavailable)\\b\", re.IGNORECASE)\n\ndef is_interesting(kind, item, raw_line=None):\n    \"\"\"\n    Simple per-kind interest:\n    - access/api/options: slow requests (dur_ms >= ANOMALY_MIN_MS)\n    - audit: decision == denied\n    - audit_events/jobs/executions/cleanup/storage: error/fail/denied or operationally noteworthy by keywords\n    - generic: error keywords\n    \"\"\"\n    try:\n        s = raw_line or json.dumps(item, ensure_ascii=False)\n        if kind in (\"access\", \"api\", \"options\"):\n            dur = item.get(\"dur_ms\") or 0\n            return dur >= ANOMALY_MIN_MS or bool(ERROR_WORDS.search(s))\n        if kind == \"audit\":\n            return (item.get(\"decision\") == \"denied\") or bool(ERROR_WORDS.search(s))\n        if kind in (\"audit_events\", \"jobs\", \"executions\", \"cleanup\", \"storage\", \"project\", \"webhooks\", \"unknown\"):\n            # Include generic errors/warns and domain words\n            act = str(item.get(\"action\") or \"\").lower()\n            st = str(item.get(\"status\") or \"\").lower()\n            return (\n                bool(ERROR_WORDS.search(s)) or\n                any(a in act for a in ANOMALY_ACTIONS) or\n                st.startswith(\"fail\") or st.startswith(\"abort\")\n            )\n        return bool(ERROR_WORDS.search(s))\n    except Exception:\n        return False\n\n# ---------- Parsers (metrics + last_events) and simple alerts (last 5 lines per file) ----------\ndef parse_access(lines, last_n):\n    total = 0\n    last = []\n    users = {}\n    paths = {}\n    errors = 0\n\n    alert_interesting = []\n    alert_recent = []\n\n    for line in lines:\n        total += 1\n        ts = None\n        mts = RE_TS_BRACKET.search(line)\n        if mts:\n            ts = mts.group(\"ts\")\n        m = RE_ACCESS_API.match(line)\n        if not m:\n            errors += 1\n            push_alert_line(alert_interesting, alert_recent, ts, line)\n            continue\n        d = m.groupdict()\n        user = d[\"user\"]\n        path = d[\"path\"]\n        users[user] = users.get(user, 0) + 1\n        paths[path] = paths.get(path, 0) + 1\n\n        item = {\n            \"timestamp\": d[\"ts\"],\n            \"method\": d[\"method\"],\n            \"path\": path,\n            \"ip\": d[\"ip\"],\n            \"user\": user,\n            \"auth\": d[\"auth\"],\n            \"dur_ms\": int(d[\"dur\"]),\n            \"project\": None if d[\"project\"] in (\"?\", \"-\", \"(-)\") else d[\"project\"],\n            \"ctype\": d[\"ctype\"]\n        }\n        # last_events (structured)\n        if is_interesting(\"access\", item, raw_line=line):\n            keep_last(last, item, last_n)\n            alert_interesting.append({\"ts\": item[\"timestamp\"], \"line\": line[:500]})\n            if len(alert_interesting) > ALERTS_MAX_LINES:\n                alert_interesting.pop(0)\n        push_alert_line(alert_interesting, alert_recent, item[\"timestamp\"], line)\n\n    metrics = {\n        \"total\": total,\n        \"unique_users\": len(users),\n        \"top_user\": max(users, key=users.get) if users else None,\n        \"top_path\": max(paths, key=paths.get) if paths else None,\n        \"error_ratio\": round((errors/total)*100, 2) if total else 0.0\n    }\n    alerts = alert_interesting if alert_interesting else alert_recent[-ALERTS_MAX_LINES:]\n    security = {\"metrics\": {\"alerts_count\": len(alerts)}, \"alerts\": alerts}\n    return metrics, last, errors, security\n\ndef parse_api(lines, last_n):\n    return parse_access(lines, last_n)\n\ndef parse_audit_events(lines, last_n):\n    total = 0\n    last = []\n    actions = {}\n    errors = 0\n\n    alert_interesting = []\n    alert_recent = []\n\n    for line in lines:\n        total += 1\n        ts = None\n        mts = RE_TS_BRACKET.search(line)\n        if mts:\n            ts = mts.group(\"ts\")\n        m = RE_AUDIT_EVENTS.search(line)\n        if not m:\n            errors += 1\n            if is_interesting(\"audit_events\", {}, raw_line=line):\n                alert_interesting.append({\"ts\": ts, \"line\": line[:500]})\n                if len(alert_interesting) > ALERTS_MAX_LINES:\n                    alert_interesting.pop(0)\n            push_alert_line(alert_interesting, alert_recent, ts, line)\n            continue\n        g = m.groupdict()\n        act = g[\"action\"]\n        actions[act] = actions.get(act, 0) + 1\n        item = {\"timestamp\": ts, \"action\": act, \"user\": g[\"user\"], \"resource\": f\"{g['rtype']}:{g['rname']}\"}\n        if is_interesting(\"audit_events\", item, raw_line=line):\n            keep_last(last, item, last_n)\n            alert_interesting.append({\"ts\": ts, \"line\": line[:500]})\n            if len(alert_interesting) > ALERTS_MAX_LINES:\n                alert_interesting.pop(0)\n        push_alert_line(alert_interesting, alert_recent, ts, line)\n\n    metrics = {\n        \"total\": total,\n        \"actions\": actions,\n        \"error_ratio\": round((errors/total)*100, 2) if total else 0.0\n    }\n    alerts = alert_interesting if alert_interesting else alert_recent[-ALERTS_MAX_LINES:]\n    security = {\"metrics\": {\"alerts_count\": len(alerts)}, \"alerts\": alerts}\n    return metrics, last, errors, security\n\ndef parse_audit(lines, last_n):\n    total = 0\n    last = []\n    allowed = denied = 0\n    errors = 0\n\n    alert_interesting = []\n    alert_recent = []\n\n    for line in lines:\n        total += 1\n        ts = None\n        mts = RE_TS_BRACKET.search(line)\n        if mts:\n            ts = mts.group(\"ts\")\n        m = RE_AUDIT_AUTH.search(line)\n        if not m:\n            errors += 1\n            if is_interesting(\"audit\", {}, raw_line=line):\n                alert_interesting.append({\"ts\": ts, \"line\": line[:500]})\n                if len(alert_interesting) > ALERTS_MAX_LINES:\n                    alert_interesting.pop(0)\n            push_alert_line(alert_interesting, alert_recent, ts, line)\n            continue\n        auth = m.group(\"auth\").lower() == \"true\"\n        if auth:\n            allowed += 1\n        else:\n            denied += 1\n        item = {\"timestamp\": ts, \"user\": m.group(\"user\"), \"action\": m.group(\"action\"), \"decision\": \"allowed\" if auth else \"denied\"}\n        if is_interesting(\"audit\", item, raw_line=line):\n            keep_last(last, item, last_n)\n            alert_interesting.append({\"ts\": ts, \"line\": line[:500]})\n            if len(alert_interesting) > ALERTS_MAX_LINES:\n                alert_interesting.pop(0)\n        push_alert_line(alert_interesting, alert_recent, ts, line)\n\n    metrics = {\n        \"total\": total,\n        \"allowed\": allowed,\n        \"denied\": denied,\n        \"error_ratio\": round((errors/total)*100, 2) if total else 0.0\n    }\n    alerts = alert_interesting if alert_interesting else alert_recent[-ALERTS_MAX_LINES:]\n    security = {\"metrics\": {\"alerts_count\": len(alerts)}, \"alerts\": alerts}\n    return metrics, last, errors, security\n\ndef parse_cleanup(lines, last_n):\n    total = 0\n    last = []\n    failed = 0\n    deleted = 0\n    errors = 0\n\n    alert_interesting = []\n    alert_recent = []\n\n    for line in lines:\n        total += 1\n        ts = None\n        mts = RE_TS_BRACKET.search(line)\n        if mts:\n            ts = mts.group(\"ts\")\n        lvl = (RE_LEVEL.search(line).group(\"lvl\") if RE_LEVEL.search(line) else None)\n        if \"Failed to delete execution\" in line:\n            failed += 1\n        if \"Deleted\" in line and \"executions\" in line and \"of\" in line:\n            try:\n                parts = re.findall(r\"\\d+\", line)\n                if parts:\n                    deleted += int(parts[0])\n            except Exception:\n                pass\n        item = {\"timestamp\": ts, \"level\": lvl, \"message\": line.split(\" - \", 1)[-1][:300]}\n        if is_interesting(\"cleanup\", item, raw_line=line):\n            keep_last(last, item, last_n)\n            alert_interesting.append({\"ts\": ts, \"line\": line[:500]})\n            if len(alert_interesting) > ALERTS_MAX_LINES:\n                alert_interesting.pop(0)\n        push_alert_line(alert_interesting, alert_recent, ts, line)\n\n    metrics = {\n        \"total\": total,\n        \"failed_deletions\": failed,\n        \"deleted_count_sum\": deleted,\n        \"error_ratio\": round((errors/total)*100, 2) if total else 0.0\n    }\n    alerts = alert_interesting if alert_interesting else alert_recent[-ALERTS_MAX_LINES:]\n    security = {\"metrics\": {\"alerts_count\": len(alerts)}, \"alerts\": alerts}\n    return metrics, last, errors, security\n\ndef parse_executions(lines, last_n):\n    total = 0\n    last = []\n    succ = fail = aborted = 0\n    by_project = {}\n    errors = 0\n\n    alert_interesting = []\n    alert_recent = []\n\n    for line in lines:\n        total += 1\n        m = RE_EXEC.match(line)\n        ts = None\n        mts = RE_TS_BRACKET.search(line)\n        if mts:\n            ts = mts.group(\"ts\")\n        if not m:\n            errors += 1\n            if is_interesting(\"executions\", {}, raw_line=line):\n                alert_interesting.append({\"ts\": ts, \"line\": line[:500]})\n                if len(alert_interesting) > ALERTS_MAX_LINES:\n                    alert_interesting.pop(0)\n            push_alert_line(alert_interesting, alert_recent, ts, line)\n            continue\n        g = m.groupdict()\n        status = g[\"status\"].lower()\n        if status.startswith(\"suc\"):\n            succ += 1\n        elif status.startswith(\"fail\"):\n            fail += 1\n        elif status.startswith(\"abort\"):\n            aborted += 1\n        proj = g[\"project\"]\n        by_project[proj] = by_project.get(proj, 0) + 1\n        item = {\n            \"timestamp\": g[\"ts\"],\n            \"user\": g[\"user\"],\n            \"phase\": g[\"phase\"],\n            \"execId\": g[\"execid\"],\n            \"status\": g[\"status\"],\n            \"project\": proj,\n            \"job\": g[\"job\"]\n        }\n        if is_interesting(\"executions\", item, raw_line=line):\n            keep_last(last, item, last_n)\n            alert_interesting.append({\"ts\": g[\"ts\"], \"line\": line[:500]})\n            if len(alert_interesting) > ALERTS_MAX_LINES:\n                alert_interesting.pop(0)\n        push_alert_line(alert_interesting, alert_recent, g[\"ts\"], line)\n\n    metrics = {\n        \"total\": total,\n        \"succeeded\": succ,\n        \"failed\": fail,\n        \"aborted\": aborted,\n        \"projects\": len(by_project),\n        \"error_ratio\": round((errors/total)*100, 2) if total else 0.0\n    }\n    alerts = alert_interesting if alert_interesting else alert_recent[-ALERTS_MAX_LINES:]\n    security = {\"metrics\": {\"alerts_count\": len(alerts)}, \"alerts\": alerts}\n    return metrics, last, errors, security\n\ndef parse_jobs(lines, last_n):\n    total = 0\n    last = []\n    actions = {}\n    errors = 0\n\n    alert_interesting = []\n    alert_recent = []\n\n    for line in lines:\n        total += 1\n        ts = None\n        mts = RE_TS_BRACKET.search(line)\n        if mts:\n            ts = mts.group(\"ts\")\n        m = RE_JOBS.match(line)\n        if not m:\n            errors += 1\n            if is_interesting(\"jobs\", {}, raw_line=line):\n                alert_interesting.append({\"ts\": ts, \"line\": line[:500]})\n                if len(alert_interesting) > ALERTS_MAX_LINES:\n                    alert_interesting.pop(0)\n            push_alert_line(alert_interesting, alert_recent, ts, line)\n            continue\n        g = m.groupdict()\n        act = g[\"action\"]\n        actions[act] = actions.get(act, 0) + 1\n        item = {\n            \"timestamp\": g[\"ts\"],\n            \"user\": g[\"user\"],\n            \"action\": act,\n            \"project\": g[\"project\"],\n            \"job\": g[\"job\"],\n            \"uuid\": g[\"uuid\"]\n        }\n        if is_interesting(\"jobs\", item, raw_line=line):\n            keep_last(last, item, last_n)\n            alert_interesting.append({\"ts\": g[\"ts\"], \"line\": line[:500]})\n            if len(alert_interesting) > ALERTS_MAX_LINES:\n                alert_interesting.pop(0)\n        push_alert_line(alert_interesting, alert_recent, g[\"ts\"], line)\n\n    metrics = {\"total\": total, \"actions\": actions, \"error_ratio\": round((errors/total)*100, 2) if total else 0.0}\n    alerts = alert_interesting if alert_interesting else alert_recent[-ALERTS_MAX_LINES:]\n    security = {\"metrics\": {\"alerts_count\": len(alerts)}, \"alerts\": alerts}\n    return metrics, last, errors, security\n\ndef parse_options(lines, last_n):\n    total = 0\n    last = []\n    errors = 0\n    count_by_job = {}\n\n    alert_interesting = []\n    alert_recent = []\n\n    for line in lines:\n        total += 1\n        ts = None\n        mts = RE_TS_BRACKET.search(line)\n        if mts:\n            ts = mts.group(\"ts\")\n        m = RE_OPTIONS.match(line)\n        if not m:\n            errors += 1\n            if is_interesting(\"options\", {}, raw_line=line):\n                alert_interesting.append({\"ts\": ts, \"line\": line[:500]})\n                if len(alert_interesting) > ALERTS_MAX_LINES:\n                    alert_interesting.pop(0)\n            push_alert_line(alert_interesting, alert_recent, ts, line)\n            continue\n        g = m.groupdict()\n        job = g[\"job\"]\n        count_by_job[job] = count_by_job.get(job, 0) + 1\n        item = {\n            \"timestamp\": g[\"ts\"],\n            \"job\": job,\n            \"size\": g[\"size\"],\n            \"dur_ms\": int(g[\"dur\"]),\n            \"src\": g[\"src\"],\n            \"checksum\": g.get(\"checksum\")\n        }\n        if is_interesting(\"options\", item, raw_line=line):\n            keep_last(last, item, last_n)\n            alert_interesting.append({\"ts\": g[\"ts\"], \"line\": line[:500]})\n            if len(alert_interesting) > ALERTS_MAX_LINES:\n                alert_interesting.pop(0)\n        push_alert_line(alert_interesting, alert_recent, g[\"ts\"], line)\n\n    metrics = {\n        \"total\": total,\n        \"unique_jobs\": len(count_by_job),\n        \"top_job\": max(count_by_job, key=count_by_job.get) if count_by_job else None,\n        \"error_ratio\": round((errors/total)*100, 2) if total else 0.0\n    }\n    alerts = alert_interesting if alert_interesting else alert_recent[-ALERTS_MAX_LINES:]\n    security = {\"metrics\": {\"alerts_count\": len(alerts)}, \"alerts\": alerts}\n    return metrics, last, errors, security\n\ndef parse_storage(lines, last_n):\n    total = 0\n    last = []\n    errors = 0\n    ops = {}\n    by_type = {}\n\n    alert_interesting = []\n    alert_recent = []\n\n    for line in lines:\n        total += 1\n        ts = None\n        mts = RE_TS_BRACKET.search(line)\n        if mts:\n            ts = mts.group(\"ts\")\n        m = RE_STORAGE.match(line)\n        if not m:\n            errors += 1\n            if is_interesting(\"storage\", {}, raw_line=line):\n                alert_interesting.append({\"ts\": ts, \"line\": line[:500]})\n                if len(alert_interesting) > ALERTS_MAX_LINES:\n                    alert_interesting.pop(0)\n            push_alert_line(alert_interesting, alert_recent, ts, line)\n            continue\n        g = m.groupdict()\n        op = g[\"op\"]; typ = g[\"type\"]\n        ops[op] = ops.get(op, 0) + 1\n        by_type[typ] = by_type.get(typ, 0) + 1\n\n        meta = g[\"meta\"]\n        meta_kv = {}\n        for kv in re.findall(r\"([^=,\\s]+)=([^,}]+)\", meta):\n            k, v = kv\n            meta_kv[k] = v\n\n        item = {\n            \"timestamp\": ts,\n            \"op\": op,\n            \"type\": typ,\n            \"key\": g[\"key\"],\n            \"user\": meta_kv.get(\"Rundeck-auth-modified-username\") or meta_kv.get(\"Rundeck-auth-created-username\"),\n            \"data_type\": meta_kv.get(\"Rundeck-data-type\") or meta_kv.get(\"Rundeck-key-type\"),\n            \"size\": meta_kv.get(\"Rundeck-content-size\")\n        }\n        if is_interesting(\"storage\", item, raw_line=line):\n            keep_last(last, item, last_n)\n            alert_interesting.append({\"ts\": ts, \"line\": line[:500]})\n            if len(alert_interesting) > ALERTS_MAX_LINES:\n                alert_interesting.pop(0)\n        push_alert_line(alert_interesting, alert_recent, ts, line)\n\n    metrics = {\n        \"total\": total,\n        \"ops\": ops,\n        \"types\": by_type,\n        \"error_ratio\": round((errors/total)*100, 2) if total else 0.0\n    }\n    alerts = alert_interesting if alert_interesting else alert_recent[-ALERTS_MAX_LINES:]\n    security = {\"metrics\": {\"alerts_count\": len(alerts)}, \"alerts\": alerts}\n    return metrics, last, errors, security\n\ndef parse_generic(lines, last_n, kind=\"unknown\"):\n    total = 0\n    last = []\n    alert_interesting = []\n    alert_recent = []\n\n    for line in lines:\n        total += 1\n        ts = None\n        mts = RE_TS_BRACKET.search(line)\n        if mts:\n            ts = mts.group(\"ts\")\n        if is_interesting(kind, {}, raw_line=line):\n            alert_interesting.append({\"ts\": ts, \"line\": line[:500]})\n            if len(alert_interesting) > ALERTS_MAX_LINES:\n                alert_interesting.pop(0)\n            keep_last(last, {\"line\": line[:300]}, last_n)\n        push_alert_line(alert_interesting, alert_recent, ts, line)\n\n    alerts = alert_interesting if alert_interesting else alert_recent[-ALERTS_MAX_LINES:]\n    return {\"total\": total}, last, 0, {\"metrics\": {\"alerts_count\": len(alerts)}, \"alerts\": alerts}\n\nPARSERS = {\n    \"access\": parse_access,\n    \"api\": parse_api,\n    \"audit_events\": parse_audit_events,\n    \"audit\": parse_audit,\n    \"cleanup\": parse_cleanup,\n    \"executions\": parse_executions,\n    \"jobs\": parse_jobs,\n    \"options\": parse_options,\n    \"storage\": parse_storage,\n}\n\n# ---------- Per-file processing ----------\ndef process_file(path):\n    fname = os.path.basename(path)\n    kind = file_kind(fname)\n    try:\n        size = os.path.getsize(path)\n        mtime = datetime.fromtimestamp(os.path.getmtime(path), tz=timezone.utc).strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n    except Exception:\n        size = 0\n        mtime = None\n\n    parser = PARSERS.get(kind)\n    if not parser:\n        metrics, last_events, perr, security = parse_generic(safe_open_lines(path), last_n=LAST_EVENTS_N, kind=kind)\n    else:\n        metrics, last_events, perr, security = parser(safe_open_lines(path), last_n=LAST_EVENTS_N)\n\n    return fname, {\n        \"size_bytes\": size,\n        \"mtime\": mtime,\n        \"metrics\": metrics,\n        \"last_events\": last_events,\n        \"security\": security,\n        \"parse_errors\": perr\n    }\n\n# ---------- Output formatters ----------\ndef print_json(results_map, log_dir):\n    out = {\"scan_time\": iso_now(), \"log_path\": log_dir, \"files\": results_map}\n    print(json.dumps(out, separators=(\",\", \":\"), ensure_ascii=False))\n\ndef print_text(results_map, log_dir):\n    lines = []\n    lines.append(f\"# rba-monitor scan: {iso_now()}  path={log_dir}\")\n    for fname in sorted(results_map.keys()):\n        r = results_map[fname]\n        m = r[\"metrics\"]\n        head = f\"- file={fname} size={r['size_bytes']}B mtime={r['mtime']} total={m.get('total',0)}\"\n        extras = []\n        for k in [\"unique_users\",\"top_user\",\"top_path\",\"allowed\",\"denied\",\"succeeded\",\"failed\",\"aborted\",\"top_job\",\"error_ratio\"]:\n            if k in m and m[k] not in (None,\"\"):\n                val = f\"{m[k]}%\" if k==\"error_ratio\" else m[k]\n                extras.append(f\"{k}={val}\")\n        if \"ops\" in m and isinstance(m[\"ops\"], dict) and m[\"ops\"]:\n            extras.append(\"ops=\" + \",\".join(f\"{k}:{v}\" for k,v in m[\"ops\"].items()))\n        if \"types\" in m and isinstance(m[\"types\"], dict) and m[\"types\"]:\n            extras.append(\"types=\" + \",\".join(f\"{k}:{v}\" for k,v in m[\"types\"].items()))\n        if extras:\n            head += \" \" + \" \".join(extras)\n        lines.append(head)\n        # last_events (structured, already interesting-only)\n        for e in r.get(\"last_events\", []):\n            brief = \" \".join(f\"{k}={v}\" for k,v in e.items() if v not in (None,\"\"))\n            lines.append(f\"  • {brief}\")\n        # security alerts: up to 5 lines per file\n        sec = r.get(\"security\") or {}\n        alerts = sec.get(\"alerts\") or []\n        if alerts:\n            lines.append(f\"  security.alerts (n={len(alerts)}):\")\n            for a in alerts:\n                lines.append(f\"    - [{a.get('ts')}] {a.get('line')}\")\n        if r.get(\"parse_errors\"):\n            lines.append(f\"  ! parse_errors={r['parse_errors']}\")\n    print(\"\\n\".join(lines))\n\ndef print_csv(results_map, log_dir):\n    fieldnames = [\n        \"scan_time\",\"log_path\",\"file\",\"mtime\",\"size_bytes\",\"total\",\n        \"unique_users\",\"top_user\",\"top_path\",\"allowed\",\"denied\",\n        \"succeeded\",\"failed\",\"aborted\",\"top_job\",\"error_ratio\",\"parse_errors\",\n        \"sec_alerts_count\"\n    ]\n    w = csv.DictWriter(sys.stdout, fieldnames=fieldnames)\n    w.writeheader()\n    stime = iso_now()\n    for fname, r in results_map.items():\n        row = {k: \"\" for k in fieldnames}\n        row.update({\n            \"scan_time\": stime,\n            \"log_path\": log_dir,\n            \"file\": fname,\n            \"mtime\": r.get(\"mtime\"),\n            \"size_bytes\": r.get(\"size_bytes\"),\n            \"parse_errors\": r.get(\"parse_errors\", 0),\n        })\n        m = r.get(\"metrics\", {})\n        for k in [\"total\",\"unique_users\",\"top_user\",\"top_path\",\"allowed\",\"denied\",\"succeeded\",\"failed\",\"aborted\",\"top_job\",\"error_ratio\"]:\n            if k in m:\n                row[k] = m[k]\n        sec = r.get(\"security\") or {}\n        row[\"sec_alerts_count\"] = len(sec.get(\"alerts\") or [])\n        w.writerow(row)\n\n# ---------- Main ----------\ndef main():\n    parser = argparse.ArgumentParser(description=\"Autodiscover, parse and summarize Rundeck logs (uncompressed) with simple, broad alerts\")\n    parser.add_argument(\"--logpath\", default=DEFAULT_LOG_DIR, help=\"Logs directory path (default: /var/log/rundeck)\")\n    parser.add_argument(\"--format\", default=DEFAULT_FORMAT, choices=[\"json\",\"text\",\"csv\"], help=\"Output format (default: json)\")\n    args = parser.parse_args()\n\n    log_dir = args.logpath\n    if not os.path.isdir(log_dir):\n        sys.stderr.write(f\"ERROR: Log path {log_dir} not found or not a directory\\n\")\n        empty = {}\n        if args.format == \"json\":\n            print_json(empty, log_dir)\n        elif args.format == \"text\":\n            print(f\"# rba-monitor scan: {iso_now()}  path={log_dir}\\n(no files)\")\n        else:\n            print_csv(empty, log_dir)\n        return\n\n    files = discover_files(log_dir)\n    if not files:\n        empty = {}\n        if args.format == \"json\":\n            print_json(empty, log_dir)\n        elif args.format == \"text\":\n            print(f\"# rba-monitor scan: {iso_now()}  path={log_dir}\\n(no files)\")\n        else:\n            print_csv(empty, log_dir)\n        return\n\n    results_map = {}\n    with ProcessPoolExecutor(max_workers=MAX_WORKERS) as exe:\n        futs = {exe.submit(process_file, p): p for p in files}\n        for fut in as_completed(futs):\n            p = futs[fut]\n            try:\n                fname, data = fut.result()\n                results_map[fname] = data\n            except Exception as e:\n                fname = os.path.basename(p)\n                try:\n                    size = os.path.getsize(p)\n                    mtime = datetime.fromtimestamp(os.path.getmtime(p), tz=timezone.utc).strftime(\"%Y-%m-%dT%H:%M:%SZ\")\n                except Exception:\n                    size = 0\n                    mtime = None\n                results_map[fname] = {\n                    \"size_bytes\": size,\n                    \"mtime\": mtime,\n                    \"metrics\": {\"total\": 0},\n                    \"last_events\": [],\n                    \"security\": {\"metrics\": {}, \"alerts\": [{\"ts\": None, \"line\": f\"worker_error: {str(e)}\"}]},\n                    \"parse_errors\": f\"worker_error: {str(e)}\"\n                }\n\n    if args.format == \"json\":\n        print_json(results_map, log_dir)\n    elif args.format == \"text\":\n        print_text(results_map, log_dir)\n    else:\n        print_csv(results_map, log_dir)\n\nif __name__ == \"__main__\":\n    main()",
+          "scriptInterpreter": "python"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "body": "# ${job.name} - ${export.get-date-iso8601}\n\n---\n\n### 🌡️ Application Metrics & Statistics\n${data.system-info}\n${data.statistics}\n- Running Executions: ${data.gauges.rundeck.scheduler.quartz.runningExecutions.value}\n- Thread Pool Size: ${data.gauges.rundeck.scheduler.quartz.threadPoolSize.value}\n- Connection Healthy: ${data.dataSource.connection.time.healthy}\n- TheadPool Healthy: ${data.quartz.scheduler.threadPool.healthy}\n\n---\n\n### 💾 CPU/Memory/Storage\n- CPU: ${data.cpu*}\n- Memory: ${data.memory*}\n- Storage: ${data.storage*}\n\n---\n\n### 🔐 Authorization\n- Succeeded Logins (Since Service Up): ${data.counters.userLogin.success.count}\n- Failed Logins (Since Service Up): ${data.counters.userLogin.failure.count}\n- Succeeded API Tokens (Since Service Up): ${data.counters.apiAuthorization.success.count}\n- Failed API Tokens (Since Service Up): ${data.counters.apiAuthorization.failure.count}\n\n---\n\n### 🏃 Runners\n- Total: ${data.gauges.runners.total.value}\n- Operations: ${data.gauges.runners.operations.value}\n- Healthy: ${data.gauges.runners.healthy.value}\n- Unhealthy: ${data.gauges.runners.unhealthy.value}\n- Polling Succeeded: ${data.meters.runner.report.poll.success.count}\n- Polling Failed: ${data.meters.runner.report.poll.failure.count}\n\n---\n\n### 🗂️ Projects/Jobs/Executions\n- Jobs Scheduled: ${data.counters.rundeck.scheduler.quartz.scheduledJobs.count}\n- Jobs Execution Succeeded (In Last Day): ${data.meters.rundeck.services.ExecutionService.executionSuccessMeter.count}\n- Jobs Execution Failed (In Last Day): ${data.meters.rundeck.services.ExecutionService.executionFailureMeter.count}\n- Ad-Hoc Executions (In Last Day): ${data.meters.rundeck.services.ExecutionService.executionAdhocStartMeter.count}\n\n---\n\n### ⚠️ Service Logs (Last Errors)\n${data.servicelog-error*}\n${data.servicelog-causedby*}\n\n---\n\n### 🔍 Audit Logs\n\n| Logs                   | Content                                                         |\n|------------------------|-----------------------------------------------------------------|\n| Project Alerts         | ${data.files.rundeck.project.log.security.alerts*}             |\n| Webhook Alerts         | ${data.files.rundeck.webhooks.log.security.alerts*}            |\n| Executions Alerts      | ${data.files.rundeck.executions.log.security.alerts*}          |\n| Audit Pre-Auth Alerts  | ${data.files.rundeck.audit.preauth.log.security.alerts*}       |\n| Jobs Alerts            | ${data.files.rundeck.jobs.log.security.alerts*}                |\n| Options Alerts         | ${data.files.rundeck.options.log.security.alerts*}             |\n| Service Log Alerts     | ${data.files.rundeck.log.security.alerts*}                     |\n| Cleanup Alerts         | ${data.files.rundeck.cleanup.log.security.alerts*}             |\n| Audit Events Alerts    | ${data.files.rundeck.audit.events.log.security.alerts*}        |\n| API Alerts             | ${data.files.rundeck.api.log.security.alerts*}                 |\n| Access Alerts          | ${data.files.rundeck.access.log.security.alerts*}              |\n| Storage Alerts         | ${data.files.rundeck.storage.log.security.alerts*}             |\n| Audit Alerts           | ${data.files.rundeck.audit.log.security.alerts*}               |",
+            "headers": "{\n  \"X-Rundeck-Auth-Token\":\"${option.rd-token}\",\n  \"Content-Type\":\"text/plain\"\n}",
+            "method": "PUT",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${job.serverUrl}/api/${export.get-rba-api-version}/project/${option.project}/motd.md",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "update-status",
+          "nodeStep": false,
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "LogFilter": [
+          {
+            "config": {
+              "invalidKeyPattern": "\\s|\\$|\\{|\\}|\\\\",
+              "logData": "true",
+              "name": "service-log",
+              "regex": "^.+:\\s(.+/service.log)$",
+              "replaceFilteredResult": "false"
+            },
+            "type": "key-value-data"
+          }
+        ]
+      },
+      "strategy": "node-first"
+    },
+    "tags": "logging,monitoring,notification,runbook-automation,security,self-hosted-only,unix",
+    "uuid": "f1769062-edee-425d-809c-fce402316f21"
+  }
+]

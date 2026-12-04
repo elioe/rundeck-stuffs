@@ -1,0 +1,90 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | export-pagerduty-incident-workflow |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Exports PagerDuty incident workflow configurations via API<br>- Retrieves detailed workflow information including steps, triggers, and actions<br>- Provides JSON formatted output for backup or migration purposes<br>- Supports secure token-based authentication |\n| Last Modified Date | 2026-05-13T16:33:12Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid PagerDuty API token with incident workflow read permissions\n- Network connectivity to PagerDuty API endpoints\n- Valid incident workflow ID\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| pagerduty-token | PagerDuty API authentication token | Yes | Yes | - | Stored in key storage |\n| workflow-id | Incident Workflow ID to export | Yes | No | - | Must be valid workflow ID |\n\n**External Endpoints**:\n- PagerDuty API (api.pagerduty.com)\n\n**Steps**:\n- Authenticate with PagerDuty API using provided token\n- Make GET request to incident workflows endpoint\n- Retrieve workflow configuration data\n- Format response as JSON output\n- Apply JSON mapping filter for structured logging\n\n**Technical Details**:\n- Step Types: HTTP Workflow Step Plugin\n- Programming Languages: REST API calls\n- Plugins Used: HTTP Workflow Step Plugin, JSON Mapper Log Filter\n- Authentication: Token-based via Authorization header\n- Response Format: JSON with structured logging\n- Timeout: 30 seconds\n- SSL Verification: Enabled\n\n**Disclaimer**:\nThis job is provided as-is for automation purposes. Users are responsible for ensuring proper permissions and testing in non-production environments before use.",
+    "executionEnabled": true,
+    "group": "pagerduty/incident-workflows",
+    "id": "8f67ecdc-7cea-47c8-9d8e-b34d45249faa",
+    "loglevel": "INFO",
+    "name": "export-pagerduty-incident-workflow",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "PagerDuty API authentication token",
+        "name": "pagerduty-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/pd-token",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "description": "Incident Workflow ID to export",
+        "name": "workflow-id",
+        "required": true,
+        "type": "text"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {}
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "configuration": {
+            "authentication": "None",
+            "headers": "Authorization: Token token=${option.pagerduty-token}\nAccept: application/vnd.pagerduty+json;version=2",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "https://api.pagerduty.com/incident_workflows/${option.workflow-id}",
+            "sslVerify": "true",
+            "timeout": "30000",
+            "useSystemProxySettings": "false"
+          },
+          "description": "export-pagerduty-incident-workflow",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "filter": ".",
+                  "logData": "true",
+                  "prefix": "result"
+                },
+                "type": "json-mapper"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "api,backup,export,incident-workflows,pagerduty",
+    "uuid": "8f67ecdc-7cea-47c8-9d8e-b34d45249faa"
+  }
+]

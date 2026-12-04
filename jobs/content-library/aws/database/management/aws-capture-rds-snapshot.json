@@ -1,0 +1,135 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | aws-capture-rds-snapshot |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Creates manual snapshots of AWS RDS database instances for backup and recovery purposes<br>- Integrates with PagerDuty to send automated notifications confirming successful snapshot creation<br>- Supports multiple AWS regions and provides flexible snapshot naming conventions<br>- Enables incident management workflow integration through PagerDuty API |\n| Last Modified Date | 2026-04-21T16:40:27Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- AWS credentials with RDS snapshot permissions (rds:CreateDBSnapshot)\n- Valid RDS database instance identifier\n- Database instance must be in 'available' state\n- PagerDuty API token (if sending notifications)\n- Proper AWS IAM permissions for RDS operations\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| region | AWS Region | Yes | No | - | Multiple regions available |\n| access-key-id | AWS Access Key ID | Yes | Yes | - | Stored in key storage |\n| secret-key-path | AWS Secret Access Key | Yes | Yes | - | Stored in key storage |\n| aws-rds-instance | RDS Database Instance Identifier | Yes | No | - | Must be valid instance ID |\n| snapshot-name | Snapshot Name/Identifier | Yes | No | - | Must be unique in account/region |\n| pd-incident-id | PagerDuty Incident ID | Yes | No | - | Required for notifications |\n| pd-token | PagerDuty API Token | Yes | Yes | - | Stored in key storage |\n| pd-note | Note to add to PagerDuty incident | Yes | No | Auto-generated | Includes snapshot details and execution ID |\n\n**External Endpoints**:\n- AWS RDS API (Regional endpoints based on selected region)\n- PagerDuty REST API (api.pagerduty.com)\n\n**Steps**:\n- Connect to AWS RDS service using provided credentials and region\n- Validate RDS database instance availability and permissions\n- Initiate manual snapshot creation for the specified database instance\n- Generate snapshot with the provided unique identifier\n- Connect to PagerDuty API using provided authentication token\n- Send confirmation notification to specified PagerDuty incident\n- Add detailed note to incident including snapshot name, database identifier, region, and execution details\n\n**Technical Details**:\n- **Step Types**: Workflow steps (non-node steps)\n- **Plugins Used**: \n  - aws-rds-instance-capture-snapshot-step\n  - pd-note-step\n  - roi-metrics (ExecutionLifecycle)\n- **Workflow Strategy**: node-first\n- **Runner**: LOCAL runner\n- **Framework**: Rundeck automation platform\n- **Integration APIs**: AWS SDK, PagerDuty REST API\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "aws/database/management",
+    "id": "34a30884-6d34-4a15-bbaa-92c44e3079c8",
+    "loglevel": "INFO",
+    "name": "aws-capture-rds-snapshot",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "AWS Region",
+        "name": "region",
+        "optionValuesPluginType": "aws-regions-job-options",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "AWS Access Key ID",
+        "name": "access-key-id",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/aws-access-key",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "description": "AWS Secret Access Key",
+        "name": "secret-key-path",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/aws-secret-key",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "description": "RDS Database Instance Identifier",
+        "name": "aws-rds-instance",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "Snapshot Name/Identifier",
+        "name": "snapshot-name",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "PagerDuty Incident ID",
+        "name": "pd-incident-id",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "PagerDuty API Token",
+        "name": "pd-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/pd-token",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "description": "Note to add to PagerDuty incident",
+        "name": "pd-note",
+        "required": true,
+        "type": "text",
+        "value": "RDS Snapshot \"${option.snapshot-name}\" created for database ${option.aws-rds-instance} in region ${option.region} via job ${job.name}. Execution ID: ${job.execid}"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "runnerSelector": {
+      "runnerFilterMode": "LOCAL",
+      "runnerFilterType": "LOCAL_RUNNER"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "configuration": {
+            "accessKeyId": "${option.access-key-id}",
+            "awsRdsInstance": "${option.aws-rds-instance}",
+            "region": "${option.region}",
+            "secretKey": "keys/project/${job.project}/aws-secret-key",
+            "snapshotName": "${option.snapshot-name}"
+          },
+          "description": "Capture RDS instance snapshot",
+          "nodeStep": false,
+          "type": "aws-rds-instance-capture-snapshot-step"
+        },
+        {
+          "configuration": {
+            "api_token": "${option.pd-token}",
+            "email": "${job.user.email}",
+            "incident_id": "${option.pd-incident-id}",
+            "note": "${option.pd-note}"
+          },
+          "description": "Send snapshot notification to PagerDuty",
+          "nodeStep": false,
+          "type": "pd-note-step"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "aws,backup,database,pagerduty,rds,snapshot",
+    "uuid": "34a30884-6d34-4a15-bbaa-92c44e3079c8"
+  }
+]

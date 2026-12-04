@@ -1,0 +1,82 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | runner-plugin-upload-install |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Automates the process of uploading and installing plugins into Runner environments<br>- Converts uploaded plugin files into base64 format for secure transmission<br>- Decodes base64 data and installs plugins directly into the Runner's plugins directory<br>- Validates successful plugin installation through file existence verification<br>- Provides a streamlined workflow for plugin management in self-hosted Runner environments |\n| Last Modified Date | 2026-04-16T21:42:42Z |\n\n**Author**: admin\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Access to Runner environment with plugins directory\n- Base64 encoding/decoding utilities available on target nodes\n- Write permissions to runner/plugins directory\n- File upload capabilities enabled\n- Target nodes must be self-hosted Runners\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| file-plugin | Plugin file to be uploaded and installed | true | false | N/A | File type input for plugin upload |\n\n**External Endpoints**:\n- Local file system (runner/plugins directory)\n- Base64 encoding/decoding system utilities\n\n**Steps**:\n- Display \"UPLOAD PLUGIN\" progress indicator\n- Execute runner-plugin-upload job to convert plugin file to base64 format\n- Decode base64 data and write plugin file to runner/plugins directory using the original filename\n- Display \"CHECK PLUGIN UPLOAD\" progress indicator\n- Verify successful plugin installation by checking file existence in runner/plugins directory\n\n**Technical Details**:\n- **Programming Languages**: Shell scripting (bash)\n- **Runtime Environment**: Unix/Linux command line\n- **Step Types**: Mixed workflow and node steps\n- **Workflows Used**: runner-plugin-upload (UUID: 23df1464-572e-47c6-97ba-1b3379cbdb98)\n- **Plugins Used**: \n  - progress-badge (workflow step)\n  - nixy-file-exists (node step)\n- **Execution Strategy**: node-first with keepgoing disabled\n- **Thread Count**: Single threaded execution\n- **File Operations**: Base64 decoding, file creation, and existence verification\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "runner/management",
+    "id": "67a24a9d-b266-4ab8-bb0f-1ed44a66befe",
+    "loglevel": "INFO",
+    "name": "runner-plugin-upload-install",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "name": "file-plugin",
+        "required": true,
+        "type": "file"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "configuration": {
+            "text": "UPLOAD PLUGIN"
+          },
+          "nodeStep": false,
+          "type": "progress-badge"
+        },
+        {
+          "jobref": {
+            "group": "runner/management",
+            "importOptions": true,
+            "name": "runner-plugin-upload",
+            "useName": "true",
+            "uuid": "23df1464-572e-47c6-97ba-1b3379cbdb98"
+          }
+        },
+        {
+          "autoSecureInput": "false",
+          "passSecureInput": "false",
+          "script": "cat << EOF | base64 -d > runner/plugins/@file.file-plugin.fileName@\n@export.runner-plugin-upload@\nEOF"
+        },
+        {
+          "configuration": {
+            "text": "CHECK PLUGIN UPLOAD"
+          },
+          "nodeStep": false,
+          "type": "progress-badge"
+        },
+        {
+          "configuration": {
+            "file": "runner/plugins/${file.file-plugin.fileName}"
+          },
+          "nodeStep": true,
+          "type": "nixy-file-exists"
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "tags": "management,plugin,provisioning,runner,self-hosted-only",
+    "uuid": "67a24a9d-b266-4ab8-bb0f-1ed44a66befe"
+  }
+]

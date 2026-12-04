@@ -1,0 +1,106 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | update-change-request-risk |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Updates risk assessment for ServiceNow change requests via REST API<br>- Authenticates using Azure OAuth 2.0 for secure access<br>- Supports configurable risk levels (Low, Moderate, High)<br>- Provides comprehensive response logging for audit trails |\n| Last Modified Date | 2026-05-12T18:14:07Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid ServiceNow instance and credentials\n- Azure OAuth 2.0 application configured\n- Network connectivity to ServiceNow and Azure endpoints\n- Proper permissions to update change requests\n- ServiceNow password stored in Rundeck key storage\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| servicenow-domain | ServiceNow instance domain | Yes | No | dev-xyz | Instance subdomain |\n| servicenow-table | Target ServiceNow table | Yes | No | change_request | Fixed to change_request |\n| change-request-sysid | System ID of change request | Yes | No | abc123 | Hidden field |\n| risk-level | Risk assessment level | No | No | Low | Low/Moderate/High |\n| azure-oauth-client-id | Azure OAuth application ID | Yes | No | abc123 | OAuth client identifier |\n\n**External Endpoints**:\n- ServiceNow REST API (https://{domain}.service-now.com/api/now/table/)\n- Azure OAuth 2.0 endpoints (login.microsoftonline.com)\n\n**Steps**:\n- update-change-request-risk: Execute HTTP PUT request to update risk field in ServiceNow change request using Azure OAuth authentication\n\n**Technical Details**:\n- Step Types: HTTP Workflow Step Plugin\n- Authentication: Azure OAuth 2.0\n- HTTP Method: PUT\n- Response Format: JSON\n- Timeout: 30 seconds\n- SSL Verification: Enabled\n\n**Disclaimer**: This automation job is generated and maintained by AI systems. Please review and test thoroughly before production use. Ensure all security requirements and organizational policies are met.",
+    "executionEnabled": true,
+    "group": "servicenow/management",
+    "id": "03c3a379-5cff-4e67-b218-57e270000fa5",
+    "loglevel": "INFO",
+    "name": "update-change-request-risk",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "name": "servicenow-domain",
+        "required": true,
+        "type": "text",
+        "value": "dev-xyz"
+      },
+      {
+        "label": "Table",
+        "name": "servicenow-table",
+        "required": true,
+        "value": "change_request",
+        "values": [
+          "change_request"
+        ],
+        "valuesListDelimiter": ","
+      },
+      {
+        "hidden": true,
+        "name": "change-request-sysid",
+        "required": true,
+        "value": "abc123"
+      },
+      {
+        "label": "Risk",
+        "name": "risk-level",
+        "value": "Low",
+        "values": [
+          "Low",
+          "Moderate",
+          "High"
+        ],
+        "valuesListDelimiter": ","
+      },
+      {
+        "name": "azure-oauth-client-id",
+        "required": true,
+        "type": "text",
+        "value": "abc123"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {}
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "configuration": {
+            "authentication": "OAuth 2.0",
+            "body": "{\"risk\":\"${option.risk-level}\"}\n",
+            "headers": "Accept: application/json\nContent-Type: application/json",
+            "method": "PUT",
+            "oauthTokenEndpoint": "https://login.microsoftonline.com/${option.azure-oauth-client-id}/oauth2/v2.0/token",
+            "oauthValidateEndpoint": "https://login.microsoftonline.com/${option.azure-oauth-client-id}/oauth2/v2.0/authorize",
+            "password": "keys/project/${job.project}/servicenow-password",
+            "printResponse": "true",
+            "printResponseCode": "true",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "https://${option.servicenow-domain}.service-now.com/api/now/table/${option.servicenow-table}/${option.change-request-sysid}",
+            "sslVerify": "true",
+            "timeout": "30000",
+            "username": "${job.username}"
+          },
+          "description": "update-change-request-risk",
+          "nodeStep": false,
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "azure,management,oauth,risk-assessment,servicenow",
+    "uuid": "03c3a379-5cff-4e67-b218-57e270000fa5"
+  }
+]

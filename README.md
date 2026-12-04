@@ -16,7 +16,7 @@ catalog.json        Machine-readable index of jobs/ (file, job name, description
 
 | Folder | Contents |
 |---|---|
-| [`jobs/`](jobs/) | Job definitions (XML/YAML) you can import into a Rundeck project. |
+| [`jobs/`](jobs/) | Job definitions (XML/YAML/JSON) you can import into a Rundeck project. |
 | [`rundeck-infra/`](rundeck-infra/) | Ready-to-run environments: single node, cluster with load balancer and S3 log storage, Oracle backend, HTTPS, Enterprise Runner, SSH bastion HA, Vault, test nodes, and Kubernetes and OpenShift manifests. |
 | [`config-examples/`](config-examples/) | Node definitions (SSH/sudo passwords from options or Key Storage), an ACL policy, HTML email templates and a sample playbook. |
 | [`scripts/`](scripts/) | Bash, Python and PowerShell scripts that call the Rundeck API (export/import, tokens, metrics, ACLs) plus bulk-test and ops helpers. |
@@ -39,6 +39,7 @@ jobs/
 ├── security/       Security
 ├── networking/     Networking
 ├── integrations/   Integrations
+└── content-library/ Runbook Automation content library (JSON, by job group)
 ```
 
 ## Job index
@@ -169,9 +170,30 @@ jobs/
 | [Integrations](jobs/integrations/) | [`vmware-vm-power-on.yaml`](jobs/integrations/vmware-vm-power-on.yaml) | Powers on the VMs that match the node filter with the VMware power-operations node step. |
 | [Integrations](jobs/integrations/) | [`waitfor-ping.yaml`](jobs/integrations/waitfor-ping.yaml) | Lists the working directory, then pings a host from the node until it answers (every 5 s, up to 3 tries) with the WaitFor plugin's ping step. |
 
+### Content library
+
+[`jobs/content-library/`](jobs/content-library/) holds 89 JSON jobs from a Runbook Automation (Rundeck Enterprise) content library, kept in their original job groups: cloud operations (AWS, Azure, EKS/AKS), PagerDuty and ServiceNow integrations, Confluence, reusable functions, Runner management, Rundeck administration and monitoring, and GenAI jobs that use Claude on AWS Bedrock to document jobs. Its [README](jobs/content-library/README.md) lists every job by group.
+
+| Group | Jobs |
+|---|---|
+| [`atlassian/`](jobs/content-library/atlassian/) | 2 |
+| [`aws/`](jobs/content-library/aws/) | 11 |
+| [`azure/`](jobs/content-library/azure/) | 3 |
+| [`database/`](jobs/content-library/database/) | 1 |
+| [`examples/`](jobs/content-library/examples/) | 2 |
+| [`functions/`](jobs/content-library/functions/) | 9 |
+| [`genai/`](jobs/content-library/genai/) | 9 |
+| [`github/`](jobs/content-library/github/) | 1 |
+| [`pagerduty/`](jobs/content-library/pagerduty/) | 17 |
+| [`runbook-automation/`](jobs/content-library/runbook-automation/) | 22 |
+| [`runner/`](jobs/content-library/runner/) | 6 |
+| [`servicenow/`](jobs/content-library/servicenow/) | 3 |
+| [`use-case/`](jobs/content-library/use-case/) | 2 |
+| [`windows/`](jobs/content-library/windows/) | 1 |
+
 ## Importing a job
 
-From the UI: **Jobs → Upload Definition**, pick the file and the format (XML or YAML).
+From the UI: **Jobs → Upload Definition**, pick the file and the format (XML, YAML or JSON).
 
 With the [`rd` CLI](https://docs.rundeck.com/docs/rd-cli/):
 
@@ -193,6 +215,7 @@ Before importing:
 | [khudgins/rundeckplayground](https://github.com/khudgins/rundeckplayground) | Keith Hudgins | `6444dcb` | None declared |
 | [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts) | g3nsvrv | `1cd8ffd` | GPL-3.0 |
 | Own labs: local Rundeck instances and Vagrant VMs (2019–2022) | Elio Espinel | — | GPL-3.0 |
+| Runbook Automation content library (`jobs/content-library/`) | Elio Espinel and former colleagues | — | GPL-3.0 |
 
 Each category README links to the exact upstream file. Changes from the originals (renames, sanitized values, skipped files) are listed in [NOTICE.md](NOTICE.md).
 

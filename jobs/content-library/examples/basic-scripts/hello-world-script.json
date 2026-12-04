@@ -1,0 +1,48 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | hello-world-script |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Simple greeting script that displays a personalized hello message<br>- Accepts a customizable recipient name parameter<br>- Executes shell script to output formatted greeting<br>- Useful for testing job execution and parameter passing |\n| Last Modified Date | 2026-04-21T21:54:42Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Target nodes must have shell/bash interpreter available\n- Basic command execution permissions on target nodes\n- Network connectivity to target execution nodes\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| recipient-name | Who to say hello to | No | No | World | Accepts any text string for personalized greeting |\n\n**External Endpoints**:\n- None\n\n**Steps**:\n- execute-greeting-script: Runs shell script to display personalized hello message using the provided recipient name\n\n**Technical Details**:\n- Programming Language: Shell Script (sh)\n- Runtime: Unix/Linux shell interpreter\n- Step Types: Node step (script execution)\n- Frameworks: None\n- Workflows Referenced: None\n- Plugins Used: ExecutionLifecycle\n- Filters Used: .* (all nodes)\n\n**Disclaimer**:\nThis job definition is provided as-is for automation purposes. Users should validate functionality in their specific environment before production use. Ensure proper testing and review of all scripts and configurations.",
+    "executionEnabled": true,
+    "group": "examples/basic-scripts",
+    "id": "fec9dead-695d-4b1f-b3a9-7387ef60ab23",
+    "loglevel": "INFO",
+    "name": "hello-world-script",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "Who to say hello to",
+        "name": "recipient-name",
+        "value": "World"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {}
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "autoSecureInput": "false",
+          "description": "execute-greeting-script",
+          "passSecureInput": "false",
+          "script": "#!/bin/sh\n\necho \"Hello @option.recipient-name@\""
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "uuid": "fec9dead-695d-4b1f-b3a9-7387ef60ab23"
+  }
+]

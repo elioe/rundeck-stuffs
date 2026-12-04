@@ -1,0 +1,117 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | create-maintenance-window |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Creates maintenance windows in PagerDuty to suppress alerts during planned maintenance activities<br>- Integrates with PagerDuty API to schedule service maintenance periods<br>- Allows specification of start and end times for maintenance windows<br>- Associates maintenance windows with specific PagerDuty services<br>- Provides customizable maintenance descriptions for tracking purposes |\n| Last Modified Date | 2026-04-16T21:22:17Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid PagerDuty API token with maintenance window creation permissions\n- Access to PagerDuty services that require maintenance windows\n- Network connectivity to PagerDuty API endpoints (https://api.pagerduty.com)\n- Proper authentication credentials stored in Rundeck key storage\n- PagerDuty instance access (your-subdomain.pagerduty.com)\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| pd-token | PD token | Yes | Yes | N/A | Stored in keys/project/${job.project}/pd-token |\n| pd-instance | PagerDuty IM instance | Yes | No | your-subdomain.pagerduty.com | Fixed value, enforced |\n| pd-service-filter | Type keywords of an existing service in the PagerDuty IM instance, then hit TAB key | Yes | No | N/A | Used to filter service options |\n| pd-service | Select ID of PD service | Yes | No | N/A | Dynamically populated based on service filter |\n| date-start | Start timedate of maintenance window | Yes | No | N/A | Format: YYYY-MM-DDTHH:MM:ss |\n| date-end | End timedate of maintenance window | Yes | No | N/A | Format: YYYY-MM-DDTHH:MM:ss |\n| maintenance-description | Description of reasons/activities of the maintenance window | Yes | No | N/A | Free text description |\n\n**External Endpoints**:\n- PagerDuty API - https://api.pagerduty.com/maintenance_windows\n- PagerDuty Services API - https://api.pagerduty.com/services\n\n**Steps**:\n- Authenticate with PagerDuty API using the provided token\n- Construct maintenance window JSON payload with specified parameters\n- Include service reference, start time, end time, and description in the request body\n- Send HTTP POST request to PagerDuty maintenance windows endpoint\n- Process API response and display results\n- Print response code and content for verification and troubleshooting\n\n**Technical Details**:\n- **Programming Language**: JSON-based HTTP requests\n- **Runtime**: Rundeck workflow engine\n- **Step Types**: Workflow steps\n- **Plugins Used**: \n  - edu.ohio.ais.rundeck.HttpWorkflowStepPlugin (HTTP workflow step)\n  - pdserviceoption-rockwell2 (PagerDuty service option values)\n  - roi-metrics (ROI metrics collection)\n- **Authentication**: API key-based authentication with PagerDuty\n- **Request Method**: HTTP POST with JSON payload\n- **Timeout**: 30 seconds\n- **SSL Verification**: Enabled\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "pagerduty",
+    "id": "60be5649-ac5f-40a7-b674-beeee8f8f651",
+    "loglevel": "INFO",
+    "name": "create-maintenance-window",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "PD token",
+        "name": "pd-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/pd-token",
+        "valueExposed": true
+      },
+      {
+        "description": "PagerDuty IM instance",
+        "enforced": true,
+        "name": "pd-instance",
+        "required": true,
+        "value": "your-subdomain.pagerduty.com",
+        "values": [
+          "your-subdomain.pagerduty.com"
+        ],
+        "valuesListDelimiter": ","
+      },
+      {
+        "description": "Type keywords of an existing service in the PagerDuty IM instance, then hit TAB key",
+        "name": "pd-service-filter",
+        "required": true
+      },
+      {
+        "configRemoteUrl": {
+          "apiTokenReporter": "HEADER",
+          "authenticationType": "API_KEY",
+          "jsonFilter": "$.services[0]",
+          "keyName": "Authorization",
+          "tokenStoragePath": "keys/project/content-library/header-pd-token"
+        },
+        "description": "Select ID of PD service",
+        "name": "pd-service",
+        "optionValuesPluginType": "pdserviceoption-rockwell2",
+        "required": true,
+        "valuesUrl": "https://api.pagerduty.com/services?query=${option.pd-service-filter.value}"
+      },
+      {
+        "dateFormat": "YYYY-MM-DDTHH:MM:ss",
+        "description": "Start timedate of maintenance window",
+        "isDate": true,
+        "name": "date-start",
+        "required": true
+      },
+      {
+        "dateFormat": "YYYY-MM-DDTHH:MM:ss",
+        "description": "End timedate of maintenance window",
+        "isDate": true,
+        "name": "date-end",
+        "required": true
+      },
+      {
+        "description": "Description of reasons/activities of the maintenance window",
+        "name": "maintenance-description",
+        "required": true
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "configuration": {
+            "authentication": "None",
+            "body": "{\n    \"maintenance_window\": {\n      \"type\": \"maintenance_window\",\n      \"start_time\": \"${option.date-start}\",\n      \"end_time\": \"${option.date-end}\",\n      \"description\": \"${option.maintenance-description}\",\n      \"services\": [ { \"id\": \"${option.pd-service}\", \"type\": \"service_reference\" } ]\n    }\n}",
+            "checkResponseCode": "false",
+            "headers": "Authorization: Token token=${option.pd-token}\nContent-Type: application/json\nFrom: automation@example.com",
+            "method": "POST",
+            "printResponse": "true",
+            "printResponseCode": "true",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "https://api.pagerduty.com/maintenance_windows",
+            "sslVerify": "true",
+            "timeout": "30000"
+          },
+          "nodeStep": false,
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "tags": "maintenance,pagerduty,service",
+    "uuid": "60be5649-ac5f-40a7-b674-beeee8f8f651"
+  }
+]

@@ -1,0 +1,63 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | get-sn-incident |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Retrieves incident information from ServiceNow using REST API<br>- Authenticates to ServiceNow instance using basic authentication<br>- Queries incident data by incident number<br>- Displays incident details in a formatted view<br>- Provides integration between Rundeck and ServiceNow ITSM platform |\n| Last Modified Date | 2026-04-16T21:44:17Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid ServiceNow instance access\n- ServiceNow admin credentials configured in Rundeck key storage\n- Network connectivity to ServiceNow domain\n- Basic authentication enabled on ServiceNow instance\n- Appropriate ServiceNow API permissions for incident table access\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| sn-domain | ServiceNow instance domain name | true | false | test | Used to construct the ServiceNow API URL |\n| sn-incident-id | ServiceNow incident number to retrieve | true | false | INC0012345 | Must be a valid incident number format |\n\n**External Endpoints**:\n- ServiceNow REST API: `https://${sn-domain}.service-now.com/api/now/table/incident`\n\n**Steps**:\n- Execute HTTP GET request to ServiceNow incident API endpoint\n- Authenticate using basic authentication with admin credentials\n- Query incident table filtered by incident number\n- Retrieve incident data in JSON format with 30-second timeout\n- Display incident information using ServiceNow incident view plugin\n- Present formatted incident details with configurable link visibility\n\n**Technical Details**:\n- **Step Types**: Workflow steps\n- **Plugins Used**: \n  - edu.ohio.ais.rundeck.HttpWorkflowStepPlugin (HTTP request execution)\n  - Service-Now-Incident-View (ServiceNow incident display)\n- **Authentication Method**: Basic authentication\n- **API Protocol**: REST API over HTTPS\n- **Response Format**: JSON\n- **Security**: SSL verification enabled, credentials stored in Rundeck key storage\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "servicenow",
+    "id": "98cf8c47-41b5-4f14-906a-fe1b1fac205c",
+    "loglevel": "INFO",
+    "name": "get-sn-incident",
+    "nodeFilterEditable": false,
+    "options": [
+      {
+        "name": "sn-domain",
+        "required": true,
+        "value": "test"
+      },
+      {
+        "name": "sn-incident-id",
+        "required": true,
+        "value": "INC0012345"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {}
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "configuration": {
+            "authentication": "Basic",
+            "headers": "Accept: application/json",
+            "method": "GET",
+            "password": "keys/project/${job.project}/servicenow-password",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "https://${option.sn-domain}.service-now.com/api/now/table/incident?number=${option.sn-incident-id}",
+            "sslVerify": "true",
+            "timeout": "30000",
+            "username": "admin"
+          },
+          "nodeStep": false,
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "hideLinks": "false",
+            "id": "${option.sn-incident-id}"
+          },
+          "nodeStep": false,
+          "type": "Service-Now-Incident-View"
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "tags": "api,incident,servicenow",
+    "uuid": "98cf8c47-41b5-4f14-906a-fe1b1fac205c"
+  }
+]

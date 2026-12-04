@@ -1,0 +1,62 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | delete-eks-pods |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Deletes specified pods from an Amazon EKS cluster<br>- Connects to Kubernetes cluster and removes pod resources<br>- Provides JSON output for verification and logging<br>- Supports targeted pod deletion by name in test namespace |\n| Last Modified Date | 2026-05-04T20:32:47Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Access to Amazon EKS cluster\n- Kubernetes plugin configured in Runbook Automation\n- Appropriate RBAC permissions to delete pods in target namespace\n- Valid kubeconfig or cluster authentication\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| pod-name | Name of the pod to delete from the EKS cluster | Yes | No | None | Must be valid pod name in test namespace |\n\n**External Endpoints**:\n- Amazon EKS Cluster API\n- Kubernetes API Server\n\n**Steps**:\n- delete-pod-from-cluster: Connects to EKS cluster and deletes the specified pod using Kubernetes API\n\n**Technical Details**:\n- Step Types: Node step using kubernetes-clusters-delete-object plugin\n- Plugins: kubernetes-clusters-delete-object\n- Output Format: JSON\n- Target Namespace: test\n- Object Type: Pods\n- Execution Strategy: node-first\n- Node Filters: name: cw-eks-cluster\n\n**Disclaimer**:\nThis job definition is provided as-is for automation purposes. Users are responsible for testing in non-production environments and ensuring proper permissions and access controls are in place before execution.",
+    "executionEnabled": true,
+    "group": "aws/eks",
+    "id": "9b96c87c-d5b0-4b05-a0de-7f18bbcba861",
+    "loglevel": "INFO",
+    "name": "delete-eks-pods",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "Name of the pod to delete from the EKS cluster",
+        "name": "pod-name",
+        "required": true,
+        "type": "text"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {}
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "configuration": {
+            "namespace": "test",
+            "objectName": "${option.pod-name}",
+            "objectType": "Pods",
+            "outputFormat": "JSON"
+          },
+          "description": "delete-pod-from-cluster",
+          "nodeStep": true,
+          "type": "kubernetes-clusters-delete-object"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>delete-pod-from-cluster</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "aws,eks,kubernetes,pods",
+    "uuid": "9b96c87c-d5b0-4b05-a0de-7f18bbcba861"
+  }
+]

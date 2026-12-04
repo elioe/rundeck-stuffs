@@ -1,0 +1,147 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | scm-export-all-jobs |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Automates SCM export commit process for all jobs in a specified project<br>- Retrieves RBA API version for compatibility<br>- Fetches modified SCM items from the target project<br>- Performs automated commit and push operations to version control<br>- Provides comprehensive logging and status tracking throughout the process |\n| Last Modified Date | 2026-05-11T18:53:07Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid RBA API token with SCM export permissions\n- Target project must exist and have SCM export configured\n- Network connectivity to RBA API endpoints\n- Proper authentication and authorization for SCM operations\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| rba-token | RBA API Token | true | true | keys/project/${job.project}/rba-token | Stored securely, used for API authentication |\n| project-name | Target Project Name | true | false | - | Name of the project to export jobs from |\n| commit-message | Commit Message | true | false | Automated SCM export of all jobs via RBA job | Message to use for the SCM commit |\n\n**External Endpoints**:\n- RBA API endpoints for version retrieval\n- RBA API endpoints for SCM export operations\n- Target project SCM repository\n\n**Steps**:\n- Get RBA API version for compatibility\n- Fetch modified SCM items from target project\n- Perform SCM commit and push operations with specified message\n\n**Technical Details**:\n- Step Types: Workflow steps, HTTP plugin steps, Job reference steps\n- Workflows Referenced: get-rba-api-version job\n- Plugins Used: HTTP Workflow Step Plugin, JSON Mapper Log Filter\n- Filters Used: JSON mapping for SCM items extraction\n- Programming Languages: JSON for API communication\n- Runtimes: RBA native execution environment\n\n**Disclaimer**: This automation job is generated and maintained by AI systems. While thoroughly tested, please review and validate all configurations before production use. Monitor execution logs and verify SCM operations complete successfully.",
+    "executionEnabled": true,
+    "group": "runbook-automation/management",
+    "id": "c1f7b8a2-9e3d-4c5b-8a1f-2b3c4d5e6f7a",
+    "loglevel": "INFO",
+    "name": "scm-export-all-jobs",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "RBA API Token",
+        "name": "rba-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/rba-token",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "description": "Target Project Name",
+        "name": "project-name",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "Commit Message",
+        "name": "commit-message",
+        "required": true,
+        "type": "text",
+        "value": "Automated SCM export of all jobs via RBA job"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "description": "get-rba-api-version",
+          "jobref": {
+            "group": "runbook-automation/data",
+            "name": "get-rba-api-version",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "project": "rba-administration",
+            "useName": "true",
+            "uuid": "e53658f4-eb6a-4c82-a05c-c48f1d03ae91"
+          }
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "headers": "{\n  \"X-Rundeck-Auth-Token\":\"${option.rba-token}\",\n  \"Accept\":\"application/json\"\n}",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${job.serverUrl}/api/${export.get-rba-api-version}/project/${option.project-name}/scm/export/action/project-commit/input",
+            "sslVerify": "true",
+            "timeout": "30000000"
+          },
+          "description": "fetch-modified-scm-items",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": "{items_json: ([.exportItems[]? | select(.itemId != null) | .itemId] | tojson)}",
+                  "logData": "true",
+                  "prefix": "scm"
+                },
+                "type": "json-mapper"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "body": "{\n  \"input\": {\n    \"message\": \"${option.commit-message} (Project: ${option.project-name})\",\n    \"push\": \"true\"\n  },\n  \"jobs\": [],\n  \"items\": ${data.items_json},\n  \"deleted\": []\n}",
+            "headers": "{\n  \"X-Rundeck-Auth-Token\":\"${option.rba-token}\",\n  \"Accept\":\"application/json\",\n  \"Content-Type\":\"application/json\"\n}",
+            "method": "POST",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${job.serverUrl}/api/${export.get-rba-api-version}/project/${option.project-name}/scm/export/action/project-commit",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "perform-scm-commit-and-push",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".",
+                  "logData": "true",
+                  "prefix": "result"
+                },
+                "type": "json-mapper"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "commit,export,git,management,runbook-automation,scm",
+    "uuid": "c1f7b8a2-9e3d-4c5b-8a1f-2b3c4d5e6f7a"
+  }
+]

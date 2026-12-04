@@ -1,0 +1,160 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**\n\n| Field | Value |\n|-------|-------|\n| Job Name | add-rba-job-documentation |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Automatically generates comprehensive documentation for automation jobs using AI technology<br>- Retrieves job definitions from the automation platform and processes them through AWS Bedrock Claude AI model<br>- Creates structured markdown documentation following enterprise standards<br>- Updates job definitions with generated documentation and imports them back into the system<br>- Streamlines documentation maintenance for automation workflows |\n| Last Modified Date | 2026-04-16T20:46:07Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**\n\n- AWS Bedrock access with Claude Sonnet 4 model permissions in us-east-2 region\n- Valid AWS credentials configured for the execution environment\n- Access to the automation platform API for job definition export/import\n- Python runtime environment with boto3 library installed\n- Read/write permissions for job definitions in the specified project\n- Network connectivity to AWS services and automation platform endpoints\n\n**Options**\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| project | Project where job definition is located | true | false | N/A | Values loaded from rba-data-option-local-project.json |\n| job | UUID of job to document | true | false | N/A | Values loaded from rba-data-option-local-job-content-library.json |\n\n**External Endpoints**\n\n- AWS Bedrock Runtime API (us-east-2 region)\n- Claude Sonnet 4 AI model (us.anthropic.claude-sonnet-4-20250514-v1:0)\n- Automation platform API for job definition management\n- File system for temporary job definition storage\n\n**Steps**\n\n- Retrieve current API version information from the automation platform\n- Generate current ISO8601 formatted date timestamp\n- Export the target job definition using the provided job UUID and project\n- Process job definition through AWS Bedrock Claude AI model with documentation generation prompt\n- Parse AI-generated markdown documentation response\n- Replace date placeholder with actual timestamp in generated documentation\n- Update job definition JSON with new AI-generated description\n- Export the generated documentation as a variable for further processing\n- Save updated job definition to temporary file\n- Import updated job definition back into the automation platform\n\n**Technical Details**\n\n- **Programming Languages**: Python\n- **Runtime**: Python interpreter\n- **Frameworks**: AWS SDK (boto3)\n- **Step Types**: Mixed workflow and node steps\n- **Workflows Referenced**: \n  - get-rba-api-version\n  - get-date-iso8601\n  - export-job-definition\n  - import-job-definition\n- **Plugins Used**: \n  - LogFilter (key-value-data-multilines)\n  - ExecutionLifecycle (roi-metrics)\n- **Filters Used**: key-value-data-multilines for capturing job documentation output\n\n**Disclaimer**\n\nThis document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "genai",
+    "id": "436d60b9-3863-4027-a5a3-b58f91aef107",
+    "loglevel": "INFO",
+    "multipleExecutions": true,
+    "name": "add-rba-job-documentation",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "Project where job definition is located",
+        "name": "project",
+        "required": true,
+        "type": "text",
+        "valuesUrl": "file:${globals.workdir}/rba-data-option-local-project.json"
+      },
+      {
+        "description": "UUID of job to document",
+        "name": "job",
+        "required": true,
+        "type": "text",
+        "valuesUrl": "file:${globals.workdir}/rba-data-option-local-job-content-library.json"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "runnerSelector": {
+      "runnerFilterMode": "LOCAL",
+      "runnerFilterType": "LOCAL_RUNNER"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "jobref": {
+            "group": "functions",
+            "name": "get-rba-api-version",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "9d4d709e-6b98-405c-b94f-98753249779f"
+          }
+        },
+        {
+          "jobref": {
+            "group": "functions",
+            "name": "get-date-iso8601",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "032dbdca-eea8-4ac2-bf51-aab4e89e5e07"
+          }
+        },
+        {
+          "jobref": {
+            "group": "functions",
+            "importOptions": true,
+            "name": "export-job-definition",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "68c2ee78-360d-42b3-a595-dd5a8408c8d1"
+          }
+        },
+        {
+          "description": "add-job-documentation",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "true",
+                  "name": "job-documentation",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          },
+          "script": "import sys\nimport json\nimport boto3\n\nawsRegion = \"us-east-2\"\nproject = \"@option.project@\"\ndateToday = \"@export.get-date-iso8601@\"\njobDefinition = '''@export.export-job-definition@'''\nprompt = \"\"\"\nYou are a professional enterprise automation documentation generator.\nYour purpose is to create clear, structured documentation for automation jobs.\nYou will only return the complete markdown description ready to be inserted into the description field of the job definition.\n\nAnalyze the provided job definition JSON, focusing on the script field and overall job structure.\nDiscard any existing description fields.\nIgnore any group references.\n\nMarkdown Structure:\n- First line: - (a single hyphen)\n- Second line: ![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n- **Information**: Add a blank line and below Create a table with the following fields:\n  - Job Name: Extract from job definition\n  - Can be executed: Extract executionEnabled status\n  - Can be scheduled: Extract scheduleEnabled status\n  - Description: Provide a comprehensive overview of what the job does, highlighting the purpose and main functionality, for each explication use a new item in a list.\n  - Last Modified Date: Use string DATEREPLACE.\n- **Author**: Include if available, otherwise skip.\n- **Readme**: Click on Readme to see more detailed documentation.\n- Line with a 3 hyphen string: ---\n- **Job Prerequisites**: List all requirements needed before running this job (environments, permissions, etc.).\n- **Options**: Create a table with columns: Name, Description, Required, Secure, Default, Notes. Include all user-enterable variables.\n- **External Endpoints**: List all external systems, APIs, or services this job interacts with.\n- **Steps**: Provide a detailed bullet-point list of all steps the job performs.\n- **Technical Details**: Identify programming languages, runtimes, or frameworks used, Identify from the job definition if the steps used (Step Types) are workflow steps or node steps and add the name of the workflows, plugins and filters used.\n- **Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.\n\nFormatting Rules:\n- All section headings must be bolded with double asterisks.\n- Wrap the description in the information section to fit into the screen and no need to use scroll\n- Use dashes consistently for lists.\n- Format tables properly with markdown syntax.\n- Do not include any source code.\n- Refer to the script as \"Automation Job\" throughout the documentation.\n- Do not add any text before or after the markdown response.\n- Replace any instances of '\\\\n' with proper line breaks.\n\nJob Definition:\n\"\"\" + jobDefinition\n\n# Create a Bedrock Runtime client in the AWS Region you want to use.\nclient = boto3.client(\"bedrock-runtime\", region_name=awsRegion)\n\n# Set the model ID\nmodel_id = \"us.anthropic.claude-sonnet-4-20250514-v1:0\"\n\n# Start a conversation with the user message.\nconversation = [\n    {\n     \t\"role\": \"user\",\n        \"content\": [{\"text\": prompt}],\n    }\n]\n\ntry:\n    # Send the message to the model, using a basic inference configuration.\n    response = client.converse(\n        modelId=model_id,\n        messages=conversation,\n        inferenceConfig={\"maxTokens\": 2048, \"temperature\": 0.5, \"topP\": 0.9},\n    )\n\n    # Extract and print the response text.\n    response_text = response[\"output\"][\"message\"][\"content\"][0][\"text\"]\n    generatedDescription = response_text\n\n    jobDefinition = json.loads(jobDefinition)\n    generatedDescription = generatedDescription.replace('DATEREPLACE', dateToday)\n    jobDefinition[0]['description'] = generatedDescription\n    print(repr(json.dumps(jobDefinition))[1:-1])\n\nexcept Exception as e:\n    print(e)\n    sys.exit(1)\n",
+          "scriptInterpreter": "python"
+        },
+        {
+          "configuration": {
+            "export": "job-documentation",
+            "group": "export",
+            "value": "${data.job-documentation*}"
+          },
+          "nodeStep": false,
+          "type": "export-var"
+        },
+        {
+          "description": "save-job-definition",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "script": "with open(\"@job.name@-@job.execid@\", \"w\") as f:\n    f.write('''@export.job-documentation@''')",
+          "scriptInterpreter": "python"
+        },
+        {
+          "jobref": {
+            "args": "-job-definition-path ${job.name}-${job.execid}",
+            "group": "functions",
+            "importOptions": true,
+            "name": "import-job-definition",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "d611a837-7429-4f09-9120-e1a5f4bb9e20"
+          }
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "documentation,genai,job,runbook-automation",
+    "uuid": "436d60b9-3863-4027-a5a3-b58f91aef107"
+  }
+]

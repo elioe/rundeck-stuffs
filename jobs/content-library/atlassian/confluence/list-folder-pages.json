@@ -1,0 +1,136 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**\n\n| Field | Value |\n|----|----|\n| Job Name | list-folder-pages |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Lists all pages from a specific Confluence folder within a space<br>- Retrieves page metadata including titles, IDs, and URLs<br>- Uses Confluence REST API with authenticated requests<br>- Returns structured JSON response with page information<br>- Estimated duration: 30-60 seconds depending on folder size |\n| Last Modified Date | 2026-04-22T16:21:52Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**\n\n- Access to Confluence instance (your-domain.atlassian.net)\n- Valid Confluence API token with read permissions\n- Network connectivity to Confluence API endpoints\n- Python runtime environment with base64 encoding support\n\n**Options**\n\n| Name | Description | Required | Secure | Default | Notes |\n|----|----|----|----|----|----|\n| confluence-url | Confluence base URL | true | false | https://your-domain.atlassian.net | Base URL for Confluence instance |\n| confluence-space | Confluence space ID | true | false | CHANGE_ME_SPACE_ID | Numeric space identifier |\n| confluence-token | Confluence API token | true | true | N/A | API token from https://id.atlassian.com/manage-profile/security/api-tokens |\n| confluence-folder-id | Confluence folder/page ID | true | false | CHANGE_ME_FOLDER_ID | Parent folder/page ID to list pages from |\n\n**External Endpoints**\n\n- Confluence REST API (https://your-domain.atlassian.net/wiki/rest/api)\n- Confluence content endpoint for retrieving child pages\n\n**Steps**\n\n- encode-credentials-base64: Encode user credentials to base64 format for HTTP authentication\n- list-pages-from-folder: Execute HTTP GET request to Confluence API to retrieve child pages from specified folder\n- Parse and display JSON response containing page list\n\n**Technical Details**\n\n- **Programming Languages**: None (workflow-based)\n- **Runtime**: Workflow engine\n- **Step Types**: Workflow steps\n- **Workflows Referenced**: encode-to-base64 (functions group)\n- **Plugins Used**: HttpWorkflowStepPlugin (edu.ohio.ais.rundeck.HttpWorkflowStepPlugin), LogFilter (json-mapper)\n- **Filters Used**: .* (all nodes)\n- **API Integration**: Confluence REST API v2\n\n**Disclaimer**\n\nThis document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "atlassian/confluence",
+    "id": "7f3a9c2d-4b8e-4f1a-9d6e-2c5b8a7e3f4d",
+    "loglevel": "INFO",
+    "name": "list-folder-pages",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "Confluence base URL",
+        "name": "confluence-url",
+        "required": true,
+        "type": "text",
+        "value": "https://your-domain.atlassian.net"
+      },
+      {
+        "description": "Confluence API token from https://id.atlassian.com/manage-profile/security/api-tokens",
+        "name": "confluence-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/confluence-token",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "description": "Confluence space ID",
+        "name": "confluence-space",
+        "required": true,
+        "type": "text",
+        "value": "CHANGE_ME_SPACE_ID"
+      },
+      {
+        "description": "Confluence folder/page ID to list pages from",
+        "name": "confluence-folder-id",
+        "required": true,
+        "type": "text"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "runnerSelector": {
+      "runnerFilterMode": "LOCAL",
+      "runnerFilterType": "LOCAL_RUNNER"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "description": "encode-credentials-base64",
+          "jobref": {
+            "args": "-data ${job.user.email}:${option.confluence-token}",
+            "group": "functions",
+            "name": "encode-to-base64",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "4e1e5cfe-ccd3-44a9-b60b-a04a5f45c0ad"
+          }
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "headers": "Authorization: Basic ${export.encode-to-base64}\nContent-Type: application/json\nAccept: application/json",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${option.confluence-url}/wiki/rest/api/content/${option.confluence-folder-id}/child/page?limit=250",
+            "sslVerify": "true",
+            "timeout": "30000"
+          },
+          "description": "list-pages-from-folder",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": "[.results[] | \"https://your-domain.atlassian.net/wiki\" + ._links.webui] | join(\"\\n\")",
+                  "logData": "true",
+                  "prefix": "links"
+                },
+                "type": "json-mapper"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "export": "links",
+            "group": "export",
+            "value": "${data.links}"
+          },
+          "nodeStep": false,
+          "type": "export-var"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "atlassian,confluence,content,integration,list",
+    "uuid": "7f3a9c2d-4b8e-4f1a-9d6e-2c5b8a7e3f4d"
+  }
+]

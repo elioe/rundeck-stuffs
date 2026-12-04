@@ -1,0 +1,564 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | rba-system-report-local |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Comprehensive Rundeck system analyzer and diagnostic reporter that collects critical system metrics and configuration data<br>- Gathers system statistics including machine information, CPU usage, memory utilization, and file descriptor counts<br>- Retrieves Rundeck configuration data from multiple sources including framework, system, and environment settings<br>- Obtains licensing information and performs health check metrics analysis<br>- Analyzes user statistics, activity patterns, and user class information for system utilization insights<br>- Generates database statistics including type, version, and schema information for troubleshooting<br>- Performs Java thread dumps and garbage collection analysis to identify performance bottlenecks<br>- Monitors process statistics and system resource utilization for capacity planning |\n| Last Modified Date | 2026-04-16T21:31:17Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid Rundeck API token with appropriate permissions for enterprise system reports\n- Access to Rundeck's enterprise system report endpoints and metrics API\n- Python runtime environment for user statistics analysis and data processing\n- Sufficient system permissions to access process information and file descriptors\n- Network connectivity to Rundeck API endpoints with SSL verification disabled\n- Local runner execution capability with node intersection enabled\n- Access to system commands (lscpu, free, lsof, top, ps, systemctl, jps)\n- Read access to Rundeck configuration files and log directories\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|---------|---------|-------|\n| rd-token | RBA token | true | true | keys/project/${job.project}/rd-token | Stored securely in key storage |\n| report-email | Email where report will be sent | true | false | - | Must match email regex pattern (^[a-z0-9]+@[a-z0-9]+\\.com$) |\n\n**External Endpoints**:\n- Rundeck API enterprise system report endpoints (projectStats, frameworkConfig, rundeckConfig, fullConfig, systemEnv, licensing)\n- Rundeck metrics healthcheck endpoint (/api/{version}/metrics/healthcheck)\n- Rundeck user management API endpoints (/api/{version}/user/list/, /api/{version}/userclass/*)\n- System process and file descriptor monitoring interfaces\n- Local system resources and configuration file access\n\n**Steps**:\n- Execute get-rba-api-version workflow from functions group to retrieve current API version\n- Execute get-date-iso8601 workflow from functions group to obtain current timestamp\n- Set initial configuration data including API version, datetime, job details, and temporary file paths\n- Fetch Rundeck project statistics from enterprise system report endpoint using authenticated HTTP requests\n- Retrieve framework configuration data via API and process JSON responses\n- Collect Rundeck configuration information from system report with data mapping\n- Gather full system configuration details including PID and configuration paths\n- Extract system environment variables and home directory information\n- Obtain licensing information from enterprise endpoints with JSON processing\n- Collect health check metrics from Rundeck metrics API endpoint\n- Process and set post-configuration variables based on collected data including path validation\n- Export consolidated system report data in JSON format with proper formatting\n- Gather comprehensive system statistics including machine info, CPU, memory, disk usage, and file descriptors\n- List running processes with focus on Java/Rundeck processes using jps and ps commands\n- Generate top command statistics specifically for Rundeck process to identify high resource usage patterns\n- Perform Java thread dump analysis by sending SIGQUIT signals to Rundeck process for performance debugging\n- Execute Python script to analyze user statistics, activity patterns, and user class information with API calls\n\n**Technical Details**:\n- **Programming Languages**: Bash scripting, Python\n- **Runtime Environment**: Unix/Linux shell environment, Python interpreter\n- **Step Types**: Combination of workflow steps and node steps\n- **Workflows Referenced**: \n  - get-rba-api-version (functions group)\n  - get-date-iso8601 (functions group)\n- **Plugins Used**:\n  - stub-data-step for configuration management and data storage\n  - edu.ohio.ais.rundeck.HttpWorkflowStepPlugin for HTTP API calls\n- **Log Filters**: \n  - json-mapper for JSON data processing and extraction\n  - quiet-output for verbose output control\n  - highlight-output for visual formatting with green bold text for section headers\n- **Execution Mode**: Local runner with node intersection enabled\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "runbook-automation/data",
+    "id": "a7995b15-a8c9-45b7-884d-8a348154f429",
+    "loglevel": "INFO",
+    "name": "rba-system-report-local",
+    "nodeFilterEditable": false,
+    "notification": {
+      "onsuccess": {
+        "email": {
+          "attachLog": true,
+          "attachLogInFile": true,
+          "recipients": "${option.report-email}",
+          "subject": "${job.group}/${job.name} ${execution.dateStarted}"
+        }
+      }
+    },
+    "notifyAvgDurationThreshold": null,
+    "options": [
+      {
+        "description": "RBA token",
+        "name": "rd-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/rd-token",
+        "valueExposed": true
+      },
+      {
+        "description": "Email where report will be sent",
+        "name": "report-email",
+        "regex": "^[a-z0-9]+@[a-z0-9]+\\.com$",
+        "required": true
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "runnerSelector": {
+      "canChange": true,
+      "runnerFilterMode": "LOCAL",
+      "runnerFilterType": "LOCAL_RUNNER"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "jobref": {
+            "group": "functions",
+            "name": "get-rba-api-version",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "9d4d709e-6b98-405c-b94f-98753249779f"
+          }
+        },
+        {
+          "jobref": {
+            "group": "functions",
+            "name": "get-date-iso8601",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "032dbdca-eea8-4ac2-bf51-aab4e89e5e07"
+          }
+        },
+        {
+          "configuration": {
+            "data": "{\n  \"rdapi\":\"${export.get-rba-api-version}\",\n  \"datetime\":\"${export.get-date-iso8601}.export.json\",\n  \"jobname\":\"${job.name}\",\n  \"rdurl\":\"${job.serverUrl}\",\n  \"filetemp\":\"${globals.workdir}/${job.name}.tmp\",\n  \"rdtoken\":\"${option.rd-token}\",\n  \"reportemail\":\"${option.report-email}\"\n}",
+            "format": "json"
+          },
+          "description": "set-configs-pre",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          },
+          "type": "stub-data-step"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "checkResponseCode": "false",
+            "headers": "X-Rundeck-Auth-Token: ${stub.rdtoken}",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${stub.rdurl}/api/${stub.rdapi}/enterprise/system-report/datasets/projectStats",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "get-rundeckStats",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".[].entries | map({(.key): .value}) | add | [{\"rundeck.stats\": .}]",
+                  "logData": "true",
+                  "prefix": "report-rundeck-stats"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".[].entries[] | {(.key): .value}",
+                  "logData": "true",
+                  "prefix": "rundeck-stats"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "checkResponseCode": "false",
+            "headers": "X-Rundeck-Auth-Token: ${stub.rdtoken}",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${stub.rdurl}/api/${stub.rdapi}/enterprise/system-report/datasets/frameworkConfig",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "get-frameworkConfig",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".[].entries | map({(.key): .value}) | add | [{\"config.framework\": .}]",
+                  "logData": "true",
+                  "prefix": "report-framework-config"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".[].entries[] | {(.key): .value}",
+                  "logData": "true",
+                  "prefix": "framework-config"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "checkResponseCode": "false",
+            "headers": "X-Rundeck-Auth-Token: ${stub.rdtoken}",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${stub.rdurl}/api/${stub.rdapi}/enterprise/system-report/datasets/rundeckConfig",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "get-rundeckConfig",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".[].entries | map({(.key): .value}) | add | [{\"config.rundeck\": .}]",
+                  "logData": "true",
+                  "prefix": "report-rundeck-config"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".[].entries[] | {(.key): .value}",
+                  "logData": "true",
+                  "prefix": "rundeck-config"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "checkResponseCode": "false",
+            "headers": "X-Rundeck-Auth-Token: ${stub.rdtoken}",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${stub.rdurl}/api/${stub.rdapi}/enterprise/system-report/datasets/fullConfig",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "get-fullConfig",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".[].entries | map({(.key): .value}) | add | [{\"config.full\": .}]",
+                  "logData": "true",
+                  "prefix": "report-full-config"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".[].entries[] | {(.key): .value}",
+                  "logData": "true",
+                  "prefix": "full-config"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".[].entries[] | select(.key == \"PID\") | .value",
+                  "logData": "true",
+                  "prefix": "pid"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".[].entries[] | select(.key == \"rdeck.config\") | .value",
+                  "logData": "true",
+                  "prefix": "rdeck-config"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "checkResponseCode": "false",
+            "headers": "X-Rundeck-Auth-Token: ${stub.rdtoken}",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${stub.rdurl}/api/${stub.rdapi}/enterprise/system-report/datasets/systemEnv",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "get-systemEnv",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".[].entries | map({(.key): .value}) | add | [{\"config.environment\": .}]",
+                  "logData": "true",
+                  "prefix": "report-system-env"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".[].entries[] | {(.key): .value}",
+                  "logData": "true",
+                  "prefix": "system-env"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".[].entries[] | select(.key == \"HOME\") | .value",
+                  "logData": "true",
+                  "prefix": "home"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "checkResponseCode": "false",
+            "headers": "X-Rundeck-Auth-Token: ${stub.rdtoken}",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${stub.rdurl}/api/${stub.rdapi}/enterprise/system-report/datasets/licensing",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "get-licensing",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".[].entries | map({(.key): .value}) | add | [{\"licensing\": .}]",
+                  "logData": "true",
+                  "prefix": "report-licensing"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".[].entries[] | {(.key): .value}",
+                  "logData": "true",
+                  "prefix": "licensing"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "checkResponseCode": "false",
+            "headers": "X-Rundeck-Auth-Token: ${stub.rdtoken}",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${stub.rdurl}/api/${stub.rdapi}/metrics/healthcheck",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "metrics",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".",
+                  "logData": "true",
+                  "prefix": "metrics"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "autoSecureInput": "false",
+          "description": "set-config-post",
+          "passSecureInput": "false",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".",
+                  "logData": "true",
+                  "prefix": "result"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          },
+          "script": "#!/bin/bash\n\nRDPID=\"@data.pid@\"\nRDBASEPATH=\"@data.home@\"\nRDCONFPATH=\"@data.rdeck-config@\"\n\n## CHECKS AND SET\nif [[ $RDPID -gt 0 ]]; then\n  if [[ $RDBASEPATH =~ \"/var/lib\" ]]; then\n    FRAMEWORKPROPS=\"$RDCONFPATH/framework.properties\"\n    RDCONFIGPROPS=\"$RDCONFPATH/rundeck-config.properties\"\n    RDLOGPATH=\"/var/log/rundeck\"\n  else\n    FRAMEWORKPROPS=\"$RDCONFPATH/etc/framework.properties\"\n    RDCONFIGPROPS=\"$RDCONFPATH/server/config/rundeck-config.properties\"\n    RDLOGPATH=\"$RDBASEPATH/var/log\"\n  fi\n\n  cat << EOF\n{\n  \"rdpid\":\"$RDPID\",\n  \"rdbasepath\":\"$RDBASEPATH\",\n  \"rdconfpath\":\"$RDCONFPATH\",\n  \"frameworkprops\":\"$FRAMEWORKPROPS\",\n  \"rdconfigprops\":\"$RDCONFIGPROPS\",\n  \"rdlogpath\":\"$RDLOGPATH\"\n}\nEOF\n\nelse\n  echo \"{ \\\"error\\\":\\\"Cancelling. PID not retrieved on $RDURL\\\" }\"\n  exit 1\nfi\n\n"
+        },
+        {
+          "description": "export-sysreport",
+          "exec": "echo -e \"'\\n\\n\\n\\n\\n########## BEGIN export-sysreport\\n''' ; echo '''${data.report-rundeck-stats.0},${data.report-framework-config.0},${data.report-rundeck-config.0},${data.report-full-config.0},${data.report-system-env.0},${data.report-licensing.0}'\" | sed -e \"'s/},{/,/g'\"",
+          "plugins": {
+            "LogFilter": []
+          }
+        },
+        {
+          "autoSecureInput": "false",
+          "description": "get-system-stats",
+          "passSecureInput": "false",
+          "plugins": {
+            "LogFilter": []
+          },
+          "script": "#!/bin/bash\n\nRDPID=\"@stub.rdpid@\"\nRDBASEPATH=\"@stub.rdbasepath@\"\nRDCONFPATH=\"@stub.rdconfpath@\"\nRDLOGPATH=\"@stub.rdlogpath@\"\n\n\n## GET SYSTEM STATS\necho -e \"\\n\\n\\n\\n\\n########## BEGIN get-system-stats ##########\\n\\n\\n\\n\\n\"\n\necho \"MACHINE INFO: `echo ; uname -a`\"\necho \"HOST: `echo ; cat /etc/hostname`\"\necho \"CPU: `echo ; lscpu | egrep 'Arch|CPU' || echo ?`\"\necho \"MEM: `echo ; free -h | egrep 'total|Mem' || echo ?`\"\necho \"SYSTEM DATE: `echo ; date`\"\necho \"SYSTEM'S MAX OPEN FILES: `echo ; cat /proc/sys/fs/file-nr /proc/sys/fs/file-max || echo ?`\"\necho \"SYSTEM'S CURRENT OPENED FILES: `echo ; lsof 2> /dev/null | wc -l || echo ?`\"\necho \"ULIMIT: `echo ; ulimit -a || echo ?`\"\necho \"LARGE SIZE FOLDERS: `echo ; du -h / 2> /dev/null | grep '^[1-9][0-9]G'`\"\necho \"USER INFO: `echo ; id rundeck || id`\"\necho \"USER CURRENT LOCATION: `echo ; pwd`\"\necho \"RUNDECK'S CURRENT OPENED FILES: `echo ; lsof -p $RDPID | wc -l 2> /dev/null || echo ?`\"\necho \"RUNDECK STORAGE: `echo ; df -h / ; du -sh $RDBASEPATH $RDCONFPATH $RDLOGPATH 2> /dev/null`\"\necho \"RUNDECK SERVICE: `echo ; systemctl status rundeckd || echo ?`\"\n"
+        },
+        {
+          "description": "get-processes",
+          "exec": "echo -e '''\\n\\n\\n\\n\\n########## BEGIN get-processes\\n''' ; jps -v 2> /dev/null || ps aux | egrep '\"CPU|MEM|rundeck|java\"'",
+          "plugins": {
+            "LogFilter": []
+          }
+        },
+        {
+          "autoSecureInput": "false",
+          "description": "get-top-stats",
+          "passSecureInput": "false",
+          "plugins": {
+            "LogFilter": []
+          },
+          "script": "#!/bin/bash\n\nRDPID=\"@data.pid@\"\n\n\n## GET TOP STATISTICS\necho -e \"\\n\\n\\n\\n\\n########## BEGIN get-top-stats ##########\\n\\n\\n\\n\\n\"\n\nTOP=\"`top -b -n 1 -d 3 -S -H -p $RDPID`\"\n\necho -e \"$TOP\" | grep java | awk '{print $9}' | uniq | grep \".*[5-9][0-9].[0-9].*\" \\\n  && echo -e \"\\nHIGH CPU USAGE ABOVE 50%\\n\\n\"\necho -e \"$TOP\" | grep java | awk '{print $10}' | uniq | grep \".*[5-9][0-9].[0-9].*\" \\\n  && echo -e \"\\nHIGH MEMORY USAGE ABOVE 50%\\n\\n\"\n\necho -e \"$TOP\"\n"
+        },
+        {
+          "autoSecureInput": "false",
+          "description": "get-java-dump",
+          "passSecureInput": "false",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true",
+                  "regex": ".+Killed.+"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          },
+          "script": "#!/bin/bash\n\nAPI=\"@data.api@\"\nRDURL=\"@data.rdurl@\"\nJOBNAME=\"@data.jobname@\"\nRDPID=\"@data.rdpid@\"\nRDBASEPATH=\"@data.rdbasepath@\"\nRDCONFPATH=\"@data.rdconfpath@\"\nRDLOGPATH=\"@data.rdlogpath@\"\nSERVICELOG=\"$RDLOGPATH/service.log\"\n\n\n## GET JAVA THREADS DUMP\necho -e \"\\n\\n\\n\\n\\n########## BEGIN get-java-dump ##########\\n\\n\\n\\n\\n\"\n\nrm -f $JOBNAME.dump 2> /dev/null || true\nfor num in `seq 1 2`; do\n  tail -c 0 -f $SERVICELOG >> $JOBNAME.dump &\n  RDTAIL=$!\n  sleep 2\n  kill -3 $RDPID\n  sleep 2\n  kill -9 $RDTAIL 2> /dev/null\n  sleep 30\ndone\ncat $JOBNAME.dump\nrm -f $JOBNAME.dump 2> /dev/null || true\n"
+        },
+        {
+          "autoSecureInput": "false",
+          "description": "get-user-stats",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "passSecureInput": "false",
+          "plugins": {
+            "LogFilter": []
+          },
+          "script": "import os\nimport requests\nimport json\nimport hashlib\nfrom datetime import datetime, timedelta\n\nAPI = \"@stub.rdapi@\"\nRDURL = \"@stub.rdurl@\"\nRDTOKEN = \"@stub.rdtoken@\"\nUSERSCOUNT = \"@data.usr.count@\"\nUSERSACTIVE30 = \"@data.usr.active.30days.count@\"\nUSERSACTIVE7 = \"@data.usr.active.7days.count@\"\nUSERSACTIVE1 = \"@data.usr.active.1days.count@\"\nTIMEACTIVENOW = datetime.now().strftime('%Y-%m')\nTIMEACTIVEAGO = (datetime.now() - timedelta(days=30)).strftime('%Y-%m')\nCOUNT = 0\nCOUNTACTIVE = 0\nCOUNTACTIVELOGIN = 0\nCOUNTACTIVEEXEC = 0\n\n# Suppress warning logs\nrequests.packages.urllib3.disable_warnings(requests.packages.urllib3.exceptions.InsecureRequestWarning)\n\n# Function to fetch user data\ndef fetch_user_data():\n    user_data_url = f\"{RDURL}/api/{API}/user/list/\"\n    headers = {'X-Rundeck-Auth-Token': RDTOKEN, 'Accept': 'application/json'}\n    response = requests.get(user_data_url, headers=headers, verify=False)\n    return response.json()\n\n# Function to fetch user class feature status\ndef fetch_user_class_feature():\n    user_class_url = f\"{RDURL}/api/{API}/userclass/enabled\"\n    headers = {'X-Rundeck-Auth-Token': RDTOKEN, 'Accept': 'application/json'}\n    response = requests.get(user_class_url, headers=headers, verify=False)\n    return response.json().get('enabled', False)\n\n# Main function to process and print user data\ndef main():\n    print(\"\\n\\n\\n\\n\\n########## BEGIN get-user-stats ##########\\n\\n\\n\\n\\n\")\n\n    global COUNT, COUNTACTIVE, COUNTACTIVELOGIN, COUNTACTIVEEXEC\n\n    user_class_feature = fetch_user_class_feature()\n    user_data = fetch_user_data()\n\n    print(\"Login \\t First Name \\t Last Name \\t Email \\t Last Update \\t Last Job Execution \\t User Class\")\n\n    for user in user_data:\n        COUNT += 1\n        login = user['login']\n        first_name = user.get('firstName', '')\n        last_name = user.get('lastName', '')\n        email = user.get('email', '')\n        updated = user.get('updated', '')\n        last_job = user.get('lastJob', '')\n\n        last_login = updated.split('T')[0] if updated else ''\n        last_execution = last_job.split('T')[0] if last_job else ''\n\n        user_active_login_now = TIMEACTIVENOW in last_login\n        user_active_login_ago = TIMEACTIVEAGO in last_login\n        user_active_exec_now = TIMEACTIVENOW in last_execution\n        user_active_exec_ago = TIMEACTIVEAGO in last_execution\n\n        if user_active_login_now or user_active_login_ago:\n            COUNTACTIVELOGIN += 1\n        if user_active_exec_now or user_active_exec_ago:\n            COUNTACTIVEEXEC += 1\n\n        if user_class_feature:\n            user_class_url = f\"{RDURL}/api/{API}/userclass/user/{login}\"\n            headers = {'X-Rundeck-Auth-Token': RDTOKEN, 'Accept': 'application/json'}\n            user_class_response = requests.get(user_class_url, headers=headers, verify=False)\n            user_class = user_class_response.json().get('userclass', '') if user_class_response.status_code == 200 else ''\n            print(f\"{login} \\t {first_name} \\t {last_name} \\t {email} \\t {updated} \\t {last_job} \\t {user_class}\")\n        else:\n            print(f\"{login} \\t {first_name} \\t {last_name} \\t {email} \\t {updated} \\t {last_job}\")\n\n        if user_active_login_now and user_active_exec_now:\n            COUNTACTIVE += 1\n            print(f\"ACTIVE: {login} / {first_name} / {last_name} / {email} / {updated} / {last_job}\")\n        elif user_active_login_ago and user_active_exec_ago:\n            COUNTACTIVE += 1\n            print(f\"ACTIVE: {login} / {first_name} / {last_name} / {email} / {updated} / {last_job}\")\n\n    # Print final counts\n    REPORT = f\"\"\"\n    (SYSTEM REPORT) USERS COUNT: {USERSCOUNT}\n    (SYSTEM REPORT) USERS ACTIVE WITHIN 30 DAYS: {USERSACTIVE30}\n    (SYSTEM REPORT) USERS ACTIVE WITHIN 7 DAYS: {USERSACTIVE7}\n    (SYSTEM REPORT) USERS ACTIVE WITHIN 1 DAY: {USERSACTIVE1}\n    (API) USERS COUNT: {COUNT}\n    (API) USERS ACTIVE: {COUNTACTIVE}\n    (API) USERS ACTIVE BY LOGIN WITHIN 30 DAYS: {COUNTACTIVELOGIN}\n    (API) USERS ACTIVE BY EXECUTION WITHIN 30 DAYS: {COUNTACTIVEEXEC}\n    \"\"\"\n    CHECKREPORT = \"\\n\\tCHECK: \" + hashlib.md5(REPORT.encode()).hexdigest()\n    print(CHECKREPORT)\n    print(REPORT)\n\n    if user_class_feature:\n        print(\"(API) USER CLASSES STATUS:\")\n        user_class_status_url = f\"{RDURL}/api/{API}/userclass/state\"\n        headers = {'X-Rundeck-Auth-Token': RDTOKEN, 'Accept': 'application/json'}\n        user_class_status_response = requests.get(user_class_status_url, headers=headers, verify=False)\n        if user_class_status_response.status_code == 200:\n            print(json.dumps(user_class_status_response.json(), indent=4))\n\nif __name__ == '__main__':\n    main()\n",
+          "scriptInterpreter": "python"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "LogFilter": [
+          {
+            "config": {
+              "fgcolor": "green",
+              "mode": "bold",
+              "regex": "^##\\s.+"
+            },
+            "type": "highlight-output"
+          }
+        ]
+      },
+      "strategy": "node-first"
+    },
+    "tags": "data,diagnostics,healthcheck,java,report,runbook-automation,self-hosted-only,system",
+    "uuid": "a7995b15-a8c9-45b7-884d-8a348154f429"
+  }
+]

@@ -1,0 +1,229 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | job-re-run |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Re-executes a specific job in Rundeck using a provided Execution ID<br>- Integrates with PagerDuty to log re-run status and execution details as incident notes<br>- Retrieves and monitors execution logs throughout the process<br>- Automates incident management workflows with transparent job execution tracking<br>- Provides automated resolution of PagerDuty incidents upon successful completion |\n| Last Modified Date | 2026-04-16T21:26:17Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid Rundeck API token with execution permissions\n- PagerDuty API token with incident management permissions\n- Access to the target project and job execution history\n- Network connectivity to both Rundeck and PagerDuty APIs\n- Proper storage path configuration for secure tokens\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| rba-token | RBA token | true | true | keys/project/${job.project}/rd-token | Stored securely in key storage |\n| pd-token | PagerDuty token | true | true | keys/project/${job.project}/pd-token | Stored securely in key storage |\n| execution-id | The unique identifier of the RBA execution to be re-run | true | false | N/A | User input required |\n| pd-incident-id | PagerDuty incident ID to log execution results | true | false | N/A | User input required |\n| pd-user-email | PagerDuty user email for API authentication | true | false | N/A | User input required |\n\n**External Endpoints**:\n- Rundeck API server for execution management and log retrieval\n- PagerDuty API for incident note creation and status updates\n- Internal function job: get-rba-api-version\n\n**Steps**:\n- Retrieve Rundeck API version through function job call\n- Extract execution details including job ID, name, and project information\n- Re-run the specified execution using the provided execution ID\n- Monitor execution status and wait for completion\n- Handle execution failures with appropriate error handling\n- Retrieve execution logs from the re-run process via HTTP API call\n- Add detailed incident note to PagerDuty with execution results and logs\n- Resolve PagerDuty incident automatically if execution was successful\n\n**Technical Details**:\n- **Step Types**: Mixed workflow and node steps\n- **Workflows Used**: get-rba-api-version function workflow\n- **Plugins Used**: \n  - run-executions (execution management)\n  - result-executions (status monitoring)\n  - HttpWorkflowStepPlugin (log retrieval)\n  - pd-note-step (PagerDuty integration)\n  - pd-update-incident-step (incident management)\n- **Log Filters**: \n  - json-mapper for data extraction\n  - pagerduty-incident-output-capture for output logging\n- **Workflow Strategy**: Ruleset-based with conditional execution\n- **Programming Languages**: JSON configuration with workflow orchestration\n- **Runtime**: Rundeck workflow engine with plugin ecosystem\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "pagerduty/automation-actions",
+    "id": "685f0d84-42bd-40e9-a187-0a2f7ec80355",
+    "loglevel": "INFO",
+    "name": "job-re-run",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "RBA token",
+        "name": "rba-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/rd-token",
+        "valueExposed": true
+      },
+      {
+        "description": "PagerDuty token",
+        "name": "pd-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/pd-token",
+        "valueExposed": true
+      },
+      {
+        "description": "The unique identifier of the RBA execution to be re-run.",
+        "name": "execution-id",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "PagerDuty incident ID to log execution results.",
+        "name": "pd-incident-id",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "PagerDuty user email for API authentication.",
+        "name": "pd-user-email",
+        "required": true,
+        "type": "text"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "Send Incident Output to Pagerduty": {}
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "jobref": {
+            "group": "functions",
+            "name": "get-rba-api-version",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "9d4d709e-6b98-405c-b94f-98753249779f"
+          }
+        },
+        {
+          "configuration": {
+            "executions": "${option.execution-id}",
+            "failed nodes": "false",
+            "json display": "true"
+          },
+          "description": "job-re-run",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".[0].id",
+                  "logData": "true",
+                  "prefix": "execId"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".[0].job.id",
+                  "logData": "true",
+                  "prefix": "job-uuid"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".[0].job.jobName",
+                  "logData": "true",
+                  "prefix": "job-name"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".[0].project",
+                  "logData": "true",
+                  "prefix": "project"
+                },
+                "type": "json-mapper"
+              }
+            ]
+          },
+          "type": "run-executions"
+        },
+        {
+          "configuration": {
+            "executions": "${data.execId}",
+            "fail on failed execution": "true",
+            "json display": "true",
+            "project": "${data.project}"
+          },
+          "description": "wait-for-execution",
+          "errorhandler": {
+            "configuration": {
+              "export": "execution-status",
+              "group": "data",
+              "value": "failed"
+            },
+            "keepgoingOnSuccess": true,
+            "nodeStep": false,
+            "type": "export-var"
+          },
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".[0].status",
+                  "logData": "true",
+                  "prefix": "execution-status"
+                },
+                "type": "json-mapper"
+              }
+            ]
+          },
+          "type": "result-executions"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "headers": "X-Rundeck-Auth-Token: ${option.rba-token}\nAccept: application/yaml",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "true",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${job.serverUrl}/api/${export.get-rba-api-version}/execution/${data.execId}/output?format=text",
+            "responseCode": "2xx",
+            "sslVerify": "true",
+            "timeout": "30000"
+          },
+          "description": "get-logs-from-rerun-execution",
+          "nodeStep": false,
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "api_token": "${option.pd-token}",
+            "email": "${option.pd-user-email}",
+            "incident_id": "${option.pd-incident-id}",
+            "note": "⚙️ Job re-run was triggered by Automation Actions.\n\nJob name: ${data.job-name}\nRe-run status: ${data.execution-status}\nExecution logs of re-run: ${job.serverUrl}/project/${data.project}/execution/show/${data.execId}"
+          },
+          "description": "add-incident-note",
+          "nodeStep": false,
+          "type": "pd-note-step"
+        },
+        {
+          "configuration": {
+            "api_token": "${option.pd-token}",
+            "incident_id": "${option.pd-incident-id}",
+            "resolution": "Job re-run was successful.",
+            "status": "resolved"
+          },
+          "description": "resolve-incident",
+          "nodeStep": false,
+          "type": "pd-update-incident-step"
+        }
+      ],
+      "keepgoing": true,
+      "pluginConfig": {
+        "LogFilter": [
+          {
+            "config": {
+              "filterName": "job-re-run",
+              "logOutputSettings": "All",
+              "regexPattern": "(.*)",
+              "stepStatus": "Any"
+            },
+            "type": "pagerduty-incident-output-capture"
+          }
+        ],
+        "WorkflowStrategy": {
+          "ruleset": {
+            "rules": "[resolve-incident] if:data.execution-status!=failed\n"
+          }
+        }
+      },
+      "strategy": "ruleset"
+    },
+    "tags": "automation-actions,critical,incident-management,job-execution,pagerduty,rerun,runbook-automation",
+    "uuid": "685f0d84-42bd-40e9-a187-0a2f7ec80355"
+  }
+]

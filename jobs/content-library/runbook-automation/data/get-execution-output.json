@@ -1,0 +1,96 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | get-execution-output |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Retrieves and displays real-time execution output from Rundeck API<br>- Monitors job execution progress with live tailing functionality<br>- Processes and formats log entries from both compacted and normal formats<br>- Provides comprehensive execution statistics and completion status<br>- Handles SSL verification and error management for API communications<br>- Exports collected execution data for downstream processing |\n| Last Modified Date | 2026-04-16T21:29:17Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid Rundeck API token with execution read permissions\n- Network connectivity to Rundeck server API endpoints\n- Python runtime environment with requests library\n- Valid execution ID for the target job execution\n- SSL certificate trust configuration (or disabled verification)\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| rd-token | RBA token | Yes | Yes | N/A | Stored in keys/project/${job.project}/rd-token |\n| execution-id | Execution ID | Yes | No | N/A | Must match regex pattern: ^\\d+$ |\n\n**External Endpoints**:\n- Rundeck API server at @job.serverUrl@/api/@export.get-rba-api-version@\n- Execution output endpoint: /execution/{execution_id}/output\n\n**Steps**:\n- Execute get-rba-api-version workflow job to determine API version\n- Initialize Python script with SSL warning suppression and global state variables\n- Configure API connection parameters using server URL, token, and execution ID\n- Implement execution output fetching with offset and lastmod tracking\n- Process log entries in both compacted and normal formats with proper formatting\n- Start main tailing loop to continuously monitor execution progress\n- Update tracking values (offset, lastmod) from API responses\n- Display real-time progress information and completion statistics\n- Handle API errors and connection timeouts gracefully\n- Collect all log entries for final consolidated output\n- Print formatted execution logs with timestamps, levels, nodes, and step context\n- Export collected execution data using export-var plugin\n- Reset global state and provide error handling for unexpected failures\n\n**Technical Details**:\n- **Programming Language**: Python with requests library for HTTP communications\n- **Runtime**: Python script interpreter with JSON processing capabilities\n- **Step Types**: Mixed workflow and node steps\n- **Workflows Used**: get-rba-api-version (functions group)\n- **Plugins Used**: \n  - ExecutionLifecycle plugin for job lifecycle management\n  - LogFilter plugin (key-value-data-multilines) for log data capture\n  - export-var plugin for data export functionality\n- **Filters Used**: key-value-data-multilines filter for execution log processing\n- **Node Filtering**: Uses .* filter pattern with ascending rank order\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "runbook-automation/data",
+    "id": "99421f83-de29-4a25-9ba8-46c810d37cae",
+    "loglevel": "INFO",
+    "name": "get-execution-output",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "RBA token",
+        "name": "rd-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/rd-token",
+        "valueExposed": true
+      },
+      {
+        "description": "Execution ID",
+        "name": "execution-id",
+        "regex": "^\\d+$",
+        "required": true
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {}
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "jobref": {
+            "group": "functions",
+            "name": "get-rba-api-version",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "9d4d709e-6b98-405c-b94f-98753249779f"
+          }
+        },
+        {
+          "autoSecureInput": "false",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "passSecureInput": "false",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "true",
+                  "name": "execution",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          },
+          "script": "import requests\nimport time\nimport sys\nimport json\nfrom typing import Optional, Dict, Any, List\n\n# Configuration\nrdUrl = \"@job.serverUrl@\" + \"/api/@export.get-rba-api-version@\"\nrdToken = \"@option.rd-token@\"\nexecutionId = \"@option.execution-id@\"\n\n# Suppress SSL warnings\nrequests.packages.urllib3.disable_warnings(requests.packages.urllib3.exceptions.InsecureRequestWarning)\n\n# Global variables to track state\nall_logs = []\ncurrent_offset = 0\ncurrent_lastmod = 0\n\ndef get_execution_output(execution_id: str, offset: int = 0, lastmod: int = 0, maxlines: Optional[int] = None) -> Dict[str, Any]:\n    \"\"\"\n    Fetch execution output from Rundeck API\n    \"\"\"\n    url = f\"{rdUrl}/execution/{execution_id}/output\"\n    \n    params = {\n        'format': 'json',\n        'offset': offset,\n        'lastmod': lastmod\n    }\n    \n    if maxlines:\n        params['maxlines'] = maxlines\n        \n    headers = {\n        \"X-Rundeck-Auth-Token\": rdToken,\n        \"Accept\": \"application/json\"\n    }\n    \n    try:\n        response = requests.get(\n            url,\n            params=params,\n            headers=headers,\n            verify=False,\n            timeout=30\n        )\n        response.raise_for_status()\n        return response.json()\n        \n    except requests.RequestException as e:\n        print(f\"❌ Error fetching execution output: {e}\")\n        return {}\n    except json.JSONDecodeError as e:\n        print(f\"❌ Error parsing JSON response: {e}\")\n        return {}\n\ndef format_log_entry(entry) -> str:\n    \"\"\"\n    Format a single log entry for plain text output\n    \"\"\"\n    if isinstance(entry, str):\n        # Compacted form - just the log message\n        return entry\n    elif isinstance(entry, dict):\n        # Full log entry object\n        timestamp = entry.get('time', '')\n        level = entry.get('level', 'NORMAL')\n        node = entry.get('node', '')\n        stepctx = entry.get('stepctx', '')\n        log_message = entry.get('log', '')\n        \n        # Format: [TIME] [LEVEL] [NODE] [STEP] MESSAGE\n        parts = []\n        if timestamp:\n            parts.append(f\"[{timestamp}]\")\n        if level and level != 'NORMAL':\n            parts.append(f\"[{level}]\")\n        if node:\n            parts.append(f\"[{node}]\")\n        if stepctx:\n            parts.append(f\"[{stepctx}]\")\n        \n        prefix = \" \".join(parts)\n        if prefix:\n            return f\"{prefix} {log_message}\"\n        else:\n            return log_message\n    else:\n        return str(entry)\n\ndef process_entries(entries: list, compacted: bool = False, compacted_attr: str = 'log'):\n    \"\"\"\n    Process log entries and add them to the global all_logs list\n    \"\"\"\n    global all_logs\n    \n    if not entries:\n        return\n        \n    if compacted:\n        # Handle compacted format\n        last_entry = {}\n        \n        for entry in entries:\n            if isinstance(entry, str) and compacted_attr == 'log':\n                # String entry - only log changed\n                current_entry = last_entry.copy()\n                current_entry['log'] = entry\n            elif isinstance(entry, dict):\n                if not entry:  # Empty object - repeat last entry\n                    current_entry = last_entry.copy()\n                else:\n                    # Merge with last entry\n                    current_entry = last_entry.copy()\n                    for key, value in entry.items():\n                        if value is None:\n                            # Remove the key\n                            current_entry.pop(key, None)\n                        else:\n                            current_entry[key] = value\n            else:\n                current_entry = entry\n            \n            formatted_log = format_log_entry(current_entry)\n            if formatted_log.strip():  # Only add non-empty logs\n                all_logs.append(formatted_log)\n            \n            last_entry = current_entry\n    else:\n        # Handle normal format\n        for entry in entries:\n            formatted_log = format_log_entry(entry)\n            if formatted_log.strip():  # Only add non-empty logs\n                all_logs.append(formatted_log)\n\ndef print_new_entries(entries: list, compacted: bool = False, compacted_attr: str = 'log'):\n    \"\"\"\n    Print new log entries immediately as they arrive\n    \"\"\"\n    if not entries:\n        return\n        \n    if compacted:\n        # Handle compacted format for immediate printing\n        last_entry = {}\n        \n        for entry in entries:\n            if isinstance(entry, str) and compacted_attr == 'log':\n                # String entry - only log changed\n                current_entry = last_entry.copy()\n                current_entry['log'] = entry\n            elif isinstance(entry, dict):\n                if not entry:  # Empty object - repeat last entry\n                    current_entry = last_entry.copy()\n                else:\n                    # Merge with last entry\n                    current_entry = last_entry.copy()\n                    for key, value in entry.items():\n                        if value is None:\n                            # Remove the key\n                            current_entry.pop(key, None)\n                        else:\n                            current_entry[key] = value\n            else:\n                current_entry = entry\n            \n            formatted_log = format_log_entry(current_entry)\n            #if formatted_log.strip():\n            #    print(formatted_log)\n            \n            last_entry = current_entry\n    else:\n        # Handle normal format for immediate printing\n        for entry in entries:\n            formatted_log = format_log_entry(entry)\n            #if formatted_log.strip():\n            #    print(formatted_log)\n\ndef update_tracking_values(result: Dict[str, Any]):\n    \"\"\"\n    Update global tracking values from API response\n    \"\"\"\n    global current_offset, current_lastmod\n    \n    current_offset = result.get('offset', current_offset)\n    current_lastmod = result.get('lastModified', current_lastmod)\n\ndef show_progress_info(result: Dict[str, Any]):\n    \"\"\"\n    Display progress information\n    \"\"\"\n    if result.get('percentLoaded'):\n        percent = result['percentLoaded']\n        print(f\"📊 Progress: {percent:.1f}% loaded\", end='\\r')\n\ndef show_completion_info(result: Dict[str, Any]):\n    \"\"\"\n    Display completion information and statistics\n    \"\"\"\n    exec_state = result.get('execState', 'unknown')\n    print(f\"\\n✅ Execution completed with state: {exec_state}\")\n    \n    # Show final statistics\n    exec_duration = result.get('execDuration', 0)\n    if exec_duration:\n        duration_seconds = exec_duration / 1000\n        print(f\"⏱️  Execution duration: {duration_seconds:.2f} seconds\")\n    \n    total_size = result.get('totalSize', 0)\n    if total_size:\n        print(f\"📄 Total log size: {total_size} bytes\")\n    \n    has_failed_nodes = result.get('hasFailedNodes', False)\n    if has_failed_nodes:\n        print(\"⚠️  Execution has failed nodes\")\n\ndef is_execution_complete(result: Dict[str, Any]) -> bool:\n    \"\"\"\n    Check if execution is complete\n    \"\"\"\n    exec_completed = result.get('execCompleted', False)\n    completed = result.get('completed', False)\n    return exec_completed and completed\n\ndef get_sleep_duration(result: Dict[str, Any], sleep_interval: int = 2, sleep_unmodified: int = 5) -> int:\n    \"\"\"\n    Determine how long to sleep based on modification status\n    \"\"\"\n    unmodified = result.get('unmodified', False)\n    return sleep_unmodified if unmodified else sleep_interval\n\ndef tail_execution(execution_id: str, sleep_interval: int = 2, sleep_unmodified: int = 5):\n    \"\"\"\n    Main tailing loop - follows execution output until completion\n    \"\"\"\n    global current_offset, current_lastmod\n\n    # Reset tracking values\n    current_offset = 0\n    current_lastmod = 0\n    \n    while True:\n        # Fetch output\n        result = get_execution_output(execution_id, current_offset, current_lastmod)\n        \n        if not result:\n            print(\"❌ Failed to fetch execution output\")\n            break\n        \n        # Check for errors\n        if result.get('error'):\n            print(f\"❌ API Error: {result['error']}\")\n            break\n        \n        # Update tracking values\n        update_tracking_values(result)\n        \n        # Process log entries\n        entries = result.get('entries', [])\n        compacted = result.get('compacted', False)\n        compacted_attr = result.get('compactedAttr', 'log')\n        \n        if entries:\n            # Store entries for final output\n            process_entries(entries, compacted, compacted_attr)\n            \n            # Print new entries immediately\n            print_new_entries(entries, compacted, compacted_attr)\n        \n        # Show progress info\n        show_progress_info(result)\n        \n        # Check if we're done\n        if is_execution_complete(result):\n            show_completion_info(result)\n            break\n        \n        # Sleep based on modification status\n        sleep_duration = get_sleep_duration(result, sleep_interval, sleep_unmodified)\n        time.sleep(sleep_duration)\n\ndef print_all_logs():\n    \"\"\"\n    Print all collected logs in plain text format\n    \"\"\"\n    global all_logs\n    \n    if not all_logs:\n        print(\"📝 No logs collected\")\n        return\n    \n    print(\"\\n\" + \"=\" * 60)\n    print(\"📋 EXECUTION LOG OUTPUT\")\n    print(f\"📊 Total log entries: {len(all_logs)}\")\n    print(\"=\" * 60)\n    \n    for log_line in all_logs:\n        print(log_line)\n    \n    print(\"\\n\" + \"=\" * 60)\n\ndef reset_global_state():\n    \"\"\"\n    Reset global state variables\n    \"\"\"\n    global all_logs, current_offset, current_lastmod\n    all_logs = []\n    current_offset = 0\n    current_lastmod = 0\n\ndef print_header(execution_id: str):\n    \"\"\"\n    Print script header information\n    \"\"\"\n    print(f\"🎯 Execution ID: {execution_id}\")\n    print(f\"🔗 Rundeck URL: {rdUrl}\")\n    print(\"=\" * 60)\n\ndef handle_error(error: Exception):\n    \"\"\"\n    Handle unexpected errors gracefully\n    \"\"\"\n    print(f\"\\n❌ Unexpected error: {error}\")\n    print(\"📋 Printing collected logs so far...\")\n    print_all_logs()\n\ndef main():\n    \"\"\"\n    Main execution function\n    \"\"\"\n    # Reset global state\n    reset_global_state()\n\n    \n    # Print header\n    print_header(executionId)\n    \n    try:\n        # Start tailing the execution\n        tail_execution(executionId)\n        \n        # Print all collected logs\n        print_all_logs()\n\n    except Exception as e:\n        handle_error(e)\n        sys.exit(1)\n\nif __name__ == \"__main__\":\n    main()",
+          "scriptInterpreter": "python"
+        },
+        {
+          "configuration": {
+            "export": "${job.name}",
+            "group": "export",
+            "value": "${data.execution*}"
+          },
+          "nodeStep": false,
+          "type": "export-var"
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "tags": "data,execution,logs,runbook-automation",
+    "uuid": "99421f83-de29-4a25-9ba8-46c810d37cae"
+  }
+]

@@ -1,0 +1,102 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | pagerduty-news-to-slack |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Fetches the latest PagerDuty changelog updates from their RSS feed<br>- Parses XML data to extract relevant information including titles, links, and publication dates<br>- Formats the top 5 recent updates into a Slack-compatible message format<br>- Automatically posts the formatted updates to a designated Slack channel via webhook<br>- Provides error handling and logging for troubleshooting purposes |\n| Last Modified Date | 2026-04-16T21:26:42Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Python3 runtime environment available on target nodes\n- Internet connectivity to access PagerDuty RSS feed (https://support.pagerduty.com/main/changelog.rss)\n- Network access to Slack webhook endpoint\n- Proper node filtering configuration with runner ID matching pattern\n\n**Options**:\nNo user-configurable options are defined for this automation job.\n\n**External Endpoints**:\n- PagerDuty RSS Feed: https://support.pagerduty.com/main/changelog.rss\n- Slack Webhook: https://hooks.slack.com/triggers/CHANGE_ME\n\n**Steps**:\n- Fetch the PagerDuty changelog RSS feed using HTTP request with proper user agent headers\n- Parse the retrieved XML data using ElementTree parser\n- Extract item elements containing changelog entries\n- Process the top 5 most recent changelog items\n- Format each item with title, link, and publication date in Slack markdown format\n- Generate a structured message with bullet points and clickable links\n- Capture the formatted message using Rundeck's key-value data log filter\n- Send the formatted payload to Slack webhook endpoint via HTTP POST request\n- Handle any errors that occur during processing and exit with appropriate status codes\n\n**Technical Details**:\n- **Programming Languages**: Python3\n- **Step Types**: Mixed workflow steps including script execution and HTTP workflow step\n- **Workflows**: Uses node-first strategy with subset orchestrator\n- **Plugins**: \n  - LogFilter: key-value-data filter for capturing Slack message data\n  - HttpWorkflowStepPlugin: edu.ohio.ais.rundeck.HttpWorkflowStepPlugin for HTTP requests\n  - ExecutionLifecycle: Standard execution lifecycle management\n- **Filters**: Node filter with runner ID pattern matching\n- **Libraries**: urllib.request for HTTP operations, xml.etree.ElementTree for XML parsing\n- **Scheduling**: Configured to run monthly on the 1st at 12:00 PM\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "pagerduty",
+    "id": "fcea8b72-05f7-44a8-b9a3-be9522144f6a",
+    "loglevel": "INFO",
+    "name": "pagerduty-news-to-slack",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": "runner:runnerId: .*"
+    },
+    "nodesSelectedByDefault": true,
+    "orchestrator": {
+      "configuration": {
+        "count": "1"
+      },
+      "type": "subset"
+    },
+    "plugins": {
+      "ExecutionLifecycle": {}
+    },
+    "schedule": {
+      "dayofmonth": {
+        "day": "1"
+      },
+      "month": "*",
+      "time": {
+        "hour": "12",
+        "minute": "0",
+        "seconds": "0"
+      },
+      "year": "*"
+    },
+    "scheduleEnabled": false,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "description": "Fetch RSS, Parse XML, and Format for Slack",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "allowMultipleMatches": "false",
+                  "invalidKeyPattern": "\\s|\\$|\\{|\\}|\\\\",
+                  "logData": "true",
+                  "matchSubstrings": "false",
+                  "name": "Capture Data",
+                  "regex": "^RUNDECK:DATA:(.+?)=(.*)$",
+                  "replaceFilteredResult": "false"
+                },
+                "type": "key-value-data"
+              }
+            ]
+          },
+          "script": "import urllib.request\nimport xml.etree.ElementTree as ET\n\ntry:\n    # Fetch the RSS feed\n    url = 'https://support.pagerduty.com/main/changelog.rss'\n    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})\n    response = urllib.request.urlopen(req)\n    xml_data = response.read()\n\n    # Parse XML\n    root = ET.fromstring(xml_data)\n    items = root.findall('.//item')\n\n    # Format the top 5 recent items for Slack\n    msg_lines = [':changelog: Latest PagerDuty Changelog Updates:']\n    for item in items[:5]:\n        title = item.find('title').text\n        link = item.find('link').text\n        pub_date = item.find('pubDate').text\n        # Using Slack link format: <url|text>\n        msg_lines.append(f':checkmark: <{link}|{title}> ({pub_date})')\n\n    # Join lines with a literal \\n for the JSON payload, then print for Rundeck Log Filter\n    slack_text = '\\\\n'.join(msg_lines)\n    print(f'RUNDECK:DATA:slack_msg={slack_text}')\nexcept Exception as e:\n    print(f'Error occurred: {e}')\n    exit(1)",
+          "scriptInterpreter": "python3"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "body": "{\n  \"msg\": \"${data.slack_msg*}\"\n}",
+            "headers": "{\"Content-Type\":\"application/json\"}",
+            "method": "POST",
+            "printResponse": "true",
+            "printResponseCode": "true",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "https://hooks.slack.com/triggers/CHANGE_ME",
+            "sslVerify": "true",
+            "timeout": "30000"
+          },
+          "description": "Send Formatted Payload to Slack",
+          "nodeStep": false,
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "news,pagerduty,rss,scheduled,slack",
+    "uuid": "fcea8b72-05f7-44a8-b9a3-be9522144f6a"
+  }
+]

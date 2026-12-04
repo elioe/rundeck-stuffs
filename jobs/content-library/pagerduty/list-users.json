@@ -1,0 +1,124 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | list-users |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Retrieves and processes PagerDuty user information through API calls<br>- Extracts user details including name, email, role, team assignment, and contact methods<br>- Transforms raw API response data into structured JSON format for easier consumption<br>- Iterates through user data to display individual user information in a readable format<br>- Provides comprehensive user listing functionality for PagerDuty account management |\n| Last Modified Date | 2026-04-16T21:24:52Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- PagerDuty API access and authentication credentials configured\n- Runner node with appropriate network connectivity to PagerDuty API endpoints\n- Bash shell environment available on target nodes\n- JSON processing capabilities (jq or equivalent) on runner nodes\n- Proper permissions to execute the referenced list-resource job in the pagerduty group\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| pd-instance | PagerDuty IM instance | true | false | your-subdomain.pagerduty.com | Enforced value from predefined list |\n\n**External Endpoints**:\n- PagerDuty API (users endpoint)\n- Referenced through the list-resource job in the pagerduty group\n\n**Steps**:\n- Execute the list-resource job from pagerduty group with \"-pd-resource users\" argument to fetch user data\n- Echo the exported result from the list-resource job execution\n- Apply JSON mapping filter to transform user data into structured format extracting name, email, role, team, and contact information\n- Store the processed JSON data in the data context for further processing\n- Echo the first element of the processed JSON data array\n- Apply JSON store filter to extract and store data in the data.extract context path\n- Iterate through the extracted JSON data array using the iterate-json-script-nodestep-plugin\n- For each user record, execute bash script to display individual user attributes (name, email, role, team, contact) if they exist\n\n**Technical Details**:\n- **Programming Languages**: Bash scripting\n- **Runtime Environment**: Node execution environment with bash shell\n- **Step Types**: Mixed workflow and node steps\n- **Workflow Steps**: Job reference step, command execution steps with log filters\n- **Node Steps**: iterate-json-script-nodestep-plugin for JSON iteration\n- **Plugins Used**: \n  - json-mapper (LogFilter plugin for data transformation)\n  - quiet-output (LogFilter plugin for log level management)\n  - json-store-filter (LogFilter plugin for data storage)\n  - iterate-json-script-nodestep-plugin (Node step plugin for JSON iteration)\n  - roi-metrics (ExecutionLifecycle plugin)\n- **Filters Applied**: JSON mapping, quiet output filtering, JSON data storage\n- **Job References**: list-resource job (UUID: 6639adb8-740e-4885-b070-0dee4f4f100c)\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "pagerduty",
+    "id": "95ed1e3e-8a58-470a-9337-96db531d3fa4",
+    "loglevel": "INFO",
+    "name": "list-users",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "PagerDuty IM instance",
+        "enforced": true,
+        "name": "pd-instance",
+        "required": true,
+        "value": "your-subdomain.pagerduty.com",
+        "values": [
+          "your-subdomain.pagerduty.com"
+        ],
+        "valuesListDelimiter": ","
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "jobref": {
+            "args": "-pd-resource users",
+            "group": "pagerduty",
+            "name": "list-resource",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "6639adb8-740e-4885-b070-0dee4f4f100c"
+          }
+        },
+        {
+          "exec": "echo ${export.list-resource}",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".users | map( [ { \"name\": .name, \"email\": .email, \"role\": .role, \"team\": .teams[0].summary, \"contact\": .contact_methods[0].self } ] ) | add | [.]",
+                  "logData": "true",
+                  "prefix": "json"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          }
+        },
+        {
+          "exec": "echo ${data.json.0}",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "group": "data",
+                  "logData": "true",
+                  "path": "extract"
+                },
+                "type": "json-store-filter"
+              },
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          }
+        },
+        {
+          "configuration": {
+            "jsonDataContextArray": "data.extract",
+            "printIterationData": "true",
+            "script": "#!/bin/bash\n\n[[ -n \"$vars.name\" ]] && echo \"$vars.name\"\n[[ -n \"$vars.email\" ]] && echo \"$vars.email\"\n[[ -n \"$vars.role\" ]] && echo \"$vars.role\"\n[[ -n \"$vars.team\" ]] && echo \"$vars.team\"\n[[ -n \"$vars.contact\" ]] && echo \"$vars.contact\"",
+            "stopIterationOnFailure": "false"
+          },
+          "nodeStep": true,
+          "type": "iterate-json-script-nodestep-plugin"
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "tags": "list,pagerduty,users",
+    "uuid": "95ed1e3e-8a58-470a-9337-96db531d3fa4"
+  }
+]

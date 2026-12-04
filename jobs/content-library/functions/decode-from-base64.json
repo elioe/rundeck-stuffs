@@ -1,0 +1,73 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | decode-from-base64 |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Decodes Base64 encoded data back to its original format<br>- Accepts Base64 encoded input through a required data parameter<br>- Processes the encoded data using system base64 decoder utility<br>- Captures and exports the decoded output for use by other jobs<br>- Provides a reusable function for Base64 decoding operations |\n| Last Modified Date | 2026-04-16T20:56:17Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Target node must have base64 utility installed and accessible in PATH\n- Node must match the filter criteria \".*\"\n- Execution permissions on the target node\n- Valid Base64 encoded input data\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| data | Data string to decode | Yes | No | None | Must contain valid Base64 encoded string |\n\n**External Endpoints**:\n- None - This job operates locally using system utilities\n\n**Steps**:\n- Execute base64 decode command using printf and base64 utility with the provided data option\n- Apply log filter to capture the decoded output while hiding it from standard output\n- Use key-value-data-multilines filter to extract and store the decoded data\n- Export the decoded result as a variable named after the job for use by other automation jobs\n\n**Technical Details**:\n- **Programming Languages**: Shell/Bash scripting\n- **Runtime**: System shell environment\n- **Step Types**: \n  - Node steps: Command execution step\n  - Workflow steps: Export variable step (export-var)\n- **Plugins Used**: \n  - LogFilter: key-value-data-multilines for data capture\n  - ExecutionLifecycle: roi-metrics for performance tracking\n- **Filters**: key-value-data-multilines filter for output processing\n- **System Utilities**: base64, printf\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "functions",
+    "id": "2c222940-c5b9-4f0f-89a2-6dc1af639fb3",
+    "loglevel": "INFO",
+    "name": "decode-from-base64",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "Data string to decode",
+        "name": "data",
+        "required": true
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "exec": "printf '\"${option.data}\"' | base64 -d",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "true",
+                  "name": "data",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          }
+        },
+        {
+          "configuration": {
+            "export": "${job.name}",
+            "group": "export",
+            "value": "${data.data*}"
+          },
+          "nodeStep": false,
+          "type": "export-var"
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "tags": "base64,decode,functions",
+    "uuid": "2c222940-c5b9-4f0f-89a2-6dc1af639fb3"
+  }
+]

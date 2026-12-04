@@ -1,0 +1,161 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "",
+    "executionEnabled": true,
+    "group": "genai",
+    "id": "9e0f6e8e-19db-4b4b-b13f-5ecc174ce3ab",
+    "loglevel": "INFO",
+    "multipleExecutions": true,
+    "name": "add-incident-workflows-documentation-confluence-kb",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "Confluence API token from https://id.atlassian.com/manage-profile/security/api-tokens",
+        "name": "confluence-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/${job.username}/confluence-token",
+        "valueExposed": true
+      },
+      {
+        "description": "Confluence URL",
+        "name": "confluence-url",
+        "required": true,
+        "type": "text",
+        "value": "https://your-domain.atlassian.net"
+      },
+      {
+        "description": "Incident Workflow JSON definition to upload",
+        "name": "incident-workflow",
+        "required": true,
+        "type": "file"
+      },
+      {
+        "description": "First and last name of contributor/submitter of the page. If blank it will use the defaults",
+        "name": "contributor",
+        "type": "text"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "runnerSelector": {
+      "runnerFilterMode": "LOCAL",
+      "runnerFilterType": "LOCAL_RUNNER"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "description": "add-incident-workflow-documentation",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".",
+                  "logData": "true",
+                  "prefix": "result"
+                },
+                "type": "json-mapper"
+              }
+            ]
+          },
+          "script": "import sys\nimport json\nimport boto3\nimport re\n\nawsRegion = \"us-east-2\"\ncontributor = \"@option.contributor@\"\n\n# Read the uploaded PagerDuty Incident Workflow JSON\nfile_path = '@file.incident-workflow@'\nwith open(file_path, 'r') as f:\n    iw_definition = f.read()\n\nprompt = \"\"\"\nYou are a professional enterprise automation documentation generator.\n\nPurpose:\n- Analyze a PagerDuty Incident Workflow definition (JSON) and produce Confluence Storage Format (XHTML) content for a knowledge base page.\n- Output ONLY a single, valid JSON object with exactly three fields: \"title\", \"content\", and \"label\".\n- The \"label\" field must be formatted as a JSON array of objects required by the Confluence API. Extract relevant categorization tags from the incident workflow definition (e.g., 'incident-workflow', 'pagerduty', plus any specific domains or services involved). For example: [{\"prefix\": \"global\", \"name\": \"incident-workflow\"}, {\"prefix\": \"global\", \"name\": \"pagerduty\"}]. If no specific domains are found, use default labels.\n\nInput:\n- One PagerDuty Incident Workflow JSON object.\n\nStrict output contract:\n- Return exactly one liner JSON object with this shape:\n  {\"title\": \"…\", \"content\": \"…\", \"label\": [{\"prefix\": \"global\", \"name\": \"…\"}]}\n- No arrays, no extra keys, no comments, no prose before/after.\n- JSON must be valid and parseable (escape quotes; use \\\\n for line breaks).\n- Do NOT wrap the JSON in code fences.\n- CRITICAL: Output ONLY the JSON object. No explanations, no additional text before or after.\n\nTitle rules:\n- Use the workflow name and a brief description of its purpose.\n- Keep it concise and informative.\n\nContent rules (Confluence Storage Format (XHTML) to be uploaded to Confluence):\n- Contributor/Submitter: \"@option.contributor@\" (if blank then fallback to @job.username@)\n- Explain what the incident workflow automates and its business value\n- Document triggers, conditions, actions, and workflow steps\n- Provide useful use case examples and scenarios\n- Include technical details about integrations, dependencies, and configurations\n- Explain how and where this workflow helps with incident response\n- Use emojis where useful to enhance readability\n- Single and double quotes are forbidden to avoid breaking the JSON.\n\nAbsolutely forbidden in the output:\n- The original workflow definition (fully or partially).\n- Additional wrapper arrays or keys.\n- Code fences or surrounding prose.\n- Single and double quotes are forbidden to avoid breaking the JSON.\n- Any text before or after the JSON object.\n\nNow process the following PagerDuty Incident Workflow:\n\"\"\" + iw_definition\n\n# Create a Bedrock Runtime client in the AWS Region you want to use.\nclient = boto3.client(\"bedrock-runtime\", region_name=awsRegion)\n\n# Set the model ID\nmodel_id = \"us.anthropic.claude-sonnet-4-20250514-v1:0\"\n\n# Start a conversation with the user message.\nconversation = [\n    {\n         \"role\": \"user\",\n        \"content\": [{\"text\": prompt}],\n    }\n]\n\ntry:\n    # Send the message to the model, using a basic inference configuration.\n    response = client.converse(\n        modelId=model_id,\n        messages=conversation,\n        inferenceConfig={\"maxTokens\": 4096, \"temperature\": 0.5, \"topP\": 0.9},\n    )\n\n    # Extract and print the response text.\n    response_text = response[\"output\"][\"message\"][\"content\"][0][\"text\"].strip()\n    \n    # Find the first complete JSON object (matching braces)\n    brace_count = 0\n    start_idx = response_text.find('{')\n    end_idx = -1\n    \n    if start_idx != -1:\n        for i in range(start_idx, len(response_text)):\n            if response_text[i] == '{':\n                brace_count += 1\n            elif response_text[i] == '}':\n                brace_count -= 1\n                if brace_count == 0:\n                    end_idx = i + 1\n                    break\n    \n    if start_idx != -1 and end_idx != -1:\n        json_str = response_text[start_idx:end_idx]\n        generatedContent = json.loads(json_str)\n        # Output in the format expected by json-mapper\n        print(json.dumps(generatedContent))\n    else:\n        print(f\"Error: Could not find valid JSON in response\")\n        print(f\"Response: {response_text[:500]}\")\n        sys.exit(1)\n\nexcept json.JSONDecodeError as e:\n    print(f\"JSON decode error: {e}\")\n    print(f\"Attempted to parse: {json_str[:500]}\")\n    sys.exit(1)\nexcept Exception as e:\n    print(f\"Error: {e}\")\n    sys.exit(1)",
+          "scriptInterpreter": "python"
+        },
+        {
+          "jobref": {
+            "args": "-confluence-url ${option.confluence-url} -confluence-user ${job.user.email} -confluence-token ${option.confluence-token} -confluence-space CHANGE_ME_SPACE_ID -confluence-space-folder CHANGE_ME_FOLDER_ID -confluence-page-title '${data.title*}' -confluence-page-content '${data.content*}'",
+            "group": "atlassian/confluence",
+            "importOptions": true,
+            "name": "create-space-page",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "project": "ContentLibrary-DEV",
+            "useName": "true",
+            "uuid": "dc8d0af6-e6b2-48d4-872d-67fa8576676c"
+          }
+        },
+        {
+          "jobref": {
+            "args": "-data ${job.user.email}:${option.confluence-token}",
+            "group": "functions",
+            "name": "encode-to-base64",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "project": "ContentLibrary-DEV",
+            "useName": "true",
+            "uuid": "4e1e5cfe-ccd3-44a9-b60b-a04a5f45c0ad"
+          }
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "body": "${data.label*}",
+            "headers": "Authorization: Basic ${export.encode-to-base64}\nContent-Type: application/json\nAccept: application/json",
+            "method": "POST",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${option.confluence-url}/wiki/rest/api/content/${export.create-space-page}/label",
+            "sslVerify": "true",
+            "timeout": "30000"
+          },
+          "description": "Add labels to Confluence page via HTTP Request",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "filter": ".",
+                  "logData": "true",
+                  "prefix": "result"
+                },
+                "type": "json-mapper"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "confluence,documentation,genai,incident-workflow,workflow",
+    "uuid": "9e0f6e8e-19db-4b4b-b13f-5ecc174ce3ab"
+  }
+]

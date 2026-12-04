@@ -1,0 +1,66 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | get-date-iso8601 |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Generates current date and time in ISO 8601 format<br>- Captures the formatted date output using log filtering<br>- Exports the date value as a variable for use by other jobs<br>- Provides standardized timestamp functionality for automation workflows |\n| Last Modified Date | 2026-04-16T21:02:32Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Target node must have the `date` command available (standard on Unix/Linux systems)\n- Node must match the filter criteria: `.*`\n- Execution permissions on the target node\n- Log filtering plugin must be available and configured\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| No user-configurable options | This job uses system defaults | N/A | N/A | N/A | All parameters are predefined |\n\n**External Endpoints**:\n- No external endpoints or APIs are accessed by this automation job\n\n**Steps**:\n- Execute the `date` command with ISO 8601 formatting (`+\"%Y-%m-%dT%H:%M:%SZ\"`)\n- Apply log filter to capture the date output using regex pattern `(.+)`\n- Hide the command output from standard logs while preserving data capture\n- Store the captured date value in a data variable named `date`\n- Export the captured date value as a job variable using the job name as the export key\n- Make the exported variable available in the `export` group for downstream consumption\n\n**Technical Details**:\n- **Programming Language**: Shell command execution\n- **Runtime**: Unix/Linux shell environment\n- **Step Types**: \n  - Node steps: Shell command execution with log filtering\n  - Workflow steps: Variable export functionality\n- **Plugins Used**:\n  - `key-value-data-multilines` (Log Filter plugin)\n  - `export-var` (Variable export plugin)\n- **Filters Applied**: Log filtering with regex pattern matching and output hiding\n- **Execution Strategy**: Node-first strategy with single-threaded execution\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "functions",
+    "id": "032dbdca-eea8-4ac2-bf51-aab4e89e5e07",
+    "loglevel": "INFO",
+    "name": "get-date-iso8601",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "exec": "date +\"%Y-%m-%dT%H:%M:%SZ\"",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "true",
+                  "name": "date",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          }
+        },
+        {
+          "configuration": {
+            "export": "${job.name}",
+            "group": "export",
+            "value": "${data.date*}"
+          },
+          "nodeStep": false,
+          "type": "export-var"
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "tags": "date,functions,time",
+    "uuid": "032dbdca-eea8-4ac2-bf51-aab4e89e5e07"
+  }
+]

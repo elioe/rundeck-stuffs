@@ -1,0 +1,257 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | rba-monitor |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Comprehensive monitoring solution for Runbook Automation (RBA) systems<br>- Collects system information, metrics, and health status from RBA API endpoints<br>- Gathers user statistics, cluster node status, and project/job/execution counts<br>- Monitors authentication events including login attempts and API token usage<br>- Tracks runner health and performance metrics<br>- Generates formatted status report and updates project MOTD with current metrics |\n| Last Modified Date | 2026-04-16T21:40:42Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid RBA API token with appropriate permissions\n- Access to RBA API endpoints\n- Network connectivity to the target RBA instance\n- Permissions to read system information, metrics, and health data\n- Permissions to update project MOTD\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| rd-token | RBA API token | true | true | N/A | Stored in keys/project/${job.project}/rd-token |\n| project | Project to use. Current project by default | true | false | ${job.project} | Values loaded from file:${rundeck.basedir}/var/rba-data-option-project.json |\n\n**External Endpoints**:\n- RBA API system info endpoint: `/api/{version}/system/info`\n- RBA API metrics endpoint: `/api/{version}/metrics/metrics`\n- RBA API health check endpoint: `/api/{version}/metrics/healthcheck`\n- RBA API statistics endpoint: `/api/{version}/enterprise/system-report/datasets/projectStats`\n- RBA API scheduler endpoint: `/api/{version}/scheduler/jobs`\n- RBA API project MOTD endpoint: `/api/{version}/project/{project}/motd.md`\n\n**Steps**:\n- Execute get-rba-api-version job to retrieve current API version\n- Execute get-date-iso8601 job to obtain current timestamp\n- Retrieve system information including datetime, uptime, node details, and system specifications\n- Collect comprehensive metrics data from the RBA metrics endpoint\n- Perform health check to verify system component status\n- Gather detailed statistics including user counts, cluster status, and project information\n- Retrieve scheduled jobs information from the scheduler\n- Generate and update formatted status report in project MOTD with collected metrics\n\n**Technical Details**:\n- **Step Types**: Combination of workflow steps (job references) and node steps (HTTP requests)\n- **Referenced Jobs**: \n  - get-rba-api-version (functions group)\n  - get-date-iso8601 (functions group)\n- **Plugins Used**: \n  - edu.ohio.ais.rundeck.HttpWorkflowStepPlugin for HTTP requests\n  - roi-metrics ExecutionLifecycle plugin for ROI tracking\n- **Log Filters**: json-mapper filter for processing JSON responses and formatting output\n- **Authentication**: Token-based authentication using X-Rundeck-Auth-Token header\n- **Data Processing**: Advanced jq filtering for statistics parsing and calculation\n- **Output Format**: Markdown-formatted status report with emojis and structured sections\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "runbook-automation/monitoring",
+    "id": "e1ce239b-7253-4c08-9131-c40fb78d1a39",
+    "loglevel": "INFO",
+    "name": "rba-monitor",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "RBA API token",
+        "name": "rd-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/rd-token",
+        "valueExposed": true
+      },
+      {
+        "description": "Project to use. Current project by default",
+        "name": "project",
+        "required": true,
+        "value": "${job.project}",
+        "valuesUrl": "file:${rundeck.basedir}/var/rba-data-option-project.json"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "runnerSelector": {
+      "canChange": true,
+      "runnerFilterMode": "LOCAL",
+      "runnerFilterType": "LOCAL_RUNNER"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "jobref": {
+            "group": "functions",
+            "name": "get-rba-api-version",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "9d4d709e-6b98-405c-b94f-98753249779f"
+          }
+        },
+        {
+          "description": "get-date",
+          "jobref": {
+            "group": "functions",
+            "name": "get-date-iso8601",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "032dbdca-eea8-4ac2-bf51-aab4e89e5e07"
+          }
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "headers": "{\n  \"X-Rundeck-Auth-Token\":\"${option.rd-token}\"\n}",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${job.serverUrl}/api/${export.get-rba-api-version}/system/info",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "get-system-info",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": "\"- System DateTime: \\(.system.timestamp.datetime)\\n- Uptime DateTime: \\(.system.stats.uptime.since.datetime)\\n- RBA Node: \\(.system.rundeck.node)\\n- RBA Node UUID: \\(.system.rundeck.uuid)\\n- Rundeck Version: \\(.system.rundeck.version)\\n- Execution Mode: \\(.system.executions.executionMode)\\n- OS Arch/Name/Version: \\(.system.os.arch) / \\(.system.os.name) / \\(.system.os.version)\\n- Java Vendor/Name/Version: \\(.system.jvm.vendor) / \\(.system.jvm.name) / \\(.system.jvm.version)\\n- CPU Processors/Load: \\(.system.stats.cpu.processors) / \\(.system.stats.cpu.loadAverage.average)\\n- Memory Max/Free/Total: \\(.system.stats.memory.max) / \\(.system.stats.memory.free) / \\(.system.stats.memory.total)\"",
+                  "logData": "true",
+                  "prefix": "system-info"
+                },
+                "type": "json-mapper"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "headers": "{\n  \"X-Rundeck-Auth-Token\":\"${option.rd-token}\"\n}",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${job.serverUrl}/api/${export.get-rba-api-version}/metrics/metrics",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "get-metrics",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".",
+                  "logData": "true",
+                  "prefix": "result"
+                },
+                "type": "json-mapper"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "headers": "{\n  \"X-Rundeck-Auth-Token\":\"${option.rd-token}\"\n}",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${job.serverUrl}/api/${export.get-rba-api-version}/metrics/healthcheck",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "get-healthcheck",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".",
+                  "logData": "true",
+                  "prefix": "result"
+                },
+                "type": "json-mapper"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "headers": "{\n  \"X-Rundeck-Auth-Token\":\"${option.rd-token}\"\n}",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${job.serverUrl}/api/${export.get-rba-api-version}/enterprise/system-report/datasets/projectStats",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "get-statistics",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": "[.[]|.entries[]] as $e | def v(k): ([$e[]|select(.key==k)|.value][0] // 0); def sum(p): ([$e[]|select(.key|test(p))|.value]|add // 0); def alive: ([$e[]|select(.key|test(\"^cluster\\\\.nodes\\\\.[0-9]+\\\\.alive$\"))|select((.value|tostring|ascii_downcase)==\"yes\")]|length); def known: (v(\"cluster.nodes.known\")|tonumber); def dead: (known - alive); \"- Total User Count: \\(v(\"usr.count\"))\\n- Active Users 30d: \\(v(\"usr.active.30days.count\"))\\n- Active Users 7d: \\(v(\"usr.active.7days.count\"))\\n- Active Users 1d: \\(v(\"usr.active.1days.count\"))\\n- Total Cluster Nodes: \\(known)\\n- Cluster Nodes Alive: \\(alive)\\n- Cluster Nodes Dead: \\(dead)\\n- ACLs (File System): \\(v(\"global.acl.file.count\"))\\n- ACLs (Storage): \\(v(\"global.acl.storage.count\"))\\n- System Calendars: \\(v(\"global.calendars.count\"))\\n- Project Calendars: \\(sum(\"^project\\\\.[0-9]+\\\\.calendars\\\\.count$\"))\\n- Projects: \\(v(\"project.count\"))\\n- Jobs (All Projects): \\(sum(\"^project\\\\.[0-9]+\\\\.job\\\\.count$\"))\\n- Executions (All Projects): \\(sum(\"^project\\\\.[0-9]+\\\\.exec\\\\.count$\"))\"",
+                  "logData": "true",
+                  "prefix": "statistics"
+                },
+                "type": "json-mapper"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "headers": "{\n  \"X-Rundeck-Auth-Token\":\"${option.rd-token}\"\n}",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${job.serverUrl}/api/${export.get-rba-api-version}/scheduler/jobs",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "get-jobs-scheduled",
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".",
+                  "logData": "true",
+                  "prefix": "result"
+                },
+                "type": "json-mapper"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "body": "# ${job.name} - ${export.get-date-iso8601}\n\n---\n\n### 🌡️ Application Metrics & Statistics\n${data.system-info}\n${data.statistics}\n- Running Executions: ${data.gauges.rundeck.scheduler.quartz.runningExecutions.value}\n- Thread Pool Size: ${data.gauges.rundeck.scheduler.quartz.threadPoolSize.value}\n- Connection Healthy: ${data.dataSource.connection.time.healthy}\n- TheadPool Healthy: ${data.quartz.scheduler.threadPool.healthy}\n\n---\n\n### 🔐 Authorization\n- Succeeded Logins (Since Service Up): ${data.counters.userLogin.success.count}\n- Failed Logins (Since Service Up): ${data.counters.userLogin.failure.count}\n- Succeeded API Tokens (Since Service Up): ${data.counters.apiAuthorization.success.count}\n- Failed API Tokens (Since Service Up): ${data.counters.apiAuthorization.failure.count}\n\n---\n\n### 🏃 Runners\n- Total: ${data.gauges.runners.total.value}\n- Operations: ${data.gauges.runners.operations.value}\n- Healthy: ${data.gauges.runners.healthy.value}\n- Unhealthy: ${data.gauges.runners.unhealthy.value}\n- Polling Succeeded: ${data.meters.runner.report.poll.success.count}\n- Polling Failed: ${data.meters.runner.report.poll.failure.count}\n\n---\n\n### 🗂️ Projects/Jobs/Executions\n- Jobs Scheduled: ${data.counters.rundeck.scheduler.quartz.scheduledJobs.count}\n- Jobs Execution Succeeded (In Last Day): ${data.meters.rundeck.services.ExecutionService.executionSuccessMeter.count}\n- Jobs Execution Failed (In Last Day): ${data.meters.rundeck.services.ExecutionService.executionFailureMeter.count}\n- Ad-Hoc Executions (In Last Day): ${data.meters.rundeck.services.ExecutionService.executionAdhocStartMeter.count}",
+            "headers": "{\n  \"X-Rundeck-Auth-Token\":\"${option.rd-token}\",\n  \"Content-Type\":\"text/plain\"\n}",
+            "method": "PUT",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${job.serverUrl}/api/${export.get-rba-api-version}/project/${option.project}/motd.md",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "description": "update-status",
+          "nodeStep": false,
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "tags": "logging,monitoring,notification,runbook-automation,security,unix",
+    "uuid": "e1ce239b-7253-4c08-9131-c40fb78d1a39"
+  }
+]

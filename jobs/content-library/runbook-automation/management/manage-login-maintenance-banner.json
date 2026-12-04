@@ -1,0 +1,103 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | manage-login-maintenance-banner |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Updates the system-wide login welcome message for maintenance announcements<br>- Uses Config Management API to set/clear the rundeck.gui.login.welcome property<br>- Changes take effect immediately without requiring restart<br>- Supports both setting maintenance banners and clearing them<br>- Validates API connectivity before making changes |\n| Last Modified Date | 2026-06-11T18:03:33Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Rundeck API token with admin, config_read, and config_write permissions\n- Network connectivity to Rundeck API endpoints\n- Valid maintenance window details when setting banners\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| action | Action to perform on the maintenance banner (set/clear) | Yes | No | set | Dropdown selection |\n| maintenance-start | Scheduled start time for maintenance window | No | No | - | Required when action=set |\n| maintenance-end | Expected end time for maintenance window | No | No | - | Required when action=set |\n| maintenance-reason | Brief description of maintenance purpose | No | No | - | Required when action=set |\n| maintenance-impact | Description of expected user impact | No | No | Rundeck will be unavailable during this time | Used when action=set |\n| rundeck-api-token | Authentication token for Config Management API | No | Yes | - | Auto-loaded from key storage |\n\n**External Endpoints**:\n- Rundeck Config Management API (/api/58/config/)\n- Rundeck System Info API (/api/58/system/info)\n\n**Steps**:\n- Pre-check API connectivity and validate permissions\n- Test HTTP connectivity to Rundeck API endpoints\n- Verify current login.welcome configuration state\n- Set or clear maintenance banner based on action parameter\n- Build formatted maintenance message with provided details\n- Call appropriate Config Management API endpoint\n- Refresh configuration to activate changes immediately\n\n**Technical Details**:\n- Programming Language: Bash scripting\n- Runtime: Shell interpreter\n- Step Types: Node steps with script execution\n- APIs Used: Rundeck Config Management API v58\n- Node Filters: Targets runner nodes\n- HTTP Methods: GET, POST, DELETE for API operations\n\n**Disclaimer**: This job modifies system-wide configuration. Test in non-production environments first. Ensure proper API permissions are configured before execution.",
+    "executionEnabled": true,
+    "group": "runbook-automation/management",
+    "id": "62ebbaa5-e441-4813-a5cc-c146f3269405",
+    "loglevel": "INFO",
+    "name": "manage-login-maintenance-banner",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "Action to perform on the maintenance banner.\n- set: Creates or updates the maintenance announcement banner on the login page\n- clear: Removes the maintenance announcement and restores the default welcome message",
+        "enforced": true,
+        "label": "Action",
+        "name": "action",
+        "required": true,
+        "value": "set",
+        "values": [
+          "set",
+          "clear"
+        ],
+        "valuesListDelimiter": ","
+      },
+      {
+        "description": "Scheduled start time for the maintenance window (e.g., \"2026-04-22 22:00 UTC\").\nUsed when action=set to inform users when maintenance begins.\nNot required when action=clear.",
+        "label": "Maintenance Start Time",
+        "name": "maintenance-start"
+      },
+      {
+        "description": "Expected end time for the maintenance window (e.g., \"2026-04-23 02:00 UTC\").\nUsed when action=set to inform users when systems will be back online.\nNot required when action=clear.",
+        "label": "Maintenance End Time",
+        "name": "maintenance-end"
+      },
+      {
+        "description": "Brief description of why maintenance is being performed (e.g., \"Database upgrade\", \"Security patching\", \"Infrastructure migration\").\nUsed when action=set to provide context to users attempting to log in.\nNot required when action=clear.",
+        "label": "Maintenance Reason",
+        "name": "maintenance-reason"
+      },
+      {
+        "description": "Description of what users can expect during maintenance (e.g., \"Rundeck will be unavailable\", \"Read-only mode\", \"No job execution\").\nUsed when action=set to set expectations for users.\nDefault: \"Rundeck will be unavailable during this time\"",
+        "label": "Expected Impact",
+        "name": "maintenance-impact",
+        "value": "Rundeck will be unavailable during this time"
+      },
+      {
+        "description": "Authentication token for Config Management API calls.\nLoaded automatically from Rundeck Key Storage -- operators do not need to enter this manually.\nRequires permissions: admin, config_read, config_write.",
+        "label": "Rundeck API Token",
+        "name": "rundeck-api-token",
+        "secure": true,
+        "storagePath": "keys/rba/rba-token",
+        "valueExposed": true
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "description": "validate-api-connectivity-and-permissions",
+          "interpreterArgsQuoted": false,
+          "script": "#!/bin/bash\nset -euo pipefail\n\nRUNDECK_URL=\"@job.serverUrl@\"\nAPI_TOKEN=\"@option.rundeck-api-token@\"\n\necho \"=== Pre-check: Config Management API ===\"\necho \"Target: ${RUNDECK_URL}\"\necho \"\"\n\n# Test API connectivity\necho \"Testing API connectivity...\"\nHTTP_CODE=$(curl -s -o /dev/null -w \"%{http_code}\" \\\n  -H \"Accept: application/json\" \\\n  -H \"X-Rundeck-Auth-Token: ${API_TOKEN}\" \\\n  \"${RUNDECK_URL}/api/58/system/info\")\n\nif [ \"${HTTP_CODE}\" != \"200\" ]; then\n  echo \"error=api-unreachable\"\n  echo \"HTTP ${HTTP_CODE} - Cannot reach Rundeck API at ${RUNDECK_URL}\"\n  exit 1\nfi\n\necho \"✓ API connectivity verified (HTTP ${HTTP_CODE})\"\necho \"\"\n\n# Verify current config property state\necho \"Checking current login.welcome configuration...\"\nCURRENT_VALUE=$(curl -s \\\n  -H \"Accept: application/json\" \\\n  -H \"X-Rundeck-Auth-Token: ${API_TOKEN}\" \\\n  \"${RUNDECK_URL}/api/58/config/list\" \\\n  | grep -o '\"rundeck.gui.login.welcome\"' || echo \"\")\n\nif [ -n \"${CURRENT_VALUE}\" ]; then\n  echo \"✓ Config property exists in system\"\nelse\n  echo \"✓ Config property not set (will be created)\"\nfi\n\necho \"\"\necho \"Pre-check complete - ready to proceed\"",
+          "scriptInterpreter": "bash"
+        },
+        {
+          "description": "update-maintenance-banner-configuration",
+          "interpreterArgsQuoted": false,
+          "script": "#!/bin/bash\nset -euo pipefail\n\nRUNDECK_URL=\"@job.serverUrl@\"\nAPI_TOKEN=\"@option.rundeck-api-token@\"\nACTION=\"@option.action@\"\n\necho \"=== Managing Maintenance Banner ===\"\n\nif [ \"${ACTION}\" = \"set\" ]; then\n  START=\"@option.maintenance-start@\"\n  END=\"@option.maintenance-end@\"\n  REASON=\"@option.maintenance-reason@\"\n  IMPACT=\"@option.maintenance-impact@\"\n\n  # Build message\n  MESSAGE=\"⚠️  SCHEDULED MAINTENANCE NOTICE\"\n\n  if [ -n \"${REASON}\" ]; then\n    MESSAGE=\"${MESSAGE}\\n\\nReason: ${REASON}\"\n  fi\n\n  if [ -n \"${START}\" ] && [ -n \"${END}\" ]; then\n    MESSAGE=\"${MESSAGE}\\n\\nScheduled Window: ${START} to ${END}\"\n  fi\n\n  if [ -n \"${IMPACT}\" ]; then\n    MESSAGE=\"${MESSAGE}\\n\\nExpected Impact: ${IMPACT}\"\n  fi\n\n  MESSAGE=\"${MESSAGE}\\n\\nPlease plan accordingly.\"\n\n  # Escape for JSON\n  JSON_VALUE=$(printf \"%b\" \"${MESSAGE}\" | python3 -c \"import sys, json; print(json.dumps(sys.stdin.read()))\")\n\n  PAYLOAD=\"[{\\\"key\\\": \\\"rundeck.gui.login.welcome\\\", \\\"value\\\": ${JSON_VALUE}, \\\"strata\\\": \\\"default\\\"}]\"\n\n  echo \"Setting maintenance banner...\"\n\n  # Call Config Management API - Save\n  HTTP_CODE=$(curl -s -o /dev/null -w \"%{http_code}\" \\\n    -X POST \\\n    -H \"Accept: application/json\" \\\n    -H \"Content-Type: application/json\" \\\n    -H \"X-Rundeck-Auth-Token: ${API_TOKEN}\" \\\n    -d \"${PAYLOAD}\" \\\n    \"${RUNDECK_URL}/api/58/config/save\")\nelse\n  echo \"Clearing maintenance banner...\"\n\n  # Use DELETE endpoint to remove configuration\n  PAYLOAD='{\"key\": \"rundeck.gui.login.welcome\", \"strata\": \"default\"}'\n\n  HTTP_CODE=$(curl -s -o /dev/null -w \"%{http_code}\" \\\n    -X DELETE \\\n    -H \"Accept: application/json\" \\\n    -H \"Content-Type: application/json\" \\\n    -H \"X-Rundeck-Auth-Token: ${API_TOKEN}\" \\\n    -d \"${PAYLOAD}\" \\\n    \"${RUNDECK_URL}/api/58/config/delete\")\nfi\n\nif [ \"${ACTION}\" = \"set\" ]; then\n  if [ \"${HTTP_CODE}\" != \"200\" ]; then\n    echo \"✗ Failed to update configuration (HTTP ${HTTP_CODE})\"\n    exit 1\n  fi\n  echo \"✓ Configuration updated (HTTP ${HTTP_CODE})\"\nelse\n  # DELETE returns 204 No Content on success\n  if [ \"${HTTP_CODE}\" = \"204\" ] || [ \"${HTTP_CODE}\" = \"200\" ]; then\n    echo \"✓ Configuration deleted (HTTP ${HTTP_CODE})\"\n  elif [ \"${HTTP_CODE}\" = \"404\" ]; then\n    echo \"⚠ Configuration not found (already cleared)\"\n  else\n    echo \"✗ Failed to delete configuration (HTTP ${HTTP_CODE})\"\n    exit 1\n  fi\nfi\n\n# Refresh configuration\necho \"Refreshing configuration...\"\nREFRESH_CODE=$(curl -s -o /dev/null -w \"%{http_code}\" \\\n  -X POST \\\n  -H \"Accept: application/json\" \\\n  -H \"X-Rundeck-Auth-Token: ${API_TOKEN}\" \\\n  \"${RUNDECK_URL}/api/58/config/refresh\")\n\nif [ \"${REFRESH_CODE}\" != \"200\" ]; then\n  echo \"⚠ Configuration saved but refresh failed (HTTP ${REFRESH_CODE})\"\n  echo \"Changes may require restart to take effect\"\nelse\n  echo \"✓ Configuration refreshed - changes are active\"\nfi",
+          "scriptInterpreter": "bash"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "sequential": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"nodea\">NodeA</td> <td class=\"step1\">step 1</td></tr>\n    <tr><td>2.</td><td class=\"nodeb\">NodeB</td> <td class=\"step1\">\"</td></tr>\n    <tr><td>3.</td><td class=\"nodea\">NodeA</td> <td class=\"step2\">step 2</td></tr>\n    <tr><td>4.</td><td class=\"nodeb\">NodeB</td> <td class=\"step2\">\"</td></tr>\n    <tr><td>5.</td><td class=\"nodea\">NodeA</td> <td>step 3</td></tr>\n    <tr><td>6.</td><td class=\"nodeb\">NodeB</td> <td>\"</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "sequential"
+    },
+    "tags": "config-api,login-banner,maintenance,management,pagerduty,runbook-automation,system-configuration",
+    "uuid": "62ebbaa5-e441-4813-a5cc-c146f3269405"
+  }
+]

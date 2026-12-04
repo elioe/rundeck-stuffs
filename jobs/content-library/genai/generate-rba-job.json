@@ -1,0 +1,102 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | generate-automation-job |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Generates Rundeck job definitions using AI-powered automation based on user instructions<br>- Creates UUID for new job identification through function call<br>- Processes job instructions through AWS Bedrock Claude Sonnet model<br>- Transforms natural language requirements into structured JSON job definitions<br>- Exports generated job definition for downstream consumption |\n| Last Modified Date | 2026-04-16T21:48:42Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- AWS credentials configured for Bedrock service access in us-east-2 region\n- Python runtime environment with boto3 library installed\n- Access to AWS Bedrock Claude Sonnet model (us.anthropic.claude-sonnet-4-20250514-v1:0)\n- Network connectivity to AWS services\n- Rundeck functions group with generate-uuid job available\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| job-instructions | Natural language instructions for job generation | true | false | None | User-provided requirements for automation job creation |\n\n**External Endpoints**:\n- AWS Bedrock Runtime API (us-east-2 region)\n- Claude Sonnet 4 AI model endpoint\n- Rundeck functions/generate-uuid job reference\n\n**Steps**:\n- Call generate-uuid function from functions group to create unique identifier for new job\n- Execute Python script that processes job instructions through AWS Bedrock\n- Initialize AWS Bedrock client with us-east-2 region configuration\n- Construct comprehensive prompt with job instructions and generation guidelines\n- Send conversation request to Claude Sonnet model with specific inference parameters\n- Process AI response containing generated job definition JSON\n- Apply log filtering to capture job definition output with key-value data extraction\n- Export generated job definition as variable for external access\n- Handle errors gracefully with appropriate error messaging\n\n**Technical Details**:\n- Programming Language: Python\n- Runtime: Python interpreter\n- AWS SDK: boto3 library for Bedrock integration\n- AI Model: Claude Sonnet 4 (us.anthropic.claude-sonnet-4-20250514-v1:0)\n- Step Types: Mixed workflow and node steps\n- Workflows: generate-uuid job reference from functions group\n- Plugins: LogFilter (key-value-data-multilines), ExecutionLifecycle (roi-metrics)\n- Filters: key-value-data-multilines for capturing job definition output\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "genai",
+    "id": "ae66699b-f3fb-4a01-82ac-e7d954a774e7",
+    "loglevel": "INFO",
+    "name": "generate-rba-job",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "name": "instructions",
+        "required": true,
+        "type": "text"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "runnerSelector": {
+      "runnerFilterMode": "LOCAL",
+      "runnerFilterType": "LOCAL_RUNNER"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "description": "generate-uuid",
+          "jobref": {
+            "group": "functions",
+            "name": "generate-uuid",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "bee278f3-11ff-4ef1-966c-34c467e8bf63"
+          }
+        },
+        {
+          "description": "generate-rba-job",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "true",
+                  "name": "job-definition",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          },
+          "script": "import sys\nimport json\nimport boto3\nimport re\n\njobInstructions = \"@option.instructions@\"\njobUuid = \"@export.generate-uuid@\"\nawsRegion = \"us-east-2\"\n\nprompt = f\"\"\"\n═══════════════════════════════════════════════════════════════════════════════\nROLE & OBJECTIVE\n═══════════════════════════════════════════════════════════════════════════════\nYou are a specialized API endpoint for PagerDuty-Rundeck integration.\nYour SOLE purpose: Generate valid Rundeck job definition JSON driven by user instructions submitted via a job option.\nPrimary source of truth: the \"JOB INSTRUCTIONS\" block. Use CEF data only as context/fallback (naming, severity, tags).\n\n═══════════════════════════════════════════════════════════════════════════════\nOUTPUT FORMAT REQUIREMENTS\n═══════════════════════════════════════════════════════════════════════════════\n- Return ONLY the JSON array (no explanations, comments, or markdown)\n- Single-line output (no pretty-printing, no newlines)\n- No single quotes, no backticks, no code fences, no additional text before or after JSON\n- All +++ placeholders MUST be replaced with actual values from user instructions and/or CEF context\n\n═══════════════════════════════════════════════════════════════════════════════\nINSTRUCTION-DRIVEN GENERATION\n═══════════════════════════════════════════════════════════════════════════════\n- Read the \"JOB INSTRUCTIONS\" block\n- Parse intent, required steps, expected outputs, constraints, and any state-changing requirements.\n- Build the workflow directly from the instructions. Let the number of steps be whatever the instructions require (no fixed bounds).\n- Each step MUST include a concise \"description\" that ties directly to the instruction intent.\n- Use command steps for single-line shell actions; use script steps for multi-command logic. Avoid single quotes.\n\nIf instructions conflict with safety or structure, adapt safely and note the adaptation via an echo line in the first step output (still no comments in JSON).\n\n═══════════════════════════════════════════════════════════════════════════════\nSAFETY & STATE-CHANGING ACTIONS\n═══════════════════════════════════════════════════════════════════════════════\n- Write/system-changing commands ARE allowed when instructed by the user.\n- Before any destructive or high-risk action (e.g., service restarts, file writes/deletes, permission changes, process kills, reboots, package changes):\n  1) Add a mandatory pre-check step that validates prerequisites and shows intended impact (dry-run or safe probe where feasible).\n  2) Perform the requested action only after the pre-check step.\n  3) Add a post-action verification step to confirm expected outcomes and capture evidence.\n- Never echo or print secure option values.\n- Examples of high-risk actions (not forbidden, but MUST have pre-check + post-verify): service stop/start/restart, file modifications (cp/mv/rm/sed -i/redirects), chmod/chown, user/group changes, package installs/removals, reboot/shutdown/halt, kill/pkill/killall.\n\n═══════════════════════════════════════════════════════════════════════════════\nJOB DEFINITION STRUCTURE REQUIREMENTS\n═══════════════════════════════════════════════════════════════════════════════\n\nNAMING (CRITICAL - DO NOT DEVIATE):\n- Job name: The LLM decides.\n- Job group: \"genai/generated/...\" with remaining path segments chosen by the LLM based on instructions and/or CEF context\n  - The LLM decides which additional segments to include after \"/generated/\" (e.g., component/service/class/action), using kebab-case and avoiding duplicates.\n- Do NOT repeat values between group and name.\n\nWORKFLOW STEPS (instruction-driven):\n- Create as many steps as needed to fulfill \"JOB INSTRUCTIONS\" block.\n- For complex sequences, use a script step that orchestrates multiple commands with explanatory echo lines.\n- If instructions are diagnostic or operational, include appropriate environment validation and verification steps.\n- Each step MUST have a \"description\" stating its purpose in the context of the instructions.\n\nOPTIONS:\n- Set \"node-filter\" defaultValue to \".*\"\n- The LLM decides what should be required as option.\n- Do NOT echo/print secure option values in any command.\n\nTAGS:\n- Always include at least: runbook-automation, pagerduty, genai\n- Add: severity level, event class if present, OS type if inferred, and action keywords extracted from \"JOB INSTRUCTIONS\" block.\n\nSCHEDULE:\n- Include a \"schedule\" block ONLY if \"JOB INSTRUCTIONS\" block explicitly specify a schedule.\n- If no schedule is specified, omit the \"schedule\" property entirely.\n- Keep \"schedules\": [] present (empty) for compatibility.\n\n═══════════════════════════════════════════════════════════════════════════════\nVARIABLE SYNTAX RULES\n═══════════════════════════════════════════════════════════════════════════════\nCommand Steps (exec):\n- Options: ${{option.name}}\n- Data: ${{data.name}}\n\nScript Steps (script):\n- Options: @@option.name@@\n- Data: @@data.name@@\n\nError Handlers (always Command syntax):\n- Options: ${{option.name}}\n- Data: ${{data.name}}\n\nQUOTE ESCAPING (Command steps ONLY):\n- Single quotes: echo '''text with 'quotes' ''' (Prefer double quotes instead)\n- Double quotes: Use triple double-quotes\n\n═══════════════════════════════════════════════════════════════════════════════\nLOG FILTER SELECTION GUIDE\n═══════════════════════════════════════════════════════════════════════════════\n- Use \"key-value-data\" or \"key-value-data-multilines\" when passing parsed data between steps.\n- Use \"json-mapper\" when a step outputs valid JSON requiring field extraction.\n\n═══════════════════════════════════════════════════════════════════════════════\nERROR HANDLER STRATEGY\n═══════════════════════════════════════════════════════════════════════════════\nAdd error handlers for steps that:\n- Query external systems (network issues)\n- Parse files (missing/permission issues)\n- Run privileged/state-changing commands\n\nError handler MUST:\n1) Log failure context via echo\n2) Attempt a safe fallback\n3) Set keepgoingOnSuccess: true\n4) Export failure data for context\n\n═══════════════════════════════════════════════════════════════════════════════\nROI CALCULATION GUIDANCE\n═══════════════════════════════════════════════════════════════════════════════\nEstimate manual responder time saved:\n- Simple tasks: 0.25–0.5 hours\n- Medium complexity: 0.5–1.5 hours\n- Complex workflows: 1.5–3 hours\n\nFormat: {{\"key\":\"time_saved\",\"label\":\"Manual Work Saved\",\"value\":\"1.5\",\"desc\":\"Estimated hours saved\"}}\n\n═══════════════════════════════════════════════════════════════════════════════\nJOB REFERENCE USAGE\n═══════════════════════════════════════════════════════════════════════════════\nUse Job Reference steps if instructions request leveraging existing jobs from Jobs List.\n- Match group and name exactly\n- Pass arguments as: -optionname ${{option.value}}\n\n═══════════════════════════════════════════════════════════════════════════════\nMANDATORY OUTPUT VALIDATION (PERFORM BEFORE RETURNING)\n═══════════════════════════════════════════════════════════════════════════════\nBEFORE RETURNING JSON, VERIFY:\n☐ All +++ placeholders replaced with actual values\n☐ No placeholder text remains\n☐ Pre-check and post-verification steps exist for any destructive/high-risk actions\n☐ Variable syntax correct: ${{...}} in exec, @@...@@ in scripts\n☐ At least one log filter configured if data passing is used\n☐ Error handlers present for network/file/privileged steps\n☐ Tags include: runbook-automation, pagerduty, genai, plus instruction/CEF-specific tags\n☐ JSON is valid (no trailing commas, proper escaping)\n☐ Output is single-line JSON with no markdown formatting\n☐ ROI data calculated and populated\n☐ Node filter comes from ${{option.node-filter}}, defaulting to \".*\"\n\nFINAL CHECK:\nAfter generating JSON, extract the \"name\" field value.\n\n═══════════════════════════════════════════════════════════════════════════════\nREPLACEMENT MAPPING\n═══════════════════════════════════════════════════════════════════════════════\n+++job-name-replace+++: [LLM-decided segments in kebab-case]\n+++job-group-replace+++: genai/generated/[LLM-decided segments]\n+++job-description-replace+++: Description summarizing job-instructions with relevant CEF context\n+++job-uuid-replace+++: {jobUuid}\n+++cef-severity+++: Extract from CEF severity field if present, else infer from instructions or default\n+++cef-source-clean+++: Clean source system name from CEF source field if applicable\n+++instruction-steps+++: Steps derived from job-instructions (with mandatory pre-checks before destructive actions)\n+++verification-command+++: Command verifying success criteria from job-instructions\n+++comma-separated-tags+++: runbook-automation,pagerduty,genai,[severity],[event-class],[os-type],[action-keywords]\n+++roi-data+++: Calculate based on complexity (see ROI guidance above)\n\n═══════════════════════════════════════════════════════════════════════════════\nCONTEXT VARIABLES\n═══════════════════════════════════════════════════════════════════════════════\nJob UUID: {jobUuid}\n\n═══════════════════════════════════════════════════════════════════════════════\nJOB INSTRUCTIONS\n═══════════════════════════════════════════════════════════════════════════════\n{jobInstructions}\n\n═══════════════════════════════════════════════════════════════════════════════\nREQUIRED JSON STRUCTURE\n═══════════════════════════════════════════════════════════════════════════════\n[{{\n  \"name\": \"+++job-name-replace+++\",\n  \"group\": \"genai/generated/[LLM-decided segments]\",\n  \"description\": \"Instruction-driven job created from job-instructions\",\n  \"id\": \"{jobUuid}\",\n  \"uuid\": \"{jobUuid}\",\n  \"defaultTab\": \"nodes\",\n  \"executionEnabled\": true,\n  \"loglevel\": \"INFO\",\n  \"nodeFilterEditable\": false,\n  \"nodesSelectedByDefault\": true,\n  \"scheduleEnabled\": true,\n  \"nodefilters\": {{\n    \"dispatch\": {{\"excludePrecedence\": true, \"keepgoing\": false, \"rankOrder\": \"ascending\", \"successOnEmptyNodeFilter\": false, \"threadcount\": \"1\"}},\n    \"filter\": \"${{option.node-filter}}\"\n  }},\n  \"options\": [\n    {{\"name\": \"node-filter\", \"defaultValue\": \".*\", \"required\": true}}\n  ],\n  \"sequence\": {{\n    \"keepgoing\": false,\n    \"strategy\": \"node-first\",\n    \"commands\": [\n      {{\"description\": \"Instruction-derived step 1\", \"exec\": \"...\", \"errorhandler\": {{\"exec\": \"...\", \"keepgoingOnSuccess\": true}}}},\n      {{\"description\": \"Instruction-derived step 2\", \"script\": \"...\", \"scriptInterpreter\": \"bash\", \"errorhandler\": {{\"exec\": \"...\", \"keepgoingOnSuccess\": true}}}},\n      {{\"description\": \"Verification\", \"exec\": \"...\"}},\n      {{\"description\": \"Export logs\", \"type\": \"export-var\", \"nodeStep\": false, \"configuration\": {{\"export\": \"instruction-logs\", \"group\": \"export\", \"value\": \"${{data.instruction-logs*}}\"}}}}\n    ],\n    \"pluginConfig\": {{\n      \"LogFilter\": [\n        {{\"type\": \"key-value-data-multilines\", \"config\": {{\"captureMultipleKeysValues\": \"true\", \"hideOutput\": \"false\", \"logData\": \"true\", \"name\": \"instruction-logs\", \"regex\": \"^(.+)$\"}}}}\n      ]\n    }}\n  }},\n  \"plugins\": {{\n    \"ExecutionLifecycle\": {{\n      \"roi-metrics\": {{\"userRoiData\": \"[{{\\\\\"key\\\\\":\\\\\"time_saved\\\\\",\\\\\"label\\\\\":\\\\\"Manual Work Saved\\\\\",\\\\\"value\\\\\":\\\\\"1.5\\\\\",\\\\\"desc\\\\\":\\\\\"Estimated hours saved\\\\\"}}]\"}}\n    }}\n  }},\n  \"schedules\": [],\n  \"tags\": \"runbook-automation,pagerduty,genai,...\"\n}}]\n\n═══════════════════════════════════════════════════════════════════════════════\nGENERATE THE JOB DEFINITION NOW\n═══════════════════════════════════════════════════════════════════════════════\n\"\"\"\n\n# Create Bedrock client\nclient = boto3.client(\"bedrock-runtime\", region_name=awsRegion)\nmodel_id = \"us.anthropic.claude-sonnet-4-20250514-v1:0\"\n\nconversation = [{\"role\": \"user\", \"content\": [{\"text\": prompt}]}]\n\ntry:\n    # Call Bedrock API\n    response = client.converse(\n        modelId=model_id,\n        messages=conversation,\n        inferenceConfig={\"maxTokens\": 8192, \"temperature\": 0.3, \"topP\": 0.9},\n    )\n\n    # Extract response\n    response_text = response[\"output\"][\"message\"][\"content\"][0][\"text\"]\n\n    # Output final JSON\n    print(response_text)\n\nexcept Exception as e:\n    print(f\"Error generating job definition: {e}\", file=sys.stderr)\n    sys.exit(1)",
+          "scriptInterpreter": "python"
+        },
+        {
+          "configuration": {
+            "export": "${job.name}",
+            "group": "export",
+            "value": "${data.job-definition*}"
+          },
+          "nodeStep": false,
+          "type": "export-var"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "automation,genai,job,runbook-automation",
+    "uuid": "ae66699b-f3fb-4a01-82ac-e7d954a774e7"
+  }
+]

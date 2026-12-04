@@ -1,0 +1,53 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | run-github-script |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Executes GitHub-hosted scripts remotely through API integration<br>- Downloads and runs bash scripts from specified GitHub repository paths<br>- Provides secure authentication using OAuth tokens for GitHub API access<br>- Enables automated execution of repository-stored scripts with configurable failure handling<br>- Supports dynamic script retrieval from PagerDuty content library repository |\n| Last Modified Date | 2026-04-16T21:22:17Z |\n\n**Author**: admin\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- GitHub OAuth token configured in project keys store\n- Network connectivity to GitHub API (https://api.github.com)\n- Runner nodes with bash shell executable (/bin/bash)\n- Access permissions to PagerDuty/content-library GitHub repository\n- Appropriate node filter matching criteria\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|---------|---------|-------|\n| No user-configurable options | All parameters are hardcoded in job definition | N/A | N/A | N/A | Configuration managed through job definition |\n\n**External Endpoints**:\n- GitHub API (https://api.github.com)\n- PagerDuty/content-library GitHub repository\n- Script file: script.sh from scripts branch reference\n\n**Steps**:\n- Authenticate with GitHub API using OAuth token from project key store\n- Connect to PagerDuty/content-library repository via GitHub API\n- Retrieve script.sh file from scripts branch reference\n- Download script content to execution environment\n- Execute script using /bin/bash interpreter with failure handling enabled\n- Monitor script execution and capture output\n- Return execution results and status\n\n**Technical Details**:\n- **Runtime**: Bash shell (/bin/bash)\n- **Step Type**: Workflow step\n- **Plugin Used**: github-script-step\n- **Execution Lifecycle Plugin**: roi-metrics for user ROI data collection\n- **Authentication**: OAuth token-based GitHub API authentication\n- **Execution Strategy**: node-first with keepgoing disabled\n- **Thread Count**: Single-threaded execution (threadcount: 1)\n- **Node Filter**: Universal filter pattern (.*) with non-editable configuration\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "github",
+    "id": "3e9ec35a-312f-457e-9c04-876893dff487",
+    "loglevel": "INFO",
+    "name": "run-github-script",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "configuration": {
+            "githubAuthToken": "keys/project/${job.project}/github-token",
+            "githubAuthType": "OAuth token",
+            "githubScriptExecutable": "/bin/bash",
+            "githubScriptFail": "true",
+            "githubScriptFile": "script.sh?ref=scripts",
+            "githubScriptPath": "PagerDuty/content-library",
+            "githubUrl": "https://api.github.com"
+          },
+          "nodeStep": false,
+          "type": "github-script-step"
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "tags": "github",
+    "uuid": "3e9ec35a-312f-457e-9c04-876893dff487"
+  }
+]

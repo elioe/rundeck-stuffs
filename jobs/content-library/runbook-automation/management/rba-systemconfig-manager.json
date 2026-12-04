@@ -1,0 +1,104 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | rba-systemconfig-manager |\n| Can be executed | false |\n| Can be scheduled | true |\n| Description | - Manages system configuration properties for RBA infrastructure<br>- Provides upload functionality to add or update configuration properties from files<br>- Enables deletion of existing configuration properties based on file specifications<br>- Automatically refreshes system configuration after modifications to ensure changes take effect<br>- Supports both file upload and filesystem path methods for configuration input |\n| Last Modified Date | 2026-04-16T21:33:47Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid Rundeck authentication token stored in project keys\n- Access to RBA API endpoints  \n- Python runtime environment with requests library\n- Configuration file in key=value format\n- Appropriate permissions to modify system configuration\n- Network connectivity to RBA server\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| rd-token | RBA token | true | true | N/A | Stored in keys/project/${job.project}/rd-token |\n| mode | Usage mode | true | false | upload | Available options: upload, delete |\n| config-file-path | File path to read at filesystem level with configuration properties | false | false | N/A | Alternative to file upload option |\n| config-file | File to submit with configuration properties | false | false | N/A | File upload type, takes precedence over other methods |\n| config-view | Existing configuration set in System Configuration | false | false | N/A | Visibility only, values from rba-data-option-config.json |\n\n**External Endpoints**:\n- RBA API server (via @job.serverUrl@/api/@export.get-rba-api-version@)\n- Configuration save endpoint: /config/save\n- Configuration delete endpoint: /config/delete  \n- Configuration refresh endpoint: /config/refresh\n\n**Steps**:\n- Execute get-rba-api-version job reference to retrieve API version information\n- Determine configuration source (uploaded file or filesystem path)\n- Validate configuration file existence and accessibility\n- Parse configuration file line by line, skipping comments and empty lines\n- For upload mode:\n  - Extract key-value pairs from configuration entries\n  - Submit each property via POST request to config/save endpoint\n  - Process each configuration property individually with default strata\n- For delete mode:\n  - Extract property keys from configuration entries\n  - Submit deletion requests via DELETE to config/delete endpoint\n  - Remove each specified configuration property\n- Refresh system configuration to apply all changes\n- Handle HTTP response validation and error reporting throughout process\n\n**Technical Details**:\n- Programming Language: Python\n- HTTP Library: requests\n- File Processing: Native Python file handling\n- API Communication: RESTful HTTP requests (POST, DELETE)\n- Configuration Format: Key-value pairs with equals delimiter\n- Step Types: Workflow steps including job reference and script steps\n- Workflows: get-rba-api-version job reference\n- Plugins: ExecutionLifecycle with roi-metrics plugin\n- Workflow Strategy: Ruleset-based execution with conditional logic based on mode option\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": false,
+    "group": "runbook-automation/management",
+    "id": "c0714eaf-d52e-4541-9821-c43a2f902f30",
+    "loglevel": "INFO",
+    "name": "rba-systemconfig-manager",
+    "nodeFilterEditable": false,
+    "options": [
+      {
+        "description": "RBA token",
+        "name": "rd-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/rd-token",
+        "valueExposed": true
+      },
+      {
+        "description": "Usage mode",
+        "enforced": true,
+        "name": "mode",
+        "required": true,
+        "value": "upload",
+        "values": [
+          "upload",
+          "delete"
+        ],
+        "valuesListDelimiter": ","
+      },
+      {
+        "description": "File path to read at filesystem level with configuration properties",
+        "name": "config-file-path"
+      },
+      {
+        "description": "File to submit with configuration properties. It will have precedence on other upload methods",
+        "name": "config-file",
+        "type": "file"
+      },
+      {
+        "description": "(Visibility only) Existing configuration set in System Configuration",
+        "enforced": true,
+        "name": "config-view",
+        "valuesUrl": "file:${globals.workdir}/rba-data-option-config.json"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "jobref": {
+            "group": "functions",
+            "name": "get-rba-api-version",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "9d4d709e-6b98-405c-b94f-98753249779f"
+          }
+        },
+        {
+          "autoSecureInput": "false",
+          "description": "upload",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "passSecureInput": "false",
+          "script": "import os\nimport sys\nimport requests\n\n# Constants\nrdUrl = \"@job.serverUrl@/api/@export.get-rba-api-version@\"\nrdToken = \"@option.rd-token@\"\nfileProps = \"@file.config-file@\"\nfilePathProps = \"@option.config-file-path@\"\n\n# DEFINE CONFIG SOURCE\nif os.path.isfile(fileProps):\n    fileConfigs = fileProps\nelif os.path.isfile(filePathProps):\n    fileConfigs = filePathProps\nelse:\n    print(\"Configuration file not provided/found\")\n    sys.exit(1)\n\ndef uploadConfig(fileConfigs):\n    with open(fileConfigs, 'r') as f:\n        for line in f:\n            if line.startswith('#') or not line.strip():\n                continue  # Skip comments and empty lines\n            \n            propKey = line.split('=')[0].strip()\n            propValue = line.split('=')[1].strip() if '=' in line else ''\n            propJson = [{\"key\": propKey, \"value\": propValue, \"strata\": \"default\"}]\n            \n            print(f\"Configuring {propKey}\")\n            response = requests.post(\n                f\"{rdUrl}/config/save\",\n                headers={\n                    \"X-Rundeck-Auth-Token\": rdToken,\n                    \"Content-Type\": \"application/json\"\n                },\n                json=propJson\n            )\n            response.raise_for_status()  # Raise an error for bad responses\n\ndef refreshConfig():\n    print(\"Refreshing configuration\")\n    response = requests.post(\n        f\"{rdUrl}/config/refresh\",\n        headers={\n            \"X-Rundeck-Auth-Token\": rdToken\n        }\n    )\n    response.raise_for_status()  # Raise an error for bad responses\n\ndef main():\n    # Upload configuration\n    uploadConfig(fileConfigs)\n    \n    # Refresh configuration\n    refreshConfig()\n\nif __name__ == \"__main__\":\n    main()\n",
+          "scriptInterpreter": "python"
+        },
+        {
+          "autoSecureInput": "false",
+          "description": "delete",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "passSecureInput": "false",
+          "script": "import os\nimport sys\nimport requests\n\n# Constants\nrdUrl = \"@job.serverUrl@/api/@export.get-rba-api-version@\"\nrdToken = \"@option.rd-token@\"\nfileProps = \"@file.config-file@\"\nfilePathProps = \"@option.config-file-path@\"\n\n# DEFINE CONFIG SOURCE\nif os.path.isfile(fileProps):\n    fileConfigs = fileProps\nelif os.path.isfile(filePathProps):\n    fileConfigs = filePathProps\nelse:\n    print(\"Configuration file not provided/found\")\n    sys.exit(1)\n\ndef deleteConfig(fileConfigs):\n    with open(fileConfigs, 'r') as f:\n        for line in f:\n            if line.startswith('#') or not line.strip():\n                continue  # Skip comments and empty lines\n            \n            propKey = line.split('=')[0].strip()\n            propJson = {\"key\": propKey}\n            \n            print(f\"Un-Configuring {propKey}\")\n            response = requests.delete(\n                f\"{rdUrl}/config/delete\",\n                headers={\n                    \"X-Rundeck-Auth-Token\": rdToken,\n                    \"Content-Type\": \"application/json\"\n                },\n                json=propJson\n            )\n            response.raise_for_status()  # Raise an error for bad responses\n\ndef refreshConfig():\n    print(\"Refreshing configuration\")\n    response = requests.post(\n        f\"{rdUrl}/config/refresh\",\n        headers={\n            \"X-Rundeck-Auth-Token\": rdToken\n        }\n    )\n    response.raise_for_status()  # Raise an error for bad responses\n\ndef main():\n    # Delete configuration\n    deleteConfig(fileConfigs)\n    \n    # Refresh configuration\n    refreshConfig()\n\nif __name__ == \"__main__\":\n    main()\n",
+          "scriptInterpreter": "python"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "ruleset": {
+            "rules": "[upload] if:option.mode==upload\n[delete] if:option.mode==delete\n"
+          }
+        }
+      },
+      "strategy": "ruleset"
+    },
+    "tags": "configuration,management,runbook-automation,self-hosted-only,system",
+    "uuid": "c0714eaf-d52e-4541-9821-c43a2f902f30"
+  }
+]

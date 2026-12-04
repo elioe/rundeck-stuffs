@@ -1,0 +1,188 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | rba-monitor-scheduled |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Automated scheduled monitoring job that executes runbook automation monitoring tasks at regular intervals<br>- Performs continuous monitoring by calling the rba-monitor job multiple times with controlled delays<br>- Implements a systematic approach to monitoring with 600-second intervals between monitoring cycles<br>- Provides comprehensive monitoring coverage through repeated execution of monitoring workflows<br>- Supports project-specific monitoring with configurable API token authentication |\n| Last Modified Date | 2026-04-16T21:41:42Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid RBA API token stored in project keys\n- Access to the rba-monitor job (f1769062-edee-425d-809c-fce402316f21)\n- Proper permissions for runbook automation monitoring group\n- Project configuration file available at ${rundeck.basedir}/var/rba-data-option-project.json\n- Node with runner ID matching the filter pattern\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| rd-token | RBA API token | true | true | N/A | Stored in keys/project/${job.project}/rd-token |\n| project | Project to use. Current project by default | true | false | ${job.project} | Values loaded from rba-data-option-project.json |\n\n**External Endpoints**:\n- RBA (Runbook Automation) API endpoints accessed via rd-token\n- Project configuration data source for option values\n- File system access for configuration data at ${rundeck.basedir}/var/rba-data-option-project.json\n\n**Steps**:\n- Execute rba-monitor job (first iteration)\n- Wait for 600 seconds (10 minutes)\n- Execute rba-monitor job (second iteration)\n- Wait for 600 seconds (10 minutes)\n- Execute rba-monitor job (third iteration)\n- Wait for 600 seconds (10 minutes)\n- Execute rba-monitor job (fourth iteration)\n- Wait for 600 seconds (10 minutes)\n- Execute rba-monitor job (fifth iteration)\n- Wait for 600 seconds (10 minutes)\n- Execute rba-monitor job (final iteration)\n\n**Technical Details**:\n- **Step Types**: Combination of workflow steps only\n- **Workflow Steps**: Job reference steps calling rba-monitor job, sleep workflow steps for timing control\n- **Job References**: References rba-monitor job (UUID: f1769062-edee-425d-809c-fce402316f21)\n- **Plugins**: ExecutionLifecycle plugin with roi-metrics for performance tracking, sleep plugin for timing delays\n- **Scheduling**: Configured to run every hour at minute 0 using cron-like schedule\n- **Strategy**: Node-first execution strategy with maxPercentage orchestrator (1% at a time)\n- **Error Handling**: Keep going disabled for fail-fast behavior\n- **Node Filtering**: Targets nodes with runner ID pattern matching\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "runbook-automation/monitoring",
+    "id": "1171fc5c-544d-417c-bfe7-ed0cd3164e68",
+    "loglevel": "INFO",
+    "name": "rba-monitor-scheduled",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": "runner:runnerId: .*"
+    },
+    "nodesSelectedByDefault": true,
+    "options": [
+      {
+        "description": "RBA API token",
+        "name": "rd-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/rd-token",
+        "valueExposed": true
+      },
+      {
+        "description": "Project to use. Current project by default",
+        "name": "project",
+        "required": true,
+        "value": "${job.project}",
+        "valuesUrl": "file:${rundeck.basedir}/var/rba-data-option-project.json"
+      }
+    ],
+    "orchestrator": {
+      "configuration": {
+        "percent": "1"
+      },
+      "type": "maxPercentage"
+    },
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "schedule": {
+      "month": "*",
+      "time": {
+        "hour": "*",
+        "minute": "0",
+        "seconds": "0"
+      },
+      "weekday": {
+        "day": "*"
+      },
+      "year": "*"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "jobref": {
+            "group": "runbook-automation/monitoring",
+            "name": "rba-monitor",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "f1769062-edee-425d-809c-fce402316f21"
+          }
+        },
+        {
+          "configuration": {
+            "duration": "600"
+          },
+          "nodeStep": false,
+          "type": "sleep"
+        },
+        {
+          "jobref": {
+            "group": "runbook-automation/monitoring",
+            "name": "rba-monitor",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "f1769062-edee-425d-809c-fce402316f21"
+          }
+        },
+        {
+          "configuration": {
+            "duration": "600"
+          },
+          "nodeStep": false,
+          "type": "sleep"
+        },
+        {
+          "jobref": {
+            "group": "runbook-automation/monitoring",
+            "name": "rba-monitor",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "f1769062-edee-425d-809c-fce402316f21"
+          }
+        },
+        {
+          "configuration": {
+            "duration": "600"
+          },
+          "nodeStep": false,
+          "type": "sleep"
+        },
+        {
+          "jobref": {
+            "group": "runbook-automation/monitoring",
+            "name": "rba-monitor",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "f1769062-edee-425d-809c-fce402316f21"
+          }
+        },
+        {
+          "configuration": {
+            "duration": "600"
+          },
+          "nodeStep": false,
+          "type": "sleep"
+        },
+        {
+          "jobref": {
+            "group": "runbook-automation/monitoring",
+            "name": "rba-monitor",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "f1769062-edee-425d-809c-fce402316f21"
+          }
+        },
+        {
+          "configuration": {
+            "duration": "600"
+          },
+          "nodeStep": false,
+          "type": "sleep"
+        },
+        {
+          "jobref": {
+            "group": "runbook-automation/monitoring",
+            "name": "rba-monitor",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "f1769062-edee-425d-809c-fce402316f21"
+          }
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "tags": "logging,monitoring,notification,runbook-automation,scheduled,security,unix",
+    "uuid": "1171fc5c-544d-417c-bfe7-ed0cd3164e68"
+  }
+]

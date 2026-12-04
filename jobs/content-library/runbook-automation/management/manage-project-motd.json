@@ -1,0 +1,102 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | manage-project-motd |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Updates or clears project-level Message of the Day (MOTD) for maintenance announcements via Rundeck API<br>- MOTD displays on project list, home page, and navbar based on project.gui.motd.display configuration<br>- Validates project existence before making changes<br>- Supports both setting maintenance announcements and clearing existing MOTDs<br>- Generates formatted markdown content for maintenance windows with start/end times, reason, and impact details |\n| Last Modified Date | 2026-06-11T18:37:43Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Rundeck API access with admin or project-level permissions\n- Valid API token stored in Rundeck Key Storage\n- Target project must exist in Rundeck instance\n- Runner node with bash and curl capabilities\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| project-name | The Rundeck project where the MOTD will be created or removed | Yes | No | - | Project name as it appears in UI and API |\n| action | Action to perform on the project MOTD (set/clear) | Yes | No | set | Enforced values: set, clear |\n| maintenance-start-time | Scheduled start time for maintenance window | No | No | - | Required when action is 'set', use timezone-aware format |\n| maintenance-end-time | Scheduled end time for maintenance window | No | No | - | Required when action is 'set', use timezone-aware format |\n| maintenance-reason | Brief explanation of why maintenance is required | No | No | - | Displayed prominently in MOTD banner |\n| maintenance-impact | Description of affected services or capabilities | No | No | - | Helps users understand what to expect |\n| api-token | Authentication token for Rundeck API calls | No | Yes | - | Loaded from Key Storage: keys/rba/rba-token |\n\n**External Endpoints**:\n- Rundeck API (project validation, MOTD management)\n- Rundeck Key Storage (API token retrieval)\n\n**Steps**:\n- validate-project-and-manage-motd: Validates project exists and manages MOTD based on action parameter\n  - Validates target project existence via API call\n  - For 'set' action: generates markdown MOTD content with maintenance details\n  - For 'clear' action: removes existing MOTD via DELETE API call\n  - Handles HTTP response codes and error conditions\n  - Provides success/failure feedback with appropriate status symbols\n\n**Technical Details**:\n- Programming Language: Bash scripting\n- Runtime: Bash shell environment\n- Step Types: Script step\n- External Tools: curl for HTTP API calls\n- API Version: Rundeck API v58\n- Node Filters: .*\n- Error Handling: Set -euo pipefail for strict error handling\n- Temporary Files: Uses /tmp/motd_content.md for content staging\n\n**Disclaimer**:\nThis job definition was generated using automated documentation standards. Please review and test thoroughly before deploying to production environments. Ensure all prerequisites are met and proper permissions are configured.",
+    "executionEnabled": true,
+    "group": "runbook-automation/management",
+    "id": "0eae90e3-e482-423b-bef8-02f6329df7f9",
+    "loglevel": "INFO",
+    "name": "manage-project-motd",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "The Rundeck project where the MOTD will be created or removed. This is the project name as it appears in the UI and API.\nExample: 'production-ops', 'incident-response', 'dev-team'\nThe job will validate that this project exists before making changes.",
+        "label": "Project Name",
+        "name": "project-name",
+        "required": true
+      },
+      {
+        "description": "Action to perform on the project MOTD.\n- set: Create or update the MOTD with maintenance announcement details\n- clear: Remove the MOTD entirely from the project",
+        "enforced": true,
+        "label": "Action",
+        "name": "action",
+        "required": true,
+        "value": "set",
+        "values": [
+          "set",
+          "clear"
+        ],
+        "valuesListDelimiter": ","
+      },
+      {
+        "description": "Scheduled start time for the maintenance window. Use a clear, timezone-aware format.\nExample: '2026-04-25 02:00 UTC', 'April 25, 2026 at 2:00 AM UTC'\nOnly required when action is 'set'.",
+        "label": "Maintenance Start Time",
+        "name": "maintenance-start-time"
+      },
+      {
+        "description": "Scheduled end time for the maintenance window. Use a clear, timezone-aware format.\nExample: '2026-04-25 06:00 UTC', 'April 25, 2026 at 6:00 AM UTC'\nOnly required when action is 'set'.",
+        "label": "Maintenance End Time",
+        "name": "maintenance-end-time"
+      },
+      {
+        "description": "Brief explanation of why maintenance is required.\nExample: 'Database upgrade', 'Security patching', 'Infrastructure migration'\nThis will be displayed prominently in the MOTD banner.",
+        "label": "Maintenance Reason",
+        "name": "maintenance-reason"
+      },
+      {
+        "description": "Description of what services or capabilities will be affected during maintenance.\nExample: 'Job execution will be unavailable', 'Read-only mode - no job modifications', 'Intermittent API timeouts expected'\nBe specific so users know what to expect.",
+        "label": "Expected Impact",
+        "name": "maintenance-impact"
+      },
+      {
+        "description": "Authentication token for Rundeck API calls. Loaded automatically from Rundeck Key Storage. Must have admin or project-level permissions to modify MOTD.",
+        "label": "Rundeck API Token",
+        "name": "api-token",
+        "secure": true,
+        "storagePath": "keys/rba/rba-token",
+        "valueExposed": true
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "description": "validate-project-and-manage-motd",
+          "interpreterArgsQuoted": false,
+          "script": "#!/bin/bash\nset -euo pipefail\n\nPROJECT=\"@option.project-name@\"\nAPI_TOKEN=\"@option.api-token@\"\nRUNDECK_URL=\"@job.serverUrl@\"\nACTION=\"@option.action@\"\n\necho \"=== Project MOTD Management ===\"\necho \"Project: ${PROJECT}\"\necho \"Action: ${ACTION}\"\necho \"\"\n\n# Validate project exists\necho \"Validating project...\"\nHTTP_CODE=$(curl -s -o /dev/null -w \"%{http_code}\" \\\n  -H \"Accept: application/json\" \\\n  -H \"X-Rundeck-Auth-Token: ${API_TOKEN}\" \\\n  \"${RUNDECK_URL}/api/58/project/${PROJECT}\")\n\nif [ \"${HTTP_CODE}\" != \"200\" ]; then\n  echo \"✗ Project '${PROJECT}' not found (HTTP ${HTTP_CODE})\"\n  exit 1\nfi\n\necho \"✓ Project exists\"\necho \"\"\n\nif [ \"${ACTION}\" = \"set\" ]; then\n  START=\"@option.maintenance-start-time@\"\n  END=\"@option.maintenance-end-time@\"\n  REASON=\"@option.maintenance-reason@\"\n  IMPACT=\"@option.maintenance-impact@\"\n\n  # Generate MOTD content\n  echo \"## Scheduled Maintenance\" > /tmp/motd_content.md\n  echo \"\" >> /tmp/motd_content.md\n  echo \"When: ${START} to ${END}\" >> /tmp/motd_content.md\n  echo \"\" >> /tmp/motd_content.md\n  echo \"Reason: ${REASON}\" >> /tmp/motd_content.md\n  echo \"\" >> /tmp/motd_content.md\n  echo \"Expected Impact: ${IMPACT}\" >> /tmp/motd_content.md\n  echo \"\" >> /tmp/motd_content.md\n  echo \"---\" >> /tmp/motd_content.md\n  echo \"\" >> /tmp/motd_content.md\n  echo \"Please plan accordingly. Contact your Rundeck administrator if you have questions.\" >> /tmp/motd_content.md\n\n  echo \"Publishing MOTD...\"\n  echo \"\"\n  echo \"--- MOTD Content ---\"\n  cat /tmp/motd_content.md\n  echo \"--- End MOTD ---\"\n  echo \"\"\n\n  RESPONSE=$(curl -s -w \"\\nHTTP_CODE:%{http_code}\" \\\n    -X PUT \\\n    -H \"Content-Type: text/plain\" \\\n    -H \"X-Rundeck-Auth-Token: ${API_TOKEN}\" \\\n    --data-binary @/tmp/motd_content.md \\\n    \"${RUNDECK_URL}/api/58/project/${PROJECT}/motd.md\")\n\n  HTTP_CODE=$(echo \"${RESPONSE}\" | grep \"HTTP_CODE:\" | cut -d: -f2)\n  BODY=$(echo \"${RESPONSE}\" | sed '/HTTP_CODE:/d')\n\n  if [ \"${HTTP_CODE}\" != \"200\" ]; then\n    echo \"✗ Failed to publish MOTD (HTTP ${HTTP_CODE})\"\n    echo \"Response: ${BODY}\"\n    rm -f /tmp/motd_content.md\n    exit 1\n  fi\n\n  rm -f /tmp/motd_content.md\n\n  echo \"✓ MOTD published successfully\"\n\nelse\n  echo \"Removing MOTD...\"\n  HTTP_CODE=$(curl -s -o /dev/null -w \"%{http_code}\" \\\n    -X DELETE \\\n    -H \"X-Rundeck-Auth-Token: ${API_TOKEN}\" \\\n    \"${RUNDECK_URL}/api/58/project/${PROJECT}/motd.md\")\n\n  if [ \"${HTTP_CODE}\" = \"204\" ] || [ \"${HTTP_CODE}\" = \"200\" ]; then\n    echo \"✓ MOTD removed successfully\"\n  elif [ \"${HTTP_CODE}\" = \"404\" ]; then\n    echo \"⚠ No MOTD found (already cleared)\"\n  else\n    echo \"✗ Failed to remove MOTD (HTTP ${HTTP_CODE})\"\n    exit 1\n  fi\nfi\n\necho \"\"\necho \"Operation completed successfully\"",
+          "scriptInterpreter": "bash"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "sequential": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"nodea\">NodeA</td> <td class=\"step1\">step 1</td></tr>\n    <tr><td>2.</td><td class=\"nodeb\">NodeB</td> <td class=\"step1\">\"</td></tr>\n    <tr><td>3.</td><td class=\"nodea\">NodeA</td> <td class=\"step2\">step 2</td></tr>\n    <tr><td>4.</td><td class=\"nodeb\">NodeB</td> <td class=\"step2\">\"</td></tr>\n    <tr><td>5.</td><td class=\"nodea\">NodeA</td> <td>step 3</td></tr>\n    <tr><td>6.</td><td class=\"nodeb\">NodeB</td> <td>\"</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "sequential"
+    },
+    "tags": "genai,maintenance,management,motd,operations,pagerduty,project-config,runbook-automation",
+    "uuid": "0eae90e3-e482-423b-bef8-02f6329df7f9"
+  }
+]

@@ -1,0 +1,101 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | check-runner-version-dockerhub |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Queries DockerHub API to retrieve the latest semantic version tag for the Rundeck Runner image<br>- Filters out non-semantic tags (latest, snapshot, dev builds) and returns the highest stable version<br>- Optionally compares with a currently deployed version to show if an upgrade is available<br>- Provides automated version checking to eliminate manual DockerHub navigation |\n| Last Modified Date | 2026-05-07T15:08:37Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Network connectivity to DockerHub API\n- jq utility installed on target nodes\n- curl utility available\n- bash shell environment\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| current-version | Currently deployed Runner version for comparison (X.Y.Z format) | No | No | - | Leave empty to only retrieve latest version |\n\n**External Endpoints**:\n- DockerHub API: https://hub.docker.com/v2/repositories/rundeckpro/runner/tags/\n- DockerHub Repository: https://hub.docker.com/r/rundeck/runner\n\n**Steps**:\n- fetch-and-parse-dockerhub-tags: Retrieves all tags from DockerHub API and filters for semantic versions\n- compare-with-current-version: Compares latest version with optionally provided current version\n\n**Technical Details**:\n- Programming Languages: bash scripting\n- Runtimes: bash shell\n- Step Types: Script steps with error handlers\n- Plugins: key-value-data log filter for data capture\n- Filters: Semantic version regex filtering (X.Y.Z format)\n- Data Processing: jq for JSON parsing, sort -V for version sorting\n\n**Disclaimer**:\nThis job is provided as-is for automation purposes. Always verify version compatibility and test upgrades in non-production environments before deploying to production systems.",
+    "executionEnabled": true,
+    "group": "runner/management/docker",
+    "id": "3bf7b353-896f-45d8-bcde-892ecbf22ac2",
+    "loglevel": "INFO",
+    "name": "check-runner-version-dockerhub",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "Optionally provide the currently deployed Runner version to compare against the latest available version.\nIf provided, the job will indicate whether an upgrade is available and show the version difference.\nFormat: X.Y.Z (e.g., 1.2.3)\nLeave empty to only retrieve the latest version without comparison.",
+        "label": "Current Runner Version (Optional)",
+        "name": "current-version",
+        "type": "text"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "description": "fetch-and-parse-dockerhub-tags",
+          "errorhandler": {
+            "interpreterArgsQuoted": false,
+            "keepgoingOnSuccess": true,
+            "script": "#!/bin/bash\necho \"error=dockerhub-fetch-failed\"\necho \"Failed to fetch or parse tags from DockerHub\"\necho \"Check network connectivity, jq installation, and API availability\"",
+            "scriptInterpreter": "bash"
+          },
+          "interpreterArgsQuoted": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "logData": "true",
+                  "regex": "^(latest_version)=(.+)$"
+                },
+                "type": "key-value-data"
+              }
+            ]
+          },
+          "script": "#!/bin/bash\nset -euo pipefail\n\necho \"=========================================\"\necho \"Querying DockerHub for Runner Tags\"\necho \"=========================================\"\n\nDOCKERHUB_URL=\"https://hub.docker.com/v2/repositories/rundeckpro/runner/tags/?page_size=100\"\n\necho \"Fetching tags from: ${DOCKERHUB_URL}\"\necho \"\"\n\nRESPONSE=$(curl -sSf \"${DOCKERHUB_URL}\")\n\nif [ -z \"${RESPONSE}\" ]; then\n  echo \"error=dockerhub-api-failed\"\n  echo \"ERROR: Empty response from DockerHub API\"\n  exit 1\nfi\n\necho \"Successfully retrieved $(echo \"${RESPONSE}\" | jq -r '.count') total tags\"\necho \"\"\necho \"Filtering for exact semantic version tags (X.Y.Z format only)...\"\necho \"\"\n\nVERSIONS=$(echo \"${RESPONSE}\" | jq -r '.results[].name' | grep -E '^[0-9]+\\.[0-9]+\\.[0-9]+$' | sort -V)\n\nif [ -z \"${VERSIONS}\" ]; then\n  echo \"error=no-semantic-versions\"\n  echo \"ERROR: No semantic version tags found in DockerHub response\"\n  exit 1\nfi\n\nLATEST_VERSION=$(echo \"${VERSIONS}\" | tail -1)\n\necho \"Found validated semantic versions (showing all):\"\necho \"${VERSIONS}\"\necho \"\"\necho \"=========================================\"\necho \"latest_version=${LATEST_VERSION}\"\necho \"=========================================\"",
+          "scriptInterpreter": "bash"
+        },
+        {
+          "description": "compare-with-current-version",
+          "errorhandler": {
+            "interpreterArgsQuoted": false,
+            "keepgoingOnSuccess": true,
+            "script": "#!/bin/bash\necho \"error=version-comparison-failed\"\necho \"Failed to compare versions\"\necho \"Latest version data may be unavailable\"",
+            "scriptInterpreter": "bash"
+          },
+          "interpreterArgsQuoted": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "logData": "true",
+                  "regex": "^(upgrade_available)=(.+)$"
+                },
+                "type": "key-value-data"
+              }
+            ]
+          },
+          "script": "#!/bin/bash\nset -euo pipefail\n\nLATEST_VERSION='@data.latest_version@'\nCURRENT_VERSION='@option.current-version@'\n\necho \"\"\necho \"=========================================\"\necho \"Version Comparison Results\"\necho \"=========================================\"\necho \"\"\necho \"Latest Available Version: ${LATEST_VERSION}\"\n\nif [ -z \"${CURRENT_VERSION}\" ]; then\n  echo \"Current Deployed Version: Not provided\"\n  echo \"\"\n  echo \"Status: Latest version retrieved successfully\"\n  echo \"upgrade_available=unknown\"\nelse\n  echo \"Current Deployed Version: ${CURRENT_VERSION}\"\n  echo \"\"\n\n  if ! echo \"${CURRENT_VERSION}\" | grep -qE '^[0-9]+\\.[0-9]+\\.[0-9]+$'; then\n    echo \"WARNING: Current version format is invalid (expected X.Y.Z)\"\n    echo \"upgrade_available=unknown\"\n    exit 0\n  fi\n\n  CURRENT_CLEAN=$(echo \"${CURRENT_VERSION}\" | sed 's/-[0-9]\\{8\\}.*$//')\n\n  COMPARE_RESULT=$(printf '%s\\n%s' \"${CURRENT_CLEAN}\" \"${LATEST_VERSION}\" | sort -V | tail -1)\n\n  if [ \"${COMPARE_RESULT}\" = \"${LATEST_VERSION}\" ] && [ \"${CURRENT_CLEAN}\" != \"${LATEST_VERSION}\" ]; then\n    echo \"Status: ⚠️  UPGRADE AVAILABLE\"\n    echo \"upgrade_available=true\"\n    echo \"\"\n    echo \"Action Required: Consider upgrading from ${CURRENT_CLEAN} to ${LATEST_VERSION}\"\n  elif [ \"${CURRENT_CLEAN}\" = \"${LATEST_VERSION}\" ]; then\n    echo \"Status: ✓ UP TO DATE\"\n    echo \"upgrade_available=false\"\n    echo \"\"\n    echo \"Your Runner is on the latest version\"\n  else\n    echo \"Status: ℹ️  NEWER THAN LATEST\"\n    echo \"upgrade_available=false\"\n    echo \"\"\n    echo \"Your Runner version (${CURRENT_CLEAN}) is newer than the latest public release\"\n    echo \"This may indicate a pre-release or custom build\"\n  fi\nfi\n\necho \"\"\necho \"=========================================\"\necho \"DockerHub Repository: https://hub.docker.com/r/rundeck/runner\"\necho \"=========================================\"",
+          "scriptInterpreter": "bash"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "sequential": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"nodea\">NodeA</td> <td class=\"step1\">step 1</td></tr>\n    <tr><td>2.</td><td class=\"nodeb\">NodeB</td> <td class=\"step1\">\"</td></tr>\n    <tr><td>3.</td><td class=\"nodea\">NodeA</td> <td class=\"step2\">step 2</td></tr>\n    <tr><td>4.</td><td class=\"nodeb\">NodeB</td> <td class=\"step2\">\"</td></tr>\n    <tr><td>5.</td><td class=\"nodea\">NodeA</td> <td>step 3</td></tr>\n    <tr><td>6.</td><td class=\"nodeb\">NodeB</td> <td>\"</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "sequential"
+    },
+    "tags": "automation,docker,dockerhub,management,monitoring,runner,version-check",
+    "uuid": "3bf7b353-896f-45d8-bcde-892ecbf22ac2"
+  }
+]

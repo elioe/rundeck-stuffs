@@ -1,0 +1,136 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | create-space-page |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Creates a new page in a specified Confluence space<br>- Encodes user credentials for secure API authentication<br>- Sends HTTP POST request to Confluence REST API<br>- Supports page creation with custom title and content<br>- Allows optional parent folder specification for page organization |\n| Last Modified Date | 2026-04-16T20:48:42Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid Confluence API token generated from https://id.atlassian.com/manage-profile/security/api-tokens\n- Confluence user account with page creation permissions\n- Network access to the specified Confluence instance\n- Valid Confluence space ID and appropriate permissions to create pages in that space\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| confluence-token | Confluence API token from https://id.atlassian.com/manage-profile/security/api-tokens | true | true | - | Stored in keys/project/${job.project}/confluence-token |\n| confluence-url | Confluence URL | true | false | https://your-domain.atlassian.net | - |\n| confluence-user | Confluence user (Email for cloud) | true | false | - | - |\n| confluence-space | Confluence space ID | true | false | - | - |\n| confluence-space-folder | Confluence space folder ID | false | false | - | Optional parent folder for page organization |\n| confluence-page-title | Title of the page to be created | true | false | - | - |\n| confluence-page-content | Content of the page to be created | true | false | - | - |\n\n**External Endpoints**:\n- Confluence REST API v2 (${option.confluence-url}/wiki/api/v2/pages)\n- Base64 encoding function service\n\n**Steps**:\n- Execute base64 encoding job to securely encode user credentials\n- Prepare JSON payload with page details including space ID, parent folder, title, and content\n- Configure HTTP headers with Basic authentication and content type\n- Send POST request to Confluence API v2 pages endpoint\n- Process and display API response\n\n**Technical Details**:\n- **Step Types**: Combination of workflow steps and node steps\n- **Workflows Used**: encode-to-base64 (functions group)\n- **Plugins Used**: HttpWorkflowStepPlugin (edu.ohio.ais.rundeck.HttpWorkflowStepPlugin)\n- **Filters Used**: Node filter with regex pattern \".*\", json-mapper log filter\n- **Runtime**: Rundeck automation platform\n- **API Integration**: Confluence REST API v2\n- **Authentication Method**: Basic authentication with base64 encoded credentials\n- **Data Format**: JSON for request payload\n- **Execution Strategy**: node-first with single thread execution\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "atlassian/confluence",
+    "id": "dc8d0af6-e6b2-48d4-872d-67fa8576676c",
+    "loglevel": "INFO",
+    "name": "create-space-page",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "Confluence API token from https://id.atlassian.com/manage-profile/security/api-tokens",
+        "name": "confluence-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/confluence-token",
+        "valueExposed": true
+      },
+      {
+        "description": "Confluence URL",
+        "name": "confluence-url",
+        "required": true,
+        "value": "https://your-domain.atlassian.net"
+      },
+      {
+        "description": "Confluence user (Email for cloud)",
+        "name": "confluence-user",
+        "required": true
+      },
+      {
+        "description": "Confluence space ID",
+        "name": "confluence-space",
+        "required": true
+      },
+      {
+        "description": "Confluence space folder ID",
+        "name": "confluence-space-folder"
+      },
+      {
+        "description": "Title of the page to be created",
+        "name": "confluence-page-title",
+        "required": true
+      },
+      {
+        "description": "Content of the page to be created",
+        "name": "confluence-page-content",
+        "required": true
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {}
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "jobref": {
+            "args": "-data ${option.confluence-user}:${option.confluence-token}",
+            "group": "functions",
+            "name": "encode-to-base64",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "4e1e5cfe-ccd3-44a9-b60b-a04a5f45c0ad"
+          }
+        },
+        {
+          "configuration": {
+            "authentication": "None",
+            "body": "{\n  \"spaceId\": \"${option.confluence-space}\",\n  \"parentId\": \"${option.confluence-space-folder}\",\n  \"status\": \"current\",\n  \"title\": \"${option.confluence-page-title}\",\n  \"body\": {\n    \"representation\": \"storage\",\n    \"value\": \"${option.confluence-page-content}\"\n  },\n  \"subtype\": \"live\"\n}",
+            "headers": "Authorization: Basic ${export.encode-to-base64}\nContent-Type: application/json",
+            "method": "POST",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${option.confluence-url}/wiki/api/v2/pages",
+            "sslVerify": "true",
+            "timeout": "30000"
+          },
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".",
+                  "logData": "true",
+                  "prefix": "result"
+                },
+                "type": "json-mapper"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "export": "${job.name}",
+            "group": "export",
+            "value": "${data.id}"
+          },
+          "nodeStep": false,
+          "type": "export-var"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "atlassian,confluence,page,service,space",
+    "uuid": "dc8d0af6-e6b2-48d4-872d-67fa8576676c"
+  }
+]

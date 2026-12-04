@@ -1,0 +1,175 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | aws-create-ec2-from-snapshot |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Creates an AWS EC2 instance from an existing snapshot<br>- Configures instance with specified network settings and security groups<br>- Applies custom resource tags for tracking and management<br>- Integrates with PagerDuty for incident notification and updates<br>- Provides automated infrastructure provisioning capabilities |\n| Last Modified Date | 2026-04-21T15:14:57Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- AWS credentials with EC2 and EBS permissions\n- Valid snapshot ID in the specified AWS region\n- PagerDuty API token for incident notifications\n- Access to Rundeck key storage for secure credential management\n- EC2RHEL1 tagged runner environment\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| snapshot-id | EC2 Snapshot ID to create resource from | Yes | No | - | Must be valid snapshot ID format |\n| region | AWS Region | Yes | No | - | Uses aws-regions-job-options plugin |\n| access-key-id | AWS access key | Yes | Yes | keys/project/${job.project}/aws-access-key | Stored in Rundeck key storage |\n| secret-key-path | AWS secret key | Yes | Yes | keys/project/${job.project}/aws-secret-key | Stored in Rundeck key storage |\n| subnet-id | Subnet ID where the instance will be launched | Yes | No | - | Must exist in specified region |\n| security-group-id | Security Group ID for the instance | Yes | No | - | Must exist in specified VPC |\n| image-id | AMI Image ID to use | Yes | No | - | Must be available in specified region |\n| instance-type | Instance Type (e.g., t3.micro, t3.small, m5.large) | Yes | No | t3.micro | Default instance type |\n| instance-name | Instance Name tag | Yes | No | - | Used for resource identification |\n| key-pair | Key Pair name for SSH access | No | No | - | Optional for SSH connectivity |\n| resource-tags | Additional resource tags (JSON format) | Yes | No | {\"CreatedBy\":\"automation-demos\",\"Source\":\"Snapshot\"} | Must be valid JSON format |\n| pd-token | PagerDuty API Token | Yes | Yes | keys/project/${job.project}/pd-token | Stored in Rundeck key storage |\n| pd-incident-id | PagerDuty Incident ID | No | No | - | Optional for incident updates |\n| pd-note | Note to add to PagerDuty incident | Yes | No | AWS EC2 instance created from snapshot successfully via automation-demos | Notification message |\n\n**External Endpoints**:\n- AWS EC2 API for instance creation and management\n- AWS EBS API for snapshot operations\n- PagerDuty API for incident notifications and note creation\n- Rundeck Key Storage for secure credential retrieval\n\n**Steps**:\n- Create EC2 Resource using AWS API with specified configuration including snapshot, instance type, and network settings\n- Apply security groups and subnet assignments to the new instance\n- Configure instance with provided key pair for SSH access if specified\n- Apply resource tags including custom metadata and creation tracking information\n- Send notification to PagerDuty incident with instance creation details and job execution context\n\n**Technical Details**:\n- **Step Types**: Workflow steps (non-node steps)\n- **Plugins Used**: \n  - aws-create-resource-step for EC2 instance provisioning\n  - pd-note-step for PagerDuty integration\n  - aws-regions-job-options for region selection\n  - roi-metrics for execution lifecycle tracking\n- **Workflow Strategy**: node-first execution strategy\n- **Runner Requirements**: EC2RHEL1 tagged runners with AND filter mode\n- **Security**: Utilizes Rundeck's secure option handling for sensitive credentials\n- **Integration Framework**: REST API based integrations with AWS and PagerDuty services\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "aws/ec2/management",
+    "id": "8a586b9d-3182-478d-be78-ca0bec2c7c19",
+    "loglevel": "INFO",
+    "name": "aws-create-ec2-from-snapshot",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "EC2 Snapshot ID to create resource from",
+        "name": "snapshot-id",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "AWS Region",
+        "name": "region",
+        "optionValuesPluginType": "aws-regions-job-options",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "AWS access key",
+        "name": "access-key-id",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/aws-access-key",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "description": "AWS secret key",
+        "name": "secret-key-path",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/aws-secret-key",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "description": "Subnet ID where the instance will be launched",
+        "name": "subnet-id",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "Security Group ID for the instance",
+        "name": "security-group-id",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "AMI Image ID to use",
+        "name": "image-id",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "Instance Type (e.g., t3.micro, t3.small, m5.large)",
+        "name": "instance-type",
+        "required": true,
+        "type": "text",
+        "value": "t3.micro"
+      },
+      {
+        "description": "Instance Name tag",
+        "name": "instance-name",
+        "required": true,
+        "type": "text"
+      },
+      {
+        "description": "Key Pair name for SSH access",
+        "name": "key-pair",
+        "type": "text"
+      },
+      {
+        "description": "Additional resource tags (JSON format)",
+        "name": "resource-tags",
+        "required": true,
+        "type": "text",
+        "value": "{\"CreatedBy\":\"automation-demos\",\"Source\":\"Snapshot\"}"
+      },
+      {
+        "description": "PagerDuty API Token",
+        "name": "pd-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/pd-token",
+        "type": "text",
+        "valueExposed": true
+      },
+      {
+        "description": "PagerDuty Incident ID",
+        "name": "pd-incident-id",
+        "type": "text"
+      },
+      {
+        "description": "Note to add to PagerDuty incident",
+        "name": "pd-note",
+        "required": true,
+        "type": "text",
+        "value": "AWS EC2 instance created from snapshot successfully via automation-demos"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "runnerSelector": {
+      "filter": "EC2RHEL1",
+      "runnerFilterMode": "TAGS",
+      "runnerFilterType": "TAG_FILTER_AND"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "configuration": {
+            "accessKeyId": "${option.access-key-id}",
+            "imageId": "${option.image-id}",
+            "instanceType": "${option.instance-type}",
+            "keyName": "${option.key-pair}",
+            "region": "${option.region}",
+            "secretKey": "keys/project/${job.project}/aws-secret-key",
+            "securityGroupId": "${option.security-group-id}",
+            "subnetId": "${option.subnet-id}"
+          },
+          "description": "Create EC2 Resource",
+          "nodeStep": false,
+          "type": "aws-create-resource-step"
+        },
+        {
+          "configuration": {
+            "api_token": "${option.pd-token}",
+            "email": "${job.user.email}",
+            "incident_id": "${option.pd-incident-id}",
+            "note": "${option.pd-note}"
+          },
+          "description": "Send note to PagerDuty",
+          "nodeStep": false,
+          "type": "pd-note-step"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "aws,ec2,pagerduty,resource,snapshot",
+    "uuid": "8a586b9d-3182-478d-be78-ca0bec2c7c19"
+  }
+]

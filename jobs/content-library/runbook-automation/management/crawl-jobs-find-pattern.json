@@ -1,0 +1,196 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | crawl-jobs-find-pattern |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Crawls all jobs across projects in the Rundeck cluster to identify jobs containing specific regex patterns<br>- Useful for identifying problematic syntax patterns after upgrades or conducting job definition audits<br>- Outputs results in multiple formats (list, CSV, JSON) grouped by project with match counts and context<br>- Provides configurable context lines around matches for better analysis<br>- Supports project filtering to limit scan scope for large clusters |\n| Last Modified Date | 2026-06-10T20:18:48Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Rundeck API token with read permissions on projects and jobs\n- Network connectivity to Rundeck API endpoints\n- Bash shell environment on target nodes\n- curl and jq utilities installed\n- Valid regex pattern knowledge for effective searching\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| api-token | Rundeck API token with permissions to read projects and jobs | Yes | Yes | - | Stored in keys/rba/rba-token |\n| search-pattern | Regex pattern to search for in job definitions | Yes | No | \\$\\{[^}]+\\}; | Case-sensitive extended regex syntax |\n| project-filter | Filter to specific projects (comma-separated list) | No | No | - | Leave empty to scan all projects |\n| context-lines | Number of lines to show before and after each match | Yes | No | 2 | Options: 0, 2, 5 |\n| output-format | Format for results output | Yes | No | list | Options: list, csv, json |\n\n**External Endpoints**:\n- Rundeck API endpoints (/api/43/system/info, /api/43/projects, /api/43/project/{name}, /api/14/job/{id})\n- Rundeck web interface for job URLs\n\n**Steps**:\n- validate-rundeck-api-connectivity: Tests API connection and retrieves system information\n- retrieve-project-list: Gets list of projects to scan based on filter criteria\n- scan-jobs-for-pattern-matches: Iterates through all jobs in selected projects searching for regex pattern\n- generate-summary-report: Creates final summary with statistics and recommendations\n\n**Technical Details**:\n- Programming Language: Bash scripting\n- Runtime: Bash shell with curl and jq dependencies\n- Step Types: Script steps with error handlers and log filters\n- Plugins: key-value-data-multilines log filter, roi-metrics execution lifecycle\n- Node Filters: .*-runner pattern\n- API Versions: Rundeck API v43 for most endpoints, v14 for job export\n\n**Disclaimer**:\nThis job is provided as-is for automation purposes. Users are responsible for ensuring proper API permissions, testing in non-production environments, and validating regex patterns before execution. Results should be reviewed carefully before making any job modifications.",
+    "executionEnabled": true,
+    "group": "runbook-automation/management",
+    "id": "98c93a9b-0295-4431-989c-740c0f391554",
+    "loglevel": "INFO",
+    "name": "crawl-jobs-find-pattern",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "Rundeck API token with permissions to read projects and jobs.\nThe token should have at least:\n- read permission on projects\n- read permission on jobs\n\nGenerate tokens at: User Profile > User API Tokens",
+        "label": "API Token",
+        "name": "api-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/rba/rba-token",
+        "valueExposed": true
+      },
+      {
+        "description": "Regex pattern to search for in job definitions. Common use cases:\n- Default: \\$\\{[^}]+\\}; (variable followed by semicolon without space - incompatible since RBA-SH 5.20.0)\n- Script interpreter issues: scriptInterpreter.*powershell -Command\n- Missing fields: fileExtension.*\\.ps1 (to find PowerShell steps)\n- API tokens: (token|password|secret).*=.*[A-Za-z0-9]{20,}\n\nThe pattern is case-sensitive and uses extended regex syntax.",
+        "label": "Pattern to Search",
+        "name": "search-pattern",
+        "required": true,
+        "value": "\\$\\{[^}]+\\};"
+      },
+      {
+        "description": "Filter to specific projects (comma-separated list), or leave empty to scan all projects.\nExamples:\n- Empty: scans all projects in cluster\n- production,staging: scans only these two projects\n- dev-*: NOT supported (exact match only)\n\nWhen scanning large clusters (100+ projects), filtering to specific projects significantly reduces execution time.",
+        "label": "Project Filter",
+        "name": "project-filter"
+      },
+      {
+        "description": "Number of lines to show before and after each match for context.\n- 0: show only matching line (fastest, minimal output)\n- 2: show 2 lines before and after (default, good balance)\n- 5: show 5 lines before and after (detailed context)\n\nHigher values produce more detailed output but slower execution on large clusters.",
+        "enforced": true,
+        "label": "Show Context Lines",
+        "name": "context-lines",
+        "required": true,
+        "value": "2",
+        "values": [
+          "0",
+          "2",
+          "5"
+        ],
+        "valuesListDelimiter": ","
+      },
+      {
+        "description": "Format for results output:\n- list: CLI-style list format (default, best for manual review)\n- csv: comma-separated values (best for importing to spreadsheet)\n- json: structured JSON output (best for programmatic processing)",
+        "enforced": true,
+        "label": "Output Format",
+        "name": "output-format",
+        "required": true,
+        "value": "list",
+        "values": [
+          "list",
+          "csv",
+          "json"
+        ],
+        "valuesListDelimiter": ","
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "description": "validate-rundeck-api-connectivity",
+          "errorhandler": {
+            "interpreterArgsQuoted": false,
+            "keepgoingOnSuccess": true,
+            "script": "#!/bin/bash\necho \"error=preflight-failed\"\necho \"Failed to validate Rundeck API connectivity\"\necho \"Ensure Rundeck URL and API token are correct\"\nexit 1",
+            "scriptInterpreter": "bash"
+          },
+          "interpreterArgsQuoted": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "false",
+                  "logData": "true",
+                  "name": "preflight",
+                  "regex": "^(.+?)\\s*=\\s*(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          },
+          "script": "#!/bin/bash\nset -euo pipefail\n\nRD_URL=\"@job.serverUrl@\"\nRD_TOKEN=\"@option.api-token@\"\n\n# Remove trailing slash if present\nRD_URL=\"${RD_URL%/}\"\n\nAPI_VERSION=$(curl -s -H \"X-Rundeck-Auth-Token: ${RD_TOKEN}\" \\\n  \"${RD_URL}/api/43/system/info\" | jq -r '.system.rundeck.apiversion' 2>/dev/null || echo \"\")\n\nif [ -z \"${API_VERSION}\" ]; then\n  echo \"error=api-connection-failed\"\n  echo \"Cannot connect to Rundeck API at ${RD_URL}\"\n  echo \"Check the Rundeck URL and API token\"\n  exit 1\nfi\n\necho \"api_version=${API_VERSION}\"\necho \"rundeck_url=${RD_URL}\"\necho \"connectivity=ok\"\necho \"Pre-flight checks passed - API version ${API_VERSION}\"",
+          "scriptInterpreter": "bash"
+        },
+        {
+          "description": "retrieve-project-list",
+          "errorhandler": {
+            "interpreterArgsQuoted": false,
+            "keepgoingOnSuccess": true,
+            "script": "#!/bin/bash\necho \"error=project-list-failed\"\necho \"Failed to retrieve project list from Rundeck API\"\nexit 1",
+            "scriptInterpreter": "bash"
+          },
+          "interpreterArgsQuoted": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "false",
+                  "logData": "true",
+                  "name": "projects",
+                  "regex": "^(.+?)\\s*=\\s*(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          },
+          "script": "#!/bin/bash\nset -euo pipefail\n\nRD_URL=\"@job.serverUrl@\"\nRD_TOKEN=\"@option.api-token@\"\nPROJECT_FILTER=\"@option.project-filter@\"\n\n# Remove trailing slash if present\nRD_URL=\"${RD_URL%/}\"\n\nif [ -z \"${PROJECT_FILTER}\" ]; then\n  echo \"Fetching all projects from cluster...\"\n  PROJECTS=$(curl -s -H \"X-Rundeck-Auth-Token: ${RD_TOKEN}\" \\\n    \"${RD_URL}/api/43/projects\" | jq -r '.[].name' | sort)\nelse\n  echo \"Applying project filter: ${PROJECT_FILTER}\"\n  IFS=',' read -ra FILTER_ARRAY <<< \"${PROJECT_FILTER}\"\n  PROJECTS=\"\"\n  for PROJ in \"${FILTER_ARRAY[@]}\"; do\n    PROJ_TRIMMED=$(echo \"${PROJ}\" | xargs)\n    RESPONSE=$(curl -s -w \"\\n%{http_code}\" -H \"X-Rundeck-Auth-Token: ${RD_TOKEN}\" \\\n      \"${RD_URL}/api/43/project/${PROJ_TRIMMED}\")\n    HTTP_CODE=$(echo \"${RESPONSE}\" | tail -n1)\n    if [ \"${HTTP_CODE}\" = \"200\" ]; then\n      PROJECTS=\"${PROJECTS}${PROJ_TRIMMED}\"$'\\n'\n    else\n      echo \"Warning: Project '${PROJ_TRIMMED}' not found or not accessible (HTTP ${HTTP_CODE})\"\n    fi\n  done\nfi\n\nPROJECT_COUNT=$(echo \"${PROJECTS}\" | grep -c '^' || echo \"0\")\n\nif [ \"${PROJECT_COUNT}\" -eq 0 ]; then\n  echo \"error=no-projects-found\"\n  echo \"No projects found matching filter criteria\"\n  exit 1\nfi\n\n# Convert to comma-separated for data passing\nPROJECTS_CSV=$(echo \"${PROJECTS}\" | tr '\\n' ',' | sed 's/,$//')\n\necho \"projects_list=${PROJECTS_CSV}\"\necho \"project_count=${PROJECT_COUNT}\"\necho \"Found ${PROJECT_COUNT} projects to scan\"",
+          "scriptInterpreter": "bash"
+        },
+        {
+          "description": "scan-jobs-for-pattern-matches",
+          "errorhandler": {
+            "interpreterArgsQuoted": false,
+            "keepgoingOnSuccess": true,
+            "script": "#!/bin/bash\necho \"error=scan-failed\"\necho \"Pattern scan failed during execution\"\necho \"Check that the regex pattern is valid and API token has proper permissions\"\nrm -f /tmp/pattern-scan-results-$$.txt\nexit 1",
+            "scriptInterpreter": "bash"
+          },
+          "interpreterArgsQuoted": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "false",
+                  "logData": "true",
+                  "name": "scan-results",
+                  "regex": "^(.+?)\\s*=\\s*(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          },
+          "script": "#!/bin/bash\nset -euo pipefail\n\nRD_URL=\"@job.serverUrl@\"\nRD_TOKEN=\"@option.api-token@\"\nPATTERN='@option.search-pattern@'\nCONTEXT_LINES=\"@option.context-lines@\"\nOUTPUT_FORMAT=\"@option.output-format@\"\nPROJECTS_CSV=\"@data.projects_list@\"\n\n# Remove trailing slash if present\nRD_URL=\"${RD_URL%/}\"\n\n# Convert comma-separated back to newline-separated\nPROJECTS_LIST=$(echo \"${PROJECTS_CSV}\" | tr ',' '\\n')\n\nTOTAL_JOBS=0\nTOTAL_MATCHES=0\nRESULTS_FILE=\"/tmp/pattern-scan-results-$$.txt\"\n\necho \"==========================================\"\necho \"Pattern Scan Summary\"\necho \"==========================================\"\necho \"Pattern: ${PATTERN}\"\necho \"Context lines: ${CONTEXT_LINES}\"\necho \"Output format: ${OUTPUT_FORMAT}\"\necho \"\"\n\n> \"${RESULTS_FILE}\"\n\nwhile IFS= read -r PROJECT; do\n  [ -z \"${PROJECT}\" ] && continue\n\n  echo \"Scanning project: ${PROJECT}\"\n\n  # Get list of jobs in project\n  JOBS_JSON=$(curl -s -H \"X-Rundeck-Auth-Token: ${RD_TOKEN}\" \\\n    -H \"Accept: application/json\" \\\n    \"${RD_URL}/api/43/project/${PROJECT}/jobs\" 2>/dev/null || echo \"[]\")\n\n  JOB_COUNT=$(echo \"${JOBS_JSON}\" | jq '. | length' 2>/dev/null || echo \"0\")\n  TOTAL_JOBS=$((TOTAL_JOBS + JOB_COUNT))\n\n  if [ \"${JOB_COUNT}\" -eq 0 ]; then\n    echo \"  No jobs found in project\"\n    continue\n  fi\n\n  echo \"  Found ${JOB_COUNT} jobs in project\"\n\n  # Process each job\n  for JOB_ID in $(echo \"${JOBS_JSON}\" | jq -r '.[].id'); do\n    JOB_NAME=$(echo \"${JOBS_JSON}\" | jq -r \".[] | select(.id==\\\"${JOB_ID}\\\") | .name\")\n    JOB_UUID=$(echo \"${JOBS_JSON}\" | jq -r \".[] | select(.id==\\\"${JOB_ID}\\\") | .uuid // .id\")\n\n    # Export job definition as YAML using the export endpoint\n    JOB_YAML=$(curl -s -H \"X-Rundeck-Auth-Token: ${RD_TOKEN}\" \\\n      \"${RD_URL}/api/14/job/${JOB_ID}?format=yaml\" 2>/dev/null || echo \"\")\n\n    if [ -z \"${JOB_YAML}\" ]; then\n      echo \"    Warning: Could not fetch job ${JOB_NAME} (${JOB_ID})\"\n      continue\n    fi\n\n    # Search for pattern in YAML\n    MATCHES=$(echo \"${JOB_YAML}\" | grep -nE \"${PATTERN}\" || true)\n\n    if [ -n \"${MATCHES}\" ]; then\n      MATCH_COUNT=$(echo \"${MATCHES}\" | wc -l | xargs)\n      TOTAL_MATCHES=$((TOTAL_MATCHES + MATCH_COUNT))\n\n      JOB_URL=\"${RD_URL}/project/${PROJECT}/job/show/${JOB_UUID}\"\n\n      echo \"PROJECT|${PROJECT}|JOB_NAME|${JOB_NAME}|JOB_ID|${JOB_ID}|JOB_UUID|${JOB_UUID}|MATCH_COUNT|${MATCH_COUNT}|JOB_URL|${JOB_URL}\" >> \"${RESULTS_FILE}\"\n\n      if [ \"${CONTEXT_LINES}\" != \"0\" ]; then\n        echo \"${JOB_YAML}\" | grep -nE -B\"${CONTEXT_LINES}\" -A\"${CONTEXT_LINES}\" \"${PATTERN}\" | while IFS= read -r CONTEXT_LINE; do\n          echo \"CONTEXT|${PROJECT}|${JOB_NAME}|${CONTEXT_LINE}\" >> \"${RESULTS_FILE}\"\n        done\n      fi\n    fi\n  done\n\ndone <<< \"${PROJECTS_LIST}\"\n\necho \"\"\necho \"==========================================\"\necho \"Scan Complete\"\necho \"==========================================\"\necho \"Total jobs scanned: ${TOTAL_JOBS}\"\necho \"Total matches found: ${TOTAL_MATCHES}\"\necho \"\"\n\nif [ \"${TOTAL_MATCHES}\" -eq 0 ]; then\n  echo \"No matches found for pattern: ${PATTERN}\"\n  echo \"total_jobs_scanned=${TOTAL_JOBS}\"\n  echo \"total_matches_found=0\"\n  rm -f \"${RESULTS_FILE}\"\n  exit 0\nfi\n\necho \"total_jobs_scanned=${TOTAL_JOBS}\"\necho \"total_matches_found=${TOTAL_MATCHES}\"\necho \"results_file=${RESULTS_FILE}\"\necho \"\"\necho \"==========================================\"\necho \"Results\"\necho \"==========================================\"\n\nif [ \"${OUTPUT_FORMAT}\" = \"json\" ]; then\n  echo \"[\"\n  FIRST=true\n  grep '^PROJECT|' \"${RESULTS_FILE}\" | while IFS='|' read -r _ PROJECT _ JOB_NAME _ JOB_ID _ JOB_UUID _ MATCH_COUNT _ JOB_URL; do\n    if [ \"${FIRST}\" = \"true\" ]; then\n      FIRST=false\n    else\n      echo \",\"\n    fi\n    echo \"  {\"\n    echo \"    \\\"project\\\": \\\"${PROJECT}\\\",\"\n    echo \"    \\\"job_name\\\": \\\"${JOB_NAME}\\\",\"\n    echo \"    \\\"job_id\\\": \\\"${JOB_ID}\\\",\"\n    echo \"    \\\"job_uuid\\\": \\\"${JOB_UUID}\\\",\"\n    echo \"    \\\"match_count\\\": ${MATCH_COUNT},\"\n    echo \"    \\\"job_url\\\": \\\"${JOB_URL}\\\"\"\n    echo -n \"  }\"\n  done\n  echo \"\"\n  echo \"]\"\nelif [ \"${OUTPUT_FORMAT}\" = \"csv\" ]; then\n  echo \"Project,Job Name,Job ID,Job UUID,Match Count,Job URL\"\n  grep '^PROJECT|' \"${RESULTS_FILE}\" | while IFS='|' read -r _ PROJECT _ JOB_NAME _ JOB_ID _ JOB_UUID _ MATCH_COUNT _ JOB_URL; do\n    echo \"\\\"${PROJECT}\\\",\\\"${JOB_NAME}\\\",\\\"${JOB_ID}\\\",\\\"${JOB_UUID}\\\",${MATCH_COUNT},\\\"${JOB_URL}\\\"\"\n  done\nelse\n  # CLI-style list format\n  CURRENT_PROJECT=\"\"\n  grep '^PROJECT|' \"${RESULTS_FILE}\" | while IFS='|' read -r _ PROJECT _ JOB_NAME _ JOB_ID _ JOB_UUID _ MATCH_COUNT _ JOB_URL; do\n    if [ \"${CURRENT_PROJECT}\" != \"${PROJECT}\" ]; then\n      [ -n \"${CURRENT_PROJECT}\" ] && echo \"\"\n      CURRENT_PROJECT=\"${PROJECT}\"\n      echo \"Project: ${PROJECT}\"\n      echo \"----------------------------------------\"\n    fi\n\n    echo \"\"\n    echo \"• Job: ${JOB_NAME}\"\n    echo \"  UUID: ${JOB_UUID}\"\n    echo \"  Matches: ${MATCH_COUNT}\"\n    echo \"  URL: ${JOB_URL}\"\n\n    if [ \"${CONTEXT_LINES}\" != \"0\" ]; then\n      echo \"  Context:\"\n      grep \"^CONTEXT|${PROJECT}|${JOB_NAME}|\" \"${RESULTS_FILE}\" | cut -d'|' -f4- | while IFS= read -r CONTEXT_LINE; do\n        echo \"    ${CONTEXT_LINE}\"\n      done\n    fi\n  done\nfi\n\nrm -f \"${RESULTS_FILE}\"",
+          "scriptInterpreter": "bash"
+        },
+        {
+          "description": "generate-summary-report",
+          "interpreterArgsQuoted": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "false",
+                  "logData": "true",
+                  "name": "summary",
+                  "regex": "^(.+?)\\s*=\\s*(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          },
+          "script": "#!/bin/bash\nset -euo pipefail\n\nTOTAL_JOBS=\"@data.total_jobs_scanned@\"\nTOTAL_MATCHES=\"@data.total_matches_found@\"\nPATTERN=\"@option.search-pattern@\"\nPROJECT_FILTER=\"@option.project-filter@\"\n\necho \"\"\necho \"==========================================\"\necho \"Final Summary Report\"\necho \"==========================================\"\necho \"Pattern searched: ${PATTERN}\"\necho \"Project filter: ${PROJECT_FILTER:-All projects}\"\necho \"Total jobs scanned: ${TOTAL_JOBS}\"\necho \"Total jobs with matches: ${TOTAL_MATCHES}\"\necho \"\"\n\nif [ \"${TOTAL_MATCHES}\" -gt 0 ]; then\n  echo \"Action required: Review the jobs listed above\"\n  echo \"Each job may require manual remediation depending on the pattern\"\n  echo \"\"\n  echo \"For the default pattern (\\$\\{variable\\};), the fix is:\"\n  echo \"  Change: \\${variable};\"\n  echo \"  To:     \\${variable} ;\"\n  echo \"  (add space before semicolon)\"\nelse\n  echo \"Result: No jobs found with matching pattern\"\n  echo \"Cluster is clean for this pattern\"\nfi\n\necho \"\"\necho \"Execution completed successfully\"\necho \"execution_status=success\"",
+          "scriptInterpreter": "bash"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "sequential": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"nodea\">NodeA</td> <td class=\"step1\">step 1</td></tr>\n    <tr><td>2.</td><td class=\"nodeb\">NodeB</td> <td class=\"step1\">\"</td></tr>\n    <tr><td>3.</td><td class=\"nodea\">NodeA</td> <td class=\"step2\">step 2</td></tr>\n    <tr><td>4.</td><td class=\"nodeb\">NodeB</td> <td class=\"step2\">\"</td></tr>\n    <tr><td>5.</td><td class=\"nodea\">NodeA</td> <td>step 3</td></tr>\n    <tr><td>6.</td><td class=\"nodeb\">NodeB</td> <td>\"</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "sequential"
+    },
+    "tags": "analysis,cluster-audit,genai,job-crawler,pattern-matching",
+    "uuid": "98c93a9b-0295-4431-989c-740c0f391554"
+  }
+]

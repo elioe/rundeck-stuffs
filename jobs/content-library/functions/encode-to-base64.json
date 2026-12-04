@@ -1,0 +1,72 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | encode-to-base64 |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Encodes input data to Base64 format using standard Unix utilities<br>- Processes user-provided text data and converts it to Base64 encoding<br>- Captures the encoded output using key-value data logging<br>- Exports the Base64 result as a variable for use in other automation jobs<br>- Provides a utility function for data encoding operations |\n| Last Modified Date | 2026-04-16T20:57:52Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Unix/Linux environment with base64 utility available\n- printf command available on target nodes\n- xargs and tr utilities installed\n- Node matching the filter pattern \".*\"\n- Appropriate permissions to execute shell commands\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| data | Input data to be encoded to Base64 format | true | false | N/A | Text data that will be converted to Base64 encoding |\n\n**External Endpoints**:\n- No external endpoints or APIs are accessed by this automation job\n\n**Steps**:\n- Execute shell command to encode input data using printf, base64, xargs, and tr utilities\n- Apply key-value data log filter to capture the Base64 encoded output\n- Export the encoded result as a variable named after the job for downstream use\n- Clean up whitespace and formatting from the Base64 output\n\n**Technical Details**:\n- **Programming Languages**: Shell scripting (Bash)\n- **Runtime Environment**: Unix/Linux command line\n- **Step Types**: \n  - Node steps: Shell command execution\n  - Workflow steps: Variable export operation (export-var)\n- **Plugins Used**: \n  - key-value-data (LogFilter plugin)\n  - export-var (workflow step plugin)\n  - roi-metrics (ExecutionLifecycle plugin)\n- **Filters Applied**: Log filtering for data capture and validation\n- **Command Utilities**: printf, base64, xargs, tr\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "functions",
+    "id": "4e1e5cfe-ccd3-44a9-b60b-a04a5f45c0ad",
+    "loglevel": "INFO",
+    "name": "encode-to-base64",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "name": "data",
+        "required": true
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "exec": "printf '\"${option.data}\"' | base64 | xargs | tr -d ''' '''",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "invalidKeyPattern": "\\s|\\$|\\{|\\}|\\\\",
+                  "logData": "true",
+                  "name": "data",
+                  "regex": "^(.+)$",
+                  "replaceFilteredResult": "false"
+                },
+                "type": "key-value-data"
+              }
+            ]
+          }
+        },
+        {
+          "configuration": {
+            "export": "${job.name}",
+            "group": "export",
+            "value": "${data.data*}"
+          },
+          "nodeStep": false,
+          "type": "export-var"
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "tags": "base64,encode,functions",
+    "uuid": "4e1e5cfe-ccd3-44a9-b60b-a04a5f45c0ad"
+  }
+]

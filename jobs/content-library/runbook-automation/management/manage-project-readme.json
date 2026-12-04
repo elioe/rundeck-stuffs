@@ -1,0 +1,108 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | manage-project-readme |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Manages project README announcements for maintenance windows<br>- Creates or updates maintenance notifications with scheduled times and impact details<br>- Validates project existence and prevents overwriting user documentation<br>- Supports clearing maintenance announcements to restore default state<br>- Provides comprehensive pre-checks and validation before making changes |\n| Last Modified Date | 2026-06-11T20:38:53Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid Rundeck API token with project configuration permissions\n- Target project must exist and be accessible\n- Network connectivity to Rundeck API endpoints\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| action | Action to perform on Project README (set/clear) | Yes | No | set | Dropdown selection |\n| project-name | Target project name for README updates | Yes | No | - | Must match exact project key |\n| maintenance-start | Scheduled start time for maintenance window | No | No | - | Required when action=set |\n| maintenance-end | Expected completion time for maintenance | No | No | - | Required when action=set |\n| maintenance-reason | Brief explanation of maintenance purpose | No | No | - | Required when action=set |\n| maintenance-impact | Description of service impact during maintenance | No | No | - | Required when action=set |\n| api-token | Authentication token for Rundeck API calls | No | Yes | - | Loaded from Key Storage |\n\n**External Endpoints**:\n- Rundeck API (project validation and README management)\n- Rundeck Key Storage (API token retrieval)\n\n**Steps**:\n- Validate input parameters and maintenance window details\n- Check project existence and API token permissions\n- Verify existing README content to prevent overwriting user documentation\n- Create or update maintenance announcement with formatted content\n- Clear maintenance notifications when requested\n\n**Technical Details**:\n- Programming Language: Bash scripting\n- Runtime: Shell interpreter\n- Step Types: Script steps with bash interpreter\n- API Integration: Rundeck REST API v58\n- Authentication: Token-based via X-Rundeck-Auth-Token header\n- Content Format: Markdown for README content\n\n**Disclaimer**:\nThis job modifies project README content. Use with caution in production environments. Always verify maintenance window details before execution.",
+    "executionEnabled": true,
+    "group": "runbook-automation/management",
+    "id": "1336b5c0-61d6-41cc-b7b1-f0a7170a4c7a",
+    "loglevel": "INFO",
+    "name": "manage-project-readme",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "Action to perform on Project README.\n- set: Create or update maintenance announcement for the project\n- clear: Remove maintenance announcement and restore to default state",
+        "enforced": true,
+        "label": "Action",
+        "name": "action",
+        "required": true,
+        "value": "set",
+        "values": [
+          "set",
+          "clear"
+        ],
+        "valuesListDelimiter": ","
+      },
+      {
+        "description": "Target project name for Project README updates. This should be the exact project key as it appears in Rundeck. The Project README announcement will only be visible to users accessing this specific project.",
+        "label": "Project Name",
+        "name": "project-name",
+        "required": true
+      },
+      {
+        "description": "Scheduled start time for the maintenance window (e.g., \"2026-04-23 02:00 UTC\", \"April 23rd 2:00 AM UTC\").\nRequired when action=set, ignored when action=clear.",
+        "label": "Maintenance Start Time",
+        "name": "maintenance-start"
+      },
+      {
+        "description": "Expected completion time for the maintenance window (e.g., \"2026-04-23 06:00 UTC\", \"April 23rd 6:00 AM UTC\").\nRequired when action=set, ignored when action=clear.",
+        "label": "Maintenance End Time",
+        "name": "maintenance-end"
+      },
+      {
+        "description": "Brief explanation of why maintenance is required (e.g., \"Database upgrade\", \"Security patching\", \"Infrastructure migration\").\nRequired when action=set, ignored when action=clear.",
+        "label": "Maintenance Reason",
+        "name": "maintenance-reason"
+      },
+      {
+        "description": "Description of service impact during maintenance (e.g., \"Read-only mode\", \"Service unavailable\", \"Job execution disabled\").\nRequired when action=set, ignored when action=clear.",
+        "label": "Expected Impact",
+        "name": "maintenance-impact"
+      },
+      {
+        "description": "Authentication token for Rundeck API calls. Loaded automatically from Rundeck Key Storage. This token requires project configuration permissions.",
+        "label": "Rundeck API Token",
+        "name": "api-token",
+        "secure": true,
+        "storagePath": "keys/rba/rba-token",
+        "valueExposed": true
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "description": "validate-input-parameters",
+          "interpreterArgsQuoted": false,
+          "script": "#!/bin/bash\nset -euo pipefail\n\nACTION=\"@option.action@\"\nPROJECT=\"@option.project-name@\"\nRUNDECK_URL=\"@job.serverUrl@\"\n\necho \"=== Project README Update - Pre-Check ===\"\necho \"\"\necho \"Action:        ${ACTION}\"\necho \"Project:       ${PROJECT}\"\necho \"Rundeck URL:   ${RUNDECK_URL}\"\necho \"\"\n\n# Validate action-specific requirements\nif [ \"${ACTION}\" = \"set\" ]; then\n  START=\"@option.maintenance-start@\"\n  END=\"@option.maintenance-end@\"\n  REASON=\"@option.maintenance-reason@\"\n  IMPACT=\"@option.maintenance-impact@\"\n\n  if [ -z \"${START}\" ] || [ -z \"${END}\" ] || [ -z \"${REASON}\" ] || [ -z \"${IMPACT}\" ]; then\n    echo \"ERROR: When action=set, all maintenance details are required:\"\n    echo \"  - maintenance-start:  ${START:-<MISSING>}\"\n    echo \"  - maintenance-end:    ${END:-<MISSING>}\"\n    echo \"  - maintenance-reason: ${REASON:-<MISSING>}\"\n    echo \"  - maintenance-impact: ${IMPACT:-<MISSING>}\"\n    exit 1\n  fi\n\n  echo \"Maintenance Window Details:\"\n  echo \"  Start:  ${START}\"\n  echo \"  End:    ${END}\"\n  echo \"  Reason: ${REASON}\"\n  echo \"  Impact: ${IMPACT}\"\n  echo \"\"\nfi\n\n# Validate project existence\necho \"Validating project '${PROJECT}' exists...\"\nPROJECT_CHECK=$(curl -s -k \"${RUNDECK_URL}/api/58/project/${PROJECT}\" \\\n  -H \"Accept: application/json\" \\\n  -H \"X-Rundeck-Auth-Token: @option.api-token@\" || echo '{\"error\":\"not found\"}')\n\nif echo \"${PROJECT_CHECK}\" | grep -q '\"error\"'; then\n  echo \"ERROR: Project '${PROJECT}' not found or API token lacks access\"\n  exit 1\nfi\n\necho \"✓ Project '${PROJECT}' exists and is accessible\"\necho \"\"\necho \"=== Pre-check Complete ===\"",
+          "scriptInterpreter": "bash"
+        },
+        {
+          "description": "update-project-readme",
+          "interpreterArgsQuoted": false,
+          "script": "#!/bin/bash\nset -euo pipefail\n\nACTION=\"@option.action@\"\nPROJECT=\"@option.project-name@\"\nRUNDECK_URL=\"@job.serverUrl@\"\n\necho \"=== Updating Project README ===\"\necho \"\"\necho \"Target project: ${PROJECT}\"\necho \"\"\n\n# Check if existing README exists\necho \"Checking for existing Project README...\"\nEXISTING_README=$(curl -s -k -X GET \"${RUNDECK_URL}/api/58/project/${PROJECT}/readme.md\" \\\n  -H \"Accept: text/plain\" \\\n  -H \"X-Rundeck-Auth-Token: @option.api-token@\" 2>/dev/null || echo \"\")\n\n# Check if README exists (not empty and not the \"does not exist\" error)\nif [ -n \"${EXISTING_README}\" ] && ! echo \"${EXISTING_README}\" | grep -q \"resource does not exist\"; then\n  # Extract first two lines to check if it's a maintenance notification\n  FIRST_LINE=$(echo \"${EXISTING_README}\" | head -n1 | tr -d '\\r')\n  SECOND_LINE=$(echo \"${EXISTING_README}\" | head -n2 | tail -n1 | tr -d '\\r')\n\n  # Check if it matches our maintenance notification format\n  if [ \"${FIRST_LINE}\" = \"# Scheduled Maintenance Window\" ] && [ \"${SECOND_LINE}\" = \"\" ]; then\n    THIRD_LINE=$(echo \"${EXISTING_README}\" | head -n3 | tail -n1 | tr -d '\\r')\n    if [ \"${THIRD_LINE}\" = \"## Maintenance Details\" ]; then\n      echo \"✓ Existing README is a maintenance notification (created by this job)\"\n\n      if [ \"${ACTION}\" = \"clear\" ]; then\n        echo \"✓ Clear action allowed - will remove maintenance notification\"\n      else\n        echo \"✓ Set action allowed - will update maintenance notification\"\n      fi\n      echo \"\"\n    else\n      if [ \"${ACTION}\" = \"set\" ]; then\n        echo \"⚠️  SKIPPING: Project '${PROJECT}' has user-configured README content\"\n        echo \"\"\n        echo \"Existing README detected. To avoid overwriting user documentation,\"\n        echo \"this job will not modify the Project README.\"\n        echo \"\"\n        echo \"Manual action required if you want to update this project's README.\"\n        exit 0\n      fi\n    fi\n  else\n    if [ \"${ACTION}\" = \"set\" ]; then\n      echo \"⚠️  SKIPPING: Project '${PROJECT}' has user-configured README content\"\n      echo \"\"\n      echo \"Existing README detected. To avoid overwriting user documentation,\"\n      echo \"this job will not modify the Project README.\"\n      echo \"\"\n      echo \"Manual action required if you want to update this project's README.\"\n      exit 0\n    else\n      echo \"⚠️  SKIPPING: Existing README is not a maintenance notification\"\n      echo \"\"\n      echo \"Clear action can only remove maintenance notifications created by this job.\"\n      echo \"The existing README appears to be user documentation.\"\n      echo \"\"\n      echo \"Manual action required if you want to clear this project's README.\"\n      exit 0\n    fi\n  fi\nelse\n  echo \"✓ No existing README found - safe to proceed\"\n  echo \"\"\nfi\n\nif [ \"${ACTION}\" = \"set\" ]; then\n  START=\"@option.maintenance-start@\"\n  END=\"@option.maintenance-end@\"\n  REASON=\"@option.maintenance-reason@\"\n  IMPACT=\"@option.maintenance-impact@\"\n\n  # Create Markdown-formatted Project README content\n  printf -v README_CONTENT \"# Scheduled Maintenance Window\\n\\n## Maintenance Details\\n\\n- Start Time: %s\\n- End Time: %s\\n- Reason: %s\\n- Expected Impact: %s\\n\\n---\\n\\nDuring this maintenance window, this project may experience service disruptions. Please plan your job executions accordingly.\\n\\nThank you for your patience.\" \"${START}\" \"${END}\" \"${REASON}\" \"${IMPACT}\"\n\n  echo \"Setting project maintenance announcement...\"\n  echo \"Content preview: Maintenance from ${START} to ${END}\"\n\nelse\n  echo \"Clearing project maintenance announcement...\"\n\n  # Delete the README instead of replacing with generic content\n  HTTP_CODE=$(curl -s -o /dev/null -w \"%{http_code}\" -k -X DELETE \"${RUNDECK_URL}/api/58/project/${PROJECT}/readme.md\" \\\n    -H \"Accept: application/json\" \\\n    -H \"X-Rundeck-Auth-Token: @option.api-token@\")\n\n  if [ \"${HTTP_CODE}\" = \"204\" ] || [ \"${HTTP_CODE}\" = \"200\" ]; then\n    echo \"✓ Project README deleted successfully\"\n  elif [ \"${HTTP_CODE}\" = \"404\" ]; then\n    echo \"⚠ No README found (already cleared)\"\n  else\n    echo \"ERROR: Failed to delete Project README\"\n    echo \"HTTP Status: ${HTTP_CODE}\"\n    exit 1\n  fi\n\n  echo \"\"\n  echo \"✅ Maintenance announcement has been removed from project '${PROJECT}' README\"\n  exit 0\nfi\n\n# Update Project README via API (for set action)\nHTTP_CODE=$(curl -s -o /dev/null -w \"%{http_code}\" -k -X PUT \"${RUNDECK_URL}/api/58/project/${PROJECT}/readme.md\" \\\n  -H \"Accept: application/json\" \\\n  -H \"Content-Type: text/plain\" \\\n  -H \"X-Rundeck-Auth-Token: @option.api-token@\" \\\n  --data-raw \"${README_CONTENT}\")\n\nif [ \"${HTTP_CODE}\" = \"200\" ] || [ \"${HTTP_CODE}\" = \"204\" ]; then\n  echo \"✓ Project README updated successfully\"\nelse\n  echo \"ERROR: Failed to update Project README\"\n  echo \"HTTP Status: ${HTTP_CODE}\"\n  exit 1\nfi\n\necho \"\"\necho \"✅ Maintenance announcement is now visible on project '${PROJECT}' README\"",
+          "scriptInterpreter": "bash"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "sequential": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"nodea\">NodeA</td> <td class=\"step1\">step 1</td></tr>\n    <tr><td>2.</td><td class=\"nodeb\">NodeB</td> <td class=\"step1\">\"</td></tr>\n    <tr><td>3.</td><td class=\"nodea\">NodeA</td> <td class=\"step2\">step 2</td></tr>\n    <tr><td>4.</td><td class=\"nodeb\">NodeB</td> <td class=\"step2\">\"</td></tr>\n    <tr><td>5.</td><td class=\"nodea\">NodeA</td> <td>step 3</td></tr>\n    <tr><td>6.</td><td class=\"nodeb\">NodeB</td> <td>\"</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "sequential"
+    },
+    "tags": "announcements,maintenance,management,operations,pagerduty,project-readme,runbook-automation",
+    "uuid": "1336b5c0-61d6-41cc-b7b1-f0a7170a4c7a"
+  }
+]

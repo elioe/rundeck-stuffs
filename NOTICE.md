@@ -33,6 +33,18 @@ These jobs were rebuilt from the databases of local Rundeck test instances and V
 - Two job references in the incident-response set pointed at a group that did not exist (`Tomcat`, `Platform_Repair_Tomcat`); they were fixed to `Platform_Repair/Tomcat`.
 - Trivial jobs (single `ls`/`env`/`echo` steps) and duplicates were not published.
 
+## Content library (`jobs/content-library/`)
+
+Jobs from a Runbook Automation content library that the owner built with former colleagues, published in their original JSON format and group layout with these changes:
+
+- The `user` field (job owner) and author lines in descriptions were removed.
+- Organization-specific values were replaced: Atlassian site → `your-domain.atlassian.net`, PagerDuty subdomain → `your-subdomain.pagerduty.com`, Confluence space and folder IDs → `CHANGE_ME_SPACE_ID` / `CHANGE_ME_FOLDER_ID`, email addresses → `*@example.com`, a Slack workflow-trigger URL → `https://hooks.slack.com/triggers/CHANGE_ME`, and Key Storage paths that contained user names → `keys/project/content-library/pd-token` and `keys/rba/rba-token`.
+- `functions/get-random-string` was not published: it is the same job as `functions/generate-random-string`, with the same UUID.
+- `runbook-automation/data/rba-data-option-local`, `rba-data-option-packages-local` and `use-case/email-oncalls-report-csv` shared a UUID with a sibling variant; they got new UUIDs so both variants can live in one project.
+- A trailing space was removed from the name of `runner/management/eks/delete-eks-runner-deployment`.
+
+Steps, scripts, options and the AI-generated descriptions are otherwise unchanged.
+
 ## rundeck-infra/ and scripts/
 
 Copied from [g3nsvrv/Rundeck-Scripts](https://github.com/g3nsvrv/Rundeck-Scripts/tree/1cd8ffd0c83295f91b172654476f7a76ee62501f) (`Docker/`, `Kubernetes/`, `Scripts/`) with these changes:

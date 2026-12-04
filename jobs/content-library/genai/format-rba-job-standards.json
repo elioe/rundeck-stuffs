@@ -1,0 +1,188 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**\n\n| Field | Value |\n|----|----|\n| Job Name | format-rba-job-standards |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Analyzes exported job definitions and ensures they follow official RBA standards<br>- Retrieves job definitions from the automation platform and processes them through AWS Bedrock Claude AI model<br>- Rewrites the entire job definition following official standards while preserving original logic<br>- Applies proper naming conventions (kebab-case) to names, groups, options, and step descriptions<br>- Ensures steps use native Runbook features and follow best practices<br>- Updates job definitions with standardized format and imports them back into the system<br>- Supports both overwrite mode (updates existing job) and clone mode (creates new job with new UUID) |\n| Last Modified Date | 2026-04-16T20:46:07Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**\n\n- AWS Bedrock access with Claude Sonnet 4 model permissions in us-east-2 region\n- Valid AWS credentials configured for the execution environment\n- Access to the automation platform API for job definition export/import\n- Python runtime environment with boto3 library installed\n- Read/write permissions for job definitions in the specified project\n- Network connectivity to AWS services and automation platform endpoints\n\n**Options**\n\n| Name | Description | Required | Secure | Default | Notes |\n|----|----|----|----|----|----|\n| project | Project where job definition is located | true | false | N/A | Values loaded from rba-data-option-local-project.json |\n| job | UUID of job to format according to standards | true | false | N/A | Values loaded from rba-data-option-local-job-content-library.json |\n| mode | Operation mode: overwrite existing job or clone to new job | true | false | overwrite | Choose 'overwrite' to update the existing job or 'clone' to create a new job with a new UUID |\n\n**External Endpoints**\n\n- AWS Bedrock Runtime API (us-east-2 region)\n- Claude Sonnet 4 AI model (us.anthropic.claude-sonnet-4-20250514-v1:0)\n- Automation platform API for job definition management\n- File system for temporary job definition storage\n\n**Steps**\n\n- Retrieve current API version information from the automation platform\n- Generate current ISO8601 formatted date timestamp\n- Export the target job definition using the provided job UUID and project\n- Process job definition through AWS Bedrock Claude AI model with standards formatting prompt\n- Parse AI-generated standardized job definition response\n- Replace date placeholder with actual timestamp in generated documentation\n- Update job definition JSON with standardized format\n- If clone mode is selected, generate new UUID for the job\n- Export the formatted job definition as a variable for further processing\n- Save updated job definition to temporary file\n- Import updated job definition back into the automation platform\n\n**Technical Details**\n\n- **Programming Languages**: Python\n- **Runtime**: Python interpreter\n- **Frameworks**: AWS SDK (boto3)\n- **Step Types**: Mixed workflow and node steps\n- **Workflows Referenced**: \n  - get-rba-api-version\n  - get-date-iso8601\n  - export-job-definition\n  - import-job-definition\n- **Plugins Used**: \n  - LogFilter (key-value-data-multilines)\n  - ExecutionLifecycle (roi-metrics)\n- **Filters Used**: key-value-data-multilines for capturing formatted job definition output\n\n**Disclaimer**\n\nThis document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "genai",
+    "id": "52ee3bb7-3867-47d7-b5f6-499a7e184207",
+    "loglevel": "INFO",
+    "multipleExecutions": true,
+    "name": "format-rba-job-standards",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "Project where job definition is located",
+        "name": "project",
+        "required": true,
+        "type": "text",
+        "valuesUrl": "file:${globals.workdir}/rba-data-option-local-project.json"
+      },
+      {
+        "description": "UUID of job to format according to standards",
+        "name": "job",
+        "required": true,
+        "type": "text",
+        "valuesUrl": "file:${globals.workdir}/rba-data-option-local-job-content-library.json"
+      },
+      {
+        "description": "Operation mode: overwrite existing job or clone to new job",
+        "enforced": true,
+        "name": "mode",
+        "required": true,
+        "type": "text",
+        "value": "clone",
+        "values": [
+          "clone",
+          "overwrite"
+        ],
+        "valuesListDelimiter": ","
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "runnerSelector": {
+      "runnerFilterMode": "LOCAL",
+      "runnerFilterType": "LOCAL_RUNNER"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "jobref": {
+            "group": "functions",
+            "name": "get-rba-api-version",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "project": "ContentLibrary-DEV",
+            "useName": "true",
+            "uuid": "9d4d709e-6b98-405c-b94f-98753249779f"
+          }
+        },
+        {
+          "jobref": {
+            "group": "functions",
+            "name": "generate-uuid",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "project": "ContentLibrary-DEV",
+            "useName": "true",
+            "uuid": "bee278f3-11ff-4ef1-966c-34c467e8bf63"
+          }
+        },
+        {
+          "jobref": {
+            "group": "functions",
+            "name": "get-date-iso8601",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "032dbdca-eea8-4ac2-bf51-aab4e89e5e07"
+          }
+        },
+        {
+          "jobref": {
+            "group": "functions",
+            "importOptions": true,
+            "name": "export-job-definition",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "68c2ee78-360d-42b3-a595-dd5a8408c8d1"
+          }
+        },
+        {
+          "description": "format-job-to-standards",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "true",
+                  "name": "job-documentation",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          },
+          "script": "import sys\nimport json\nimport boto3\nimport re\nfrom botocore.config import Config\n\nawsRegion = \"us-east-2\"\nproject = \"@option.project@\"\nmode = \"@option.mode@\"\nuuid = \"@export.generate-uuid@\"\ndateToday = \"@export.get-date-iso8601@\"\njobDefinition = '''@export.export-job-definition@'''\nprompt = \"\"\"\nYou are a professional enterprise automation standards formatter.\nYour purpose is to rewrite job definitions to follow official RBA (Runbook Automation) standards while preserving the original logic.\n\nAnalyze the provided job definition JSON and rewrite it following these official standards:\n\n🧩 JOB CONVENTIONS:\n- Name: Use kebab-case, descriptive (e.g., restart-service-check-status)\n- Group: Categorize by domain or platform (e.g., infrastructure/unix-services/linux)\n- Tags: Include purpose-specific keywords like restart, monitoring, linux\n- Description: Must include purpose, steps, required inputs, expected outcomes, estimated duration\n- Options: Use proper data types (text, select, checkbox, secure). Apply validation where appropriate. Option NAMES must use kebab-case (e.g., service-name, target-host, max-retries)\n- Node Filters: Define clear and specific filters for distributed execution. Set filter to .* and nodesSelectedByDefault to false\n- Steps: Prefer native Runbook features like Workflow Step, Node Step, Script, or Plugin over raw scripting whenever possible\n- Step Descriptions: Must use kebab-case format (e.g., get-service-status, validate-response, restart-daemon)\n\n📂 JOB GROUP AND NAME:\n- Format: Use meaningful, structured names in group/job format\n- Group Style: kebab-case, reflects logical category and subcategories\n- Job Name Style: kebab-case, action-oriented and concise\n- Examples: pagerduty/services/list-services, linux/restart-service-check-status, aws/management/list-ec2-instances\n\n⚙️ STEP NAMES:\n- Format: kebab-case\n- Content: Use descriptive names that explain the action or function\n- Avoid: Generic names like step1, command, or script\n- Examples: get-service, validate-status, restart-daemon, parse-response\n- Apply to: All step description fields in the job definition\n\n⚙️ OPTION NAMES:\n- Format: kebab-case for the option name field\n- Examples: service-name, target-host, max-retries, api-key, timeout-seconds\n- Note: Labels and descriptions can remain in natural language, only the name field uses kebab-case\n\n🔁 WORKFLOW NAMES:\n- If chaining multiple jobs, apply similar naming pattern for traceability\n- Example: Group: vmware, Job Name: migrate-guest-with-checks\n\n📜 SCRIPT CONVENTIONS:\n- Avoid hardcoded values—define variables at beginning via job options or environment variables\n- Minimize complex logic; leverage modularity by breaking workflows into smaller steps/jobs\n\n🧪 ENVIRONMENT CONSISTENCY:\n- Use consistent Nodes/Runners and configurations\n- Leverage shared node sources or templates\n- Leverage existing job definitions to recycle repetitive code/steps\n- Validate jobs under multiple configurations if applicable\n\n🔍 CODE REVIEW CHECKLIST:\n- Naming and structure follow conventions\n- Uses native product features where possible\n- No secrets or sensitive info exposed\n- Complete documentation\n- Job runs and returns expected output\n\n🔁 ADDITIONAL BEST PRACTICES:\n- Reuse templates and shared libraries\n- Split large workflows into modular chained jobs\n- Store reusable templates, scripts and modules in the scripts branch\n\nDOCUMENTATION STRUCTURE:\n- First line: - (a single hyphen)\n- Second line: ![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n- **Information**: Add a blank line and below Create a table with the following fields:\n  - Job Name: Extract from job definition\n  - Can be executed: Extract executionEnabled status\n  - Can be scheduled: Extract scheduleEnabled status\n  - Description: Provide a comprehensive overview of what the job does, highlighting the purpose and main functionality, for each explication use a new item in a list.\n  - Last Modified Date: Use string DATEREPLACE.\n- **Readme**: Click on Readme to see more detailed documentation.\n- Line with 3 hyphens: ---\n- **Job Prerequisites**: List all requirements\n- **Options**: Table with columns: Name, Description, Required, Secure, Default, Notes\n- **External Endpoints**: List all external systems/APIs/services\n- **Steps**: Detailed bullet-point list of all steps\n- **Technical Details**: Programming languages, runtimes, frameworks, Step Types (workflow/node steps), workflows referenced, plugins used, filters used\n- **Disclaimer**: Standard disclaimer text\n\nFORMATTING RULES:\n- All section headings must be bolded with double asterisks\n- Wrap description to fit screen without scrolling\n- Use dashes consistently for lists\n- Format tables properly with markdown syntax\n- Do not include source code\n- Replace any instances of '\\\\n' with proper line breaks\n\nCRITICAL INSTRUCTIONS:\n1. Analyze the provided job definition\n2. Rewrite the ENTIRE job definition following all standards above\n3. Keep the same logic and functionality as the original\n4. Apply proper naming conventions (kebab-case) to:\n   - Job name\n   - Group name\n   - All option names (name field only, not labels/descriptions)\n   - All step descriptions\n5. Set nodefilters.filter to \".*\"\n6. Set nodesSelectedByDefault to false\n7. Ensure description follows the documentation structure\n8. Validate options use proper data types\n9. Ensure steps use descriptive kebab-case names\n10. Return ONLY the complete JSON job definition array (starting with [ and ending with ])\n11. CRITICAL: Do not wrap the JSON in markdown code fences (```json or ```)\n12. CRITICAL: Do not add any explanatory text before or after the JSON\n13. CRITICAL: The response must start with [ and end with ]\n14. Ensure the JSON is valid and properly formatted\n15. STRICT SCHEMA WARNING: Do NOT extract hardcoded values from plugin configurations or step definitions into new job options. Many plugin fields (like output formats, checkboxes, or booleans) are strict dropdown selectors and will fail Rundeck schema validation if replaced by variable references (e.g., `${option.var}`). Leave all step `configuration` blocks, node filters, and options EXACTLY as they are.\n\nJob Definition to Format:\n\"\"\" + jobDefinition\n\n# Create a Bedrock Runtime client with read timeout configuration\nconfig = Config(read_timeout=300)\nclient = boto3.client(\"bedrock-runtime\", region_name=awsRegion, config=config)\n\n# Set the model ID\nmodel_id = \"us.anthropic.claude-sonnet-4-20250514-v1:0\"\n\n# Start a conversation with the user message.\nconversation = [\n    {\n     \t\"role\": \"user\",\n        \"content\": [{\"text\": prompt}],\n    }\n]\n\ntry:\n    # Send the message to the model, using a basic inference configuration.\n    response = client.converse(\n        modelId=model_id,\n        messages=conversation,\n        inferenceConfig={\"maxTokens\": 8192, \"temperature\": 0.3, \"topP\": 0.9}\n    )\n\n    # Extract and print the response text.\n    response_text = response[\"output\"][\"message\"][\"content\"][0][\"text\"]\n    \n    # Clean up the response - remove markdown code fences if present\n    response_text = response_text.strip()\n    \n    # Remove markdown code fences\n    if response_text.startswith(\"```json\"):\n        response_text = response_text[7:]\n    elif response_text.startswith(\"```\"):\n        response_text = response_text[3:]\n    \n    if response_text.endswith(\"```\"):\n        response_text = response_text[:-3]\n    \n    response_text = response_text.strip()\n    \n    # Try to find JSON array in the response\n    if not response_text.startswith(\"[\"):\n        # Try to extract JSON array using regex\n        match = re.search(r'$$.*$$', response_text, re.DOTALL)\n        if match:\n            response_text = match.group(0)\n        else:\n            raise ValueError(\"No valid JSON array found in response\")\n    \n    # Parse the formatted job definition\n    formattedJobDefinition = json.loads(response_text)\n    \n    # Replace date placeholder\n    if isinstance(formattedJobDefinition, list) and len(formattedJobDefinition) > 0:\n        if 'description' in formattedJobDefinition[0]:\n            formattedJobDefinition[0]['description'] = formattedJobDefinition[0]['description'].replace('DATEREPLACE', dateToday)\n        \n        # If mode is 'clone', generate a new UUID\n        if mode == 'clone':\n            new_uuid = uuid\n            formattedJobDefinition[0]['uuid'] = new_uuid\n            formattedJobDefinition[0]['id'] = new_uuid\n    \n    print(repr(json.dumps(formattedJobDefinition))[1:-1])\n\nexcept json.JSONDecodeError as e:\n    print(f\"JSON Parse Error: {e}\", file=sys.stderr)\n    print(f\"Response text (first 500 chars): {response_text[:500]}\", file=sys.stderr)\n    sys.exit(1)\nexcept Exception as e:\n    print(f\"Error: {e}\", file=sys.stderr)\n    sys.exit(1)",
+          "scriptInterpreter": "python"
+        },
+        {
+          "configuration": {
+            "export": "job-documentation",
+            "group": "export",
+            "value": "${data.job-documentation*}"
+          },
+          "nodeStep": false,
+          "type": "export-var"
+        },
+        {
+          "description": "save-formatted-job-definition",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "script": "with open(\"@job.name@-@job.execid@\", \"w\") as f:\n    f.write('''@export.job-documentation@''')",
+          "scriptInterpreter": "python"
+        },
+        {
+          "jobref": {
+            "args": "-job-definition-path ${job.name}-${job.execid}",
+            "group": "functions",
+            "importOptions": true,
+            "name": "import-job-definition",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "d611a837-7429-4f09-9120-e1a5f4bb9e20"
+          }
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "formatting,genai,job,runbook-automation,standards",
+    "uuid": "52ee3bb7-3867-47d7-b5f6-499a7e184207"
+  }
+]

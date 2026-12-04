@@ -1,0 +1,92 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | generate-random-string |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Generates cryptographically secure random strings using OpenSSL<br>- Supports multiple encoding formats (hexadecimal and base64)<br>- Provides configurable string lengths for different use cases<br>- Captures generated string output and exports it as a job variable<br>- Designed for security token generation, password creation, or unique identifier generation |\n| Last Modified Date | 2026-04-16T21:00:42Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- OpenSSL must be installed and available in the system PATH\n- Execution permissions on target nodes\n- Runner nodes must be properly configured and accessible\n- Network connectivity to target execution nodes\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| string-type | Encoding format for the random string | true | false | hex | Available values: hex, base64 |\n| string-length | Length of the generated random string | true | false | 8 | Available values: 8, 16, 32, 64 |\n\n**External Endpoints**:\n- OpenSSL command-line utility (local system command)\n\n**Steps**:\n- Execute OpenSSL command to generate random string with specified type and length\n- Apply log filter to capture the generated string output\n- Hide the raw output from logs for security purposes\n- Store captured string data in a multi-line key-value format\n- Export the generated string as a job variable for use in other automation jobs\n- Make the exported variable available under the job name for downstream processes\n\n**Technical Details**:\n- **Programming Language**: Shell/Bash commands\n- **Runtime**: System command execution via OpenSSL\n- **Step Types**: \n  - Node steps: Command execution step\n  - Workflow steps: Export variable step\n- **Plugins Used**: \n  - LogFilter plugin with key-value-data-multilines configuration\n  - ExecutionLifecycle plugin with roi-metrics\n- **Filters Applied**: key-value-data-multilines filter for output capture\n- **Node Strategy**: node-first execution strategy\n- **Node Filter**: .* pattern matching\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "functions",
+    "id": "e872071f-655b-47cd-9cee-af092bd1df5c",
+    "loglevel": "INFO",
+    "name": "generate-random-string",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "enforced": true,
+        "name": "string-type",
+        "required": true,
+        "value": "hex",
+        "values": [
+          "hex",
+          "base64"
+        ],
+        "valuesListDelimiter": ","
+      },
+      {
+        "enforced": true,
+        "name": "string-length",
+        "required": true,
+        "value": "8",
+        "values": [
+          "8",
+          "16",
+          "32",
+          "64"
+        ],
+        "valuesListDelimiter": ","
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "exec": "openssl rand -${option.string-type} ${option.string-length}",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "true",
+                  "name": "string",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          }
+        },
+        {
+          "configuration": {
+            "export": "${job.name}",
+            "group": "export",
+            "value": "${data.string*}"
+          },
+          "nodeStep": false,
+          "type": "export-var"
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "tags": "base64,functions,hex,random",
+    "uuid": "e872071f-655b-47cd-9cee-af092bd1df5c"
+  }
+]

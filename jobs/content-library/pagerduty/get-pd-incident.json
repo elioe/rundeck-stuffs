@@ -1,0 +1,72 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n| Field | Value |\n|-------|-------|\n| Job Name | get-pd-incident |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Retrieves incident details from PagerDuty using the PagerDuty API<br>- Fetches comprehensive incident information including trigger log entries<br>- Captures and logs incident data for analysis and reporting purposes<br>- Provides structured output for incident management workflows |\n| Last Modified Date | 2026-04-16T21:22:42Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid PagerDuty API token with appropriate permissions to read incidents\n- Access to PagerDuty incident management system\n- Secure storage configuration for API token in Rundeck key storage\n- Network connectivity to PagerDuty API endpoints\n\n**Options**:\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| pd-token | PagerDuty API authentication token | Yes | Yes | - | Stored in keys/project/${job.project}/pd-token |\n| pd-incident-id | Unique identifier of the PagerDuty incident to retrieve | Yes | No | - | Must be a valid PagerDuty incident ID |\n\n**External Endpoints**:\n- PagerDuty REST API for incident retrieval\n- PagerDuty incident management system\n\n**Steps**:\n- Authenticate with PagerDuty API using the provided API token\n- Query PagerDuty API for incident details using the specified incident ID\n- Include first trigger log entry in the incident data retrieval\n- Process and capture the incident information using key-value data filtering\n- Log the complete incident data for review and further processing\n- Output structured incident information for downstream consumption\n\n**Technical Details**:\n- **Step Types**: Workflow steps\n- **Plugins Used**: \n  - pagerduty-get-incident plugin for PagerDuty API integration\n- **Filters Used**:\n  - key-value-data-multilines log filter for data capture and processing\n- **Runtime**: Rundeck workflow execution engine\n- **Integration Framework**: PagerDuty REST API integration\n- **Data Processing**: Multi-line regex pattern matching for incident data extraction\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "pagerduty",
+    "id": "e937b9e4-5694-4a54-99f2-783aca434c09",
+    "loglevel": "INFO",
+    "name": "get-pd-incident",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "name": "pd-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/pd-token",
+        "valueExposed": true
+      },
+      {
+        "name": "pd-incident-id",
+        "required": true
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {}
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "configuration": {
+            "apiKey": "${option.pd-token}",
+            "includeFirstTriggerLogEntry": "true",
+            "pd-id": "${option.pd-incident-id}"
+          },
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "false",
+                  "hideOutput": "false",
+                  "logData": "true",
+                  "name": "incident",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          },
+          "type": "pagerduty-get-incident"
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "tags": "incident,pagerduty",
+    "uuid": "e937b9e4-5694-4a54-99f2-783aca434c09"
+  }
+]

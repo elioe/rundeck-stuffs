@@ -1,0 +1,113 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | import-job-definition |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Imports job definitions into Rundeck projects through API integration<br>- Supports both inline job definition JSON and file path-based imports<br>- Automatically updates existing jobs with duplicate option handling<br>- Validates job definition format and provides comprehensive error handling<br>- Integrates with RBA API versioning system for compatibility<br>- Performs cleanup operations for temporary files after processing |\n| Last Modified Date | 2026-04-16T21:16:42Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid Rundeck authentication token stored in project keys\n- Target project must exist and be accessible with proper permissions\n- Network connectivity to Rundeck API endpoints\n- Python runtime environment available on execution nodes\n- Proper job import permissions in the target project\n- RBA API version service must be available and accessible\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| rd-token | RBA token | Yes | Yes | N/A | Stored in keys/project/${job.project}/rd-token |\n| project | Project where job will be imported | Yes | No | N/A | Values loaded from rba-data-option-project.json |\n| job-definition | Inline data of job definition to import | No | No | N/A | Used for direct JSON input method |\n| job-definition-path | File path of job definition to import | No | No | N/A | Used for file-based input method |\n\n**External Endpoints**:\n- Rundeck API endpoint for job import operations\n- RBA API version service for compatibility checking\n- Project-specific job import API with duplicate handling capabilities\n- File system access for job definition file operations\n\n**Steps**:\n- Execute get-rba-api-version workflow to retrieve current API version\n- Process inline job definition if job-definition option is provided\n  - Parse JSON job definition from option input\n  - Send POST request to Rundeck API with job definition\n  - Validate import response and handle any errors\n  - Report success or failure status with detailed feedback\n- Process file-based job definition if job-definition-path option is provided\n  - Read job definition from specified file path with error handling\n  - Send POST request to Rundeck API with file content\n  - Validate import response and check for failed imports\n  - Report success status with import statistics\n- Clean up temporary job definition file if path-based method was used\n- Apply ruleset strategy to determine which steps execute based on provided options\n\n**Technical Details**:\n- **Programming Language**: Python\n- **Runtime**: Python interpreter\n- **Step Types**: Mixed workflow and node steps\n- **Workflows Used**: get-rba-api-version (UUID: 9d4d709e-6b98-405c-b94f-98753249779f)\n- **Plugins Used**: \n  - ExecutionLifecycle: roi-metrics for ROI data collection\n  - WorkflowStrategy: ruleset for conditional step execution\n- **Strategy**: Ruleset-based workflow execution with conditional logic\n- **HTTP Libraries**: requests library for API communication with SSL warning suppression\n- **Data Formats**: JSON for job definition processing and validation\n- **Error Handling**: Comprehensive exception handling with sys.exit for failure scenarios\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "functions",
+    "id": "d611a837-7429-4f09-9120-e1a5f4bb9e20",
+    "loglevel": "INFO",
+    "name": "import-job-definition",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "RBA token",
+        "name": "rd-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/rd-token",
+        "valueExposed": true
+      },
+      {
+        "description": "Project where job will be imported",
+        "name": "project",
+        "required": true,
+        "valuesUrl": "file:${rundeck.basedir}/var/rba-data-option-project.json"
+      },
+      {
+        "description": "Inline data of job definition to import",
+        "name": "job-definition"
+      },
+      {
+        "description": "File path of job definition to import",
+        "name": "job-definition-path"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "runnerSelector": {
+      "runnerFilterMode": "LOCAL",
+      "runnerFilterType": "LOCAL_RUNNER"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "jobref": {
+            "group": "functions",
+            "name": "get-rba-api-version",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "9d4d709e-6b98-405c-b94f-98753249779f"
+          }
+        },
+        {
+          "autoSecureInput": "false",
+          "description": "import-definition-inline",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "passSecureInput": "false",
+          "script": "import sys\nimport requests\nimport json\n\nrdUrl = \"@job.serverUrl@\" + \"/api/@export.get-rba-api-version@\"\nrdToken = \"@option.rd-token@\"\nproject = \"@option.project@\"\njobDefinition = '''@option.job-definition@'''\n\n# Suppress warning logs\nrequests.packages.urllib3.disable_warnings(requests.packages.urllib3.exceptions.InsecureRequestWarning)\n\ntry:\n    jobDefinition = json.loads(jobDefinition)\n\n    importResponse = requests.post(f\"{rdUrl}/project/{project}/jobs/import?dupeOption=update\", verify=False,\n        headers={\n            \"X-Rundeck-Auth-Token\": rdToken,\n            \"Content-Type\": \"application/json; charset=utf-8\"\n        }, \n        data=json.dumps(jobDefinition).encode('utf-8')\n    )\n    importResponse.raise_for_status()  # Raise an error for bad responses\n    importStatus = importResponse.json()\n    if len(importStatus['failed']) > 0:\n        print(f\"Job imported on project {project} with errors: {importResponse.text}\")\n        sys.exit(1)\n    else:\n        print(f\"Job imported on project {project}\")\n\nexcept Exception as e:\n    print(f\"Error during job import: {e}\")\n    sys.exit(1)",
+          "scriptInterpreter": "python"
+        },
+        {
+          "autoSecureInput": "false",
+          "description": "import-definition-path",
+          "errorhandler": {
+            "exec": "rm ${option.job-definition-path} || true"
+          },
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "passSecureInput": "false",
+          "script": "import sys\nimport requests\nimport json\nfrom typing import Dict, Any\n\n# Configuration\nRD_URL = \"@job.serverUrl@\" + \"/api/@export.get-rba-api-version@\"\nRD_TOKEN = \"@option.rd-token@\"\nPROJECT = \"@option.project@\"\nJOB_DEFINITION_PATH = \"@option.job-definition-path@\"\n\n# Suppress SSL warnings\nrequests.packages.urllib3.disable_warnings(\n    requests.packages.urllib3.exceptions.InsecureRequestWarning\n)\n\n\ndef read_job_definition(file_path: str) -> str:\n    \"\"\"Read job definition from file.\"\"\"\n    try:\n        with open(file_path, \"r\", encoding=\"utf-8\") as f:\n            return f.read()\n    except FileNotFoundError:\n        raise FileNotFoundError(f\"Job definition file not found: {file_path}\")\n    except IOError as e:\n        raise IOError(f\"Error reading job definition file: {e}\")\n\n\ndef import_job(url: str, token: str, project: str, job_definition: str) -> Dict[str, Any]:\n    \"\"\"Import job definition to Rundeck project.\"\"\"\n    endpoint = f\"{url}/project/{project}/jobs/import?dupeOption=update\"\n    headers = {\n        \"X-Rundeck-Auth-Token\": token,\n        \"Content-Type\": \"application/json\"\n    }\n    \n    response = requests.post(\n        endpoint,\n        verify=False,\n        headers=headers,\n        data=job_definition,\n        timeout=30\n    )\n    response.raise_for_status()\n    return response.json()\n\n\ndef validate_import_status(status: Dict[str, Any], project: str) -> None:\n    \"\"\"Validate import status and handle failures.\"\"\"\n    if len(status.get('failed', [])) > 0:\n        failed_jobs = status['failed']\n        error_details = json.dumps(failed_jobs, indent=2)\n        raise RuntimeError(\n            f\"Job import failed on project '{project}'.\\n\"\n            f\"Failed jobs: {error_details}\"\n        )\n    \n    succeeded = status.get('succeeded', [])\n    print(f\"✓ Job(s) successfully imported to project '{project}'\")\n    if succeeded:\n        print(f\"  Imported {len(succeeded)} job(s)\")\n\n\ndef main() -> None:\n    \"\"\"Main execution function.\"\"\"\n    try:\n        # Read job definition\n        job_definition = read_job_definition(JOB_DEFINITION_PATH)\n        \n        # Import job\n        import_status = import_job(RD_URL, RD_TOKEN, PROJECT, job_definition)\n        \n        # Validate results\n        validate_import_status(import_status, PROJECT)\n        \n    except FileNotFoundError as e:\n        print(f\"✗ File error: {e}\", file=sys.stderr)\n        sys.exit(1)\n    except requests.exceptions.RequestException as e:\n        print(f\"✗ API request failed: {e}\", file=sys.stderr)\n        sys.exit(1)\n    except RuntimeError as e:\n        print(f\"✗ Import error: {e}\", file=sys.stderr)\n        sys.exit(1)\n    except Exception as e:\n        print(f\"✗ Unexpected error: {e}\", file=sys.stderr)\n        sys.exit(1)\n\n\nif __name__ == \"__main__\":\n    main()\n\n# Created/Modified files during execution:\n# (No files created - this script imports jobs to Rundeck)",
+          "scriptInterpreter": "python"
+        },
+        {
+          "description": "clean-up-path",
+          "exec": "rm ${option.job-definition-path} || true"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "ruleset": {
+            "rules": "[import-definition-inline] if:option.job-definition=~.*\n[import-definition-path,clean-up-path] if:option.job-definition-path=~.*\n"
+          }
+        }
+      },
+      "strategy": "ruleset"
+    },
+    "tags": "data,functions,import,job,runbook-automation",
+    "uuid": "d611a837-7429-4f09-9120-e1a5f4bb9e20"
+  }
+]

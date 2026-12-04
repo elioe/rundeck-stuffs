@@ -1,0 +1,78 @@
+[
+  {
+    "defaultTab": "summary",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | download-acl-policies |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Downloads all ACL (Access Control List) policies from Rundeck server via REST API<br>- Creates a local ACL directory in user's home folder for organized storage<br>- Retrieves policy list using JSON format and downloads each policy in YAML format<br>- Provides summary of exported files for verification and audit purposes |\n| Last Modified Date | 2026-05-13T02:36:42Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid Rundeck API token with system ACL read permissions\n- Network connectivity to Rundeck server\n- curl and jq utilities installed on execution node\n- Write permissions to user home directory\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|---------|\n| rba-token | Rundeck API authentication token | true | true | | keys/project/${job.project}/rba-token |\n\n**External Endpoints**:\n- Rundeck REST API (system/acl endpoints)\n- Local file system (user home directory)\n\n**Steps**:\n- create-acl-directory: Creates ACL folder in user home directory\n- fetch-acl-policy-list: Retrieves list of all ACL policies via API\n- download-individual-policies: Downloads each policy file in YAML format\n- display-export-summary: Shows completion message and lists exported files\n\n**Technical Details**:\n- Programming Language: Bash shell scripting\n- Runtime: Local workflow execution\n- Step Types: Workflow step (nixy-local-workflow-step plugin)\n- External Tools: curl (HTTP client), jq (JSON processor)\n- API Format: JSON for listing, YAML for policy content\n- File Operations: Directory creation, file download, listing\n\n**Disclaimer**:\nThis job definition was automatically formatted according to RBA standards. Please review and test thoroughly before production use. Ensure all prerequisites are met and credentials are properly secured.",
+    "executionEnabled": true,
+    "group": "runbook-automation/data",
+    "id": "3477eb72-59e1-4691-ad9f-d995bce9cbea",
+    "loglevel": "INFO",
+    "name": "download-acl-policies",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "name": "rba-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/rba-token",
+        "type": "text",
+        "valueExposed": true
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "runnerSelector": {
+      "runnerFilterMode": "LOCAL",
+      "runnerFilterType": "LOCAL_RUNNER"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "jobref": {
+            "group": "functions",
+            "name": "get-rba-api-version",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "project": "ContentLibrary-DEV",
+            "uuid": "9d4d709e-6b98-405c-b94f-98753249779f"
+          }
+        },
+        {
+          "description": "download-acl-policies-and-create-summary",
+          "script": "#!/bin/bash\n\nRDURL=\"@job.serverUrl@/api/@export.get-rba-api-version@\"\nRDTOKEN=\"@option.rba-token@\"\n\nmkdir -p \"$HOME\"/ACL\nfor acl in $(curl -s -X GET -H \"Accept: application/json\" -H \"X-Rundeck-Auth-Token: $RDTOKEN\" $RDURL/system/acl/ | jq '.resources' | grep name | cut -d ':' -f2 | tr -d '\" ')\ndo\n    curl -s -X GET -H \"Accept: application/yaml\" -H \"X-Rundeck-Auth-Token: $RDTOKEN\" $RDURL/system/acl/$acl > \"$HOME\"/ACL/\"$acl\"\ndone\n\necho \">> Please locate the ACL policies under the folder $HOME/ACL <<\"\necho\necho \"Exported Files:\"\nls \"$HOME\"/ACL"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "acl,backup,data,export,policies,runbook-automation,system",
+    "uuid": "3477eb72-59e1-4691-ad9f-d995bce9cbea"
+  }
+]

@@ -1,0 +1,110 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | export-job-definition |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Exports job definitions from Rundeck API using specified project and job parameters<br>- Retrieves API version information to ensure compatibility with target Rundeck instance<br>- Authenticates with Rundeck server using secure token-based authentication<br>- Processes and formats job definition data for downstream consumption<br>- Exports the retrieved job definition as a variable for use in subsequent automation workflows |\n| Last Modified Date | 2026-04-16T21:16:02Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid Rundeck authentication token with appropriate permissions\n- Network connectivity to target Rundeck server\n- Python runtime environment available on execution nodes\n- Access to project-specific job and project data files\n- Proper runner configuration with LOCAL runner type\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| rd-token | RBA token | true | true | N/A | Stored in keys/project/${job.project}/rd-token |\n| project | Project where job is located | true | false | N/A | Values loaded from rba-data-option-project.json |\n| job | UUID of job to export | true | false | N/A | Values loaded from rba-data-option-job-content-library.json |\n\n**External Endpoints**:\n- Rundeck API server (via @job.serverUrl@/api endpoint)\n- Project-specific job export endpoint (/project/{project}/jobs/export)\n- API version endpoint (referenced from get-rba-api-version job)\n\n**Steps**:\n- Execute referenced job \"get-rba-api-version\" to retrieve API version information\n- Initialize Python script with Rundeck server URL, authentication token, and target parameters\n- Disable SSL certificate warnings for API requests\n- Construct API request URL using project and job ID parameters\n- Send authenticated GET request to Rundeck job export endpoint\n- Process API response and validate successful job retrieval\n- Format job definition data as JSON string output\n- Capture job definition data using key-value log filter for downstream processing\n- Export processed job definition as variable named after the current job\n- Handle error conditions and exit appropriately if job export fails\n\n**Technical Details**:\n- **Programming Language**: Python\n- **Runtime**: Python interpreter\n- **Step Types**: Mixed workflow and node steps\n- **Referenced Workflows**: get-rba-api-version (UUID: 9d4d709e-6b98-405c-b94f-98753249779f)\n- **Plugins Used**: \n  - LogFilter: key-value-data-multilines for data capture\n  - ExecutionLifecycle: roi-metrics for performance tracking\n- **Filters**: key-value-data-multilines filter for job-definition data extraction\n- **Node Step**: export-var (workflow step for variable export)\n- **Libraries**: requests, json, sys (Python standard and third-party libraries)\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "functions",
+    "id": "68c2ee78-360d-42b3-a595-dd5a8408c8d1",
+    "loglevel": "INFO",
+    "name": "export-job-definition",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "RBA token",
+        "name": "rd-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/rd-token",
+        "valueExposed": true
+      },
+      {
+        "description": "Project where job is located",
+        "name": "project",
+        "required": true,
+        "valuesUrl": "file:${globals.workdir}/rba-data-option-project.json"
+      },
+      {
+        "description": "UUID of job to export",
+        "name": "job",
+        "required": true,
+        "valuesUrl": "file:${globals.workdir}/rba-data-option-job-content-library.json"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "runnerSelector": {
+      "runnerFilterMode": "LOCAL",
+      "runnerFilterType": "LOCAL_RUNNER"
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "jobref": {
+            "group": "functions",
+            "name": "get-rba-api-version",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "9d4d709e-6b98-405c-b94f-98753249779f"
+          }
+        },
+        {
+          "autoSecureInput": "false",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "passSecureInput": "false",
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "captureMultipleKeysValues": "true",
+                  "hideOutput": "true",
+                  "logData": "true",
+                  "name": "job-definition",
+                  "regex": "(.+)"
+                },
+                "type": "key-value-data-multilines"
+              }
+            ]
+          },
+          "script": "import sys\nimport requests\nimport json\n\nrdUrl = \"@job.serverUrl@\" + \"/api/@export.get-rba-api-version@\"\nrdToken = \"@option.rd-token@\"\nproject = \"@option.project@\"\njobId = \"@option.job@\"\n\n# Suppress warning logs\nrequests.packages.urllib3.disable_warnings(requests.packages.urllib3.exceptions.InsecureRequestWarning)\n\n\ndef export_job(project, job_id):\n    response = requests.get(f\"{rdUrl}/project/{project}/jobs/export?idlist={jobId}\", verify=False,\n        headers={\n            \"X-Rundeck-Auth-Token\": rdToken\n        }\n    )\n    \n    if response.status_code == 200:\n        return response.json()\n    else:\n        print(f\"Failed to export job {jobId} for project {project}\")\n        return None\n\ndef main():\n    jobDefinition = export_job(project, jobId)\n    if jobDefinition:\n        print(repr(json.dumps(jobDefinition))[1:-1])\n    else:\n        sys.exit(1)\n\nif __name__ == \"__main__\":\n    main()",
+          "scriptInterpreter": "python"
+        },
+        {
+          "configuration": {
+            "export": "${job.name}",
+            "group": "export",
+            "value": "${data.job-definition*}"
+          },
+          "nodeStep": false,
+          "type": "export-var"
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "tags": "export,functions,job,runbook-automation",
+    "uuid": "68c2ee78-360d-42b3-a595-dd5a8408c8d1"
+  }
+]

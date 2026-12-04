@@ -1,0 +1,97 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | get-rba-api-version |\n| Can be executed | true |\n| Can be scheduled | true |\n| Description | - Retrieves the API version information from the Rundeck server<br>- Makes an authenticated HTTP GET request to the Rundeck API endpoint<br>- Extracts and processes the API version data from the response<br>- Exports the version information as a variable for use in other jobs<br>- Provides essential API compatibility information for runbook automation |\n| Last Modified Date | 2026-04-16T21:04:42Z |\n\n**Author**: admin\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid Rundeck authentication token stored in the project key storage\n- Network connectivity to the Rundeck server API endpoint\n- Appropriate permissions to access the Rundeck API\n- Runner node with the specified runner ID pattern available\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| rd-token | RBA token | true | true | N/A | Stored in keys/project/${job.project}/rd-token |\n\n**External Endpoints**:\n- Rundeck API endpoint (${job.serverUrl}/api)\n\n**Steps**:\n- Execute HTTP GET request to the Rundeck API endpoint using the provided authentication token\n- Apply JSON mapper filter to extract the 'apiversion' field from the API response\n- Apply quiet output filter to suppress verbose logging while maintaining essential information\n- Export the extracted API version value as a variable named after the job for downstream use\n\n**Technical Details**:\n- **Programming Languages/Frameworks**: HTTP-based API communication, JSON data processing\n- **Step Types**: Workflow steps (non-node steps)\n- **Plugins Used**: \n  - edu.ohio.ais.rundeck.HttpWorkflowStepPlugin (HTTP workflow step)\n  - export-var (variable export)\n- **Filters Used**:\n  - json-mapper (JSON data extraction)\n  - quiet-output (log level management)\n- **Runtime Configuration**: 30-second timeout, SSL verification disabled, authentication via header token\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "functions",
+    "id": "9d4d709e-6b98-405c-b94f-98753249779f",
+    "loglevel": "INFO",
+    "name": "get-rba-api-version",
+    "nodeFilterEditable": false,
+    "nodefilters": {
+      "dispatch": {
+        "excludePrecedence": true,
+        "keepgoing": false,
+        "rankOrder": "ascending",
+        "successOnEmptyNodeFilter": false,
+        "threadcount": "1"
+      },
+      "filter": ".*"
+    },
+    "nodesSelectedByDefault": false,
+    "options": [
+      {
+        "description": "RBA token",
+        "name": "rd-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/rd-token",
+        "valueExposed": true
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "scheduleEnabled": true,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "configuration": {
+            "authentication": "None",
+            "checkResponseCode": "false",
+            "headers": "X-Rundeck-Auth-Token: ${option.rd-token}",
+            "method": "GET",
+            "printResponse": "true",
+            "printResponseCode": "false",
+            "printResponseToFile": "false",
+            "proxySettings": "false",
+            "remoteUrl": "${job.serverUrl}/api",
+            "sslVerify": "false",
+            "timeout": "30000"
+          },
+          "nodeStep": false,
+          "plugins": {
+            "LogFilter": [
+              {
+                "config": {
+                  "extraQuotes": "false",
+                  "filter": ".apiversion",
+                  "logData": "false",
+                  "prefix": "apiversion"
+                },
+                "type": "json-mapper"
+              },
+              {
+                "config": {
+                  "loglevel": "verbose",
+                  "matchLoglevel": "all",
+                  "quietMatch": "true"
+                },
+                "type": "quiet-output"
+              }
+            ]
+          },
+          "type": "edu.ohio.ais.rundeck.HttpWorkflowStepPlugin"
+        },
+        {
+          "configuration": {
+            "export": "${job.name}",
+            "group": "export",
+            "value": "${data.apiversion}"
+          },
+          "nodeStep": false,
+          "type": "export-var"
+        }
+      ],
+      "keepgoing": false,
+      "strategy": "node-first"
+    },
+    "tags": "api,functions,runbook-automation",
+    "uuid": "9d4d709e-6b98-405c-b94f-98753249779f"
+  }
+]

@@ -1,0 +1,304 @@
+[
+  {
+    "defaultTab": "nodes",
+    "description": "-\n![](https://img.shields.io/badge/GenAI%20Automated%20Documentation-green)\n\n**Information**:\n\n| Field | Value |\n|-------|-------|\n| Job Name | rba-data-option-local |\n| Can be executed | true |\n| Can be scheduled | false |\n| Description | - Collects and generates RBA (Runbook Automation) data into JSON files for dynamic options<br>- Retrieves system configuration data from Rundeck API endpoints<br>- Processes user management information including tokens and ACL settings<br>- Gathers project-specific data including configurations, nodes, and webhooks<br>- Creates structured JSON files for use as dynamic option sources<br>- Supports calendar and runner management data collection<br>- Provides comprehensive job and execution tracking capabilities |\n| Last Modified Date | 2026-04-16T21:29:32Z |\n\n**Readme**: Click on Readme to see more detailed documentation.\n\n---\n\n**Job Prerequisites**:\n- Valid RBA authentication token with appropriate permissions\n- Access to Rundeck API endpoints\n- Python runtime environment with requests library\n- File system write permissions to ~/var/ directory\n- Network connectivity to Rundeck server\n- Sufficient API permissions for all system and project-level resources\n\n**Options**:\n\n| Name | Description | Required | Secure | Default | Notes |\n|------|-------------|----------|--------|---------|-------|\n| rd-token | RBA token | Yes | Yes | - | Stored in keys/project/${job.project}/rd-token |\n| config | System Configuration | No | No | - | File-based values from config JSON |\n| keystorage | Key Storage | No | No | - | File-based values from keystorage JSON |\n| acl | Access Control Lists | No | No | - | File-based values from acl JSON |\n| user | Users | No | No | - | File-based values from user JSON |\n| token | API Tokens | No | No | - | File-based values from token JSON |\n| calendar | System Calendars | No | No | - | File-based values from calendar JSON |\n| runner | Runners | No | No | - | File-based values from runner JSON |\n| project | Projects | No | No | - | File-based values from project JSON |\n| project-acl | Project ACLs | No | No | - | Dynamic file based on selected project |\n| project-configure | Project Configuration | No | No | - | Dynamic file based on selected project |\n| project-scm-import | Project SCM Import | No | No | - | Dynamic file based on selected project |\n| project-scm-export | Project SCM Export | No | No | - | Dynamic file based on selected project |\n| project-node | Project Nodes | No | No | - | Dynamic file based on selected project |\n| project-webhook | Project Webhooks | No | No | - | Dynamic file based on selected project |\n| job | Project Jobs | No | No | - | Dynamic file based on selected project |\n| job-scheduled | Jobs Scheduled | No | No | - | File-based values from scheduled jobs JSON |\n| job-executions | Jobs Executions | No | No | - | Dynamic file based on selected project |\n\n**External Endpoints**:\n- Rundeck API server (via @job.serverUrl@)\n- Configuration API endpoint (/api/config/list)\n- Key storage API endpoint (/api/storage/keys/)\n- System ACL API endpoint (/api/system/acl/)\n- User management API endpoint (/api/user/list/)\n- Token management API endpoint (/api/tokens/)\n- Calendar API endpoint (/api/system/calendars)\n- Runner management API endpoint (/api/runnerManagement/runners)\n- Project API endpoints (/api/projects)\n- Project-specific configuration and resource endpoints\n\n**Steps**:\n- Execute get-rba-api-version job reference to obtain API version\n- Collect system configuration data and generate config JSON file\n- Retrieve key storage information and create keystorage JSON file\n- Fetch system ACL data and generate acl JSON file\n- Gather user management data and create user JSON file\n- Collect authentication token information and generate token JSON file\n- Retrieve calendar configuration and create calendar JSON file\n- Fetch runner management data and generate runner JSON file\n- Collect project list and generate project JSON file\n- Process project-specific configuration data for each project\n- Retrieve project ACL information for each project\n- Fetch SCM import and export configurations for each project\n- Collect project node/resource information for each project\n- Retrieve webhook configurations for each project\n- Gather project calendar data for each project\n- Collect job information for each project\n- Retrieve scheduled job data across all projects\n- Fetch running job execution data for each project\n\n**Technical Details**:\n- Programming Language: Python 3.x\n- Runtime: Python interpreter with requests library\n- Step Types: Mixed workflow steps (job reference) and node steps (Python scripts)\n- Referenced Workflows: get-rba-api-version (functions group)\n- Plugins Used: roi-metrics (ExecutionLifecycle), mask-passwords (LogFilter)\n- Filters Applied: Password masking for secure data\n- API Integration: REST API calls using requests library\n- Data Processing: JSON manipulation and file I/O operations\n- File Management: Dynamic file creation in ~/var/ directory\n\n**Disclaimer**: This document and the described automation job are provided as is without warranty of any kind, express or implied. The user assumes all risks associated with the use of this job. The creators or contributors are not liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this job, even if advised of the possibility of such damage.",
+    "executionEnabled": true,
+    "group": "runbook-automation/data",
+    "id": "2c044096-d22b-5af0-9e09-6a5c1c67269e",
+    "loglevel": "INFO",
+    "name": "rba-data-option-local",
+    "nodeFilterEditable": false,
+    "options": [
+      {
+        "description": "RBA token",
+        "name": "rd-token",
+        "required": true,
+        "secure": true,
+        "storagePath": "keys/project/${job.project}/rd-token",
+        "valueExposed": true
+      },
+      {
+        "description": "System Configuration\n## ========== Option displayed for visibility only ==========",
+        "name": "config",
+        "type": "text",
+        "valuesUrl": "file:${globals.workdir}/${job.name}-config.json"
+      },
+      {
+        "description": "Key Storage\n## ========== Option displayed for visibility only ==========",
+        "name": "keystorage",
+        "type": "text",
+        "valuesUrl": "file:${globals.workdir}/${job.name}-keystorage.json"
+      },
+      {
+        "description": "Access Control Lists\n## ========== Option displayed for visibility only ==========",
+        "name": "acl",
+        "type": "text",
+        "valuesUrl": "file:${globals.workdir}/${job.name}-acl.json"
+      },
+      {
+        "description": "Users\n## ========== Option displayed for visibility only ==========",
+        "name": "user",
+        "type": "text",
+        "valuesUrl": "file:${globals.workdir}/${job.name}-user.json"
+      },
+      {
+        "description": "API Tokens\n## ========== Option displayed for visibility only ==========",
+        "name": "token",
+        "type": "text",
+        "valuesUrl": "file:${globals.workdir}/${job.name}-token.json"
+      },
+      {
+        "description": "System Calendars\n## ========== Option displayed for visibility only ==========",
+        "name": "calendar",
+        "type": "text",
+        "valuesUrl": "file:${globals.workdir}/${job.name}-calendar.json"
+      },
+      {
+        "description": "Runners\n## ========== Option displayed for visibility only ==========",
+        "name": "runner",
+        "type": "text",
+        "valuesUrl": "file:${globals.workdir}/${job.name}-runner.json"
+      },
+      {
+        "description": "Projects\n## ========== Option displayed for visibility only ==========",
+        "name": "project",
+        "type": "text",
+        "valuesUrl": "file:${globals.workdir}/${job.name}-project.json"
+      },
+      {
+        "description": "Project ACLs\n## ========== Option displayed for visibility only ==========",
+        "name": "project-acl",
+        "type": "text",
+        "valuesUrl": "file:${globals.workdir}/${job.name}-project-acl-${option.project.value}.json"
+      },
+      {
+        "description": "Project Configuration\n## ========== Option displayed for visibility only ==========",
+        "name": "project-configure",
+        "type": "text",
+        "valuesUrl": "file:${globals.workdir}/${job.name}-project-configure-${option.project.value}.json"
+      },
+      {
+        "description": "Project SCM Import\n## ========== Option displayed for visibility only ==========",
+        "name": "project-scm-import",
+        "type": "text",
+        "valuesUrl": "file:${globals.workdir}/${job.name}-project-scm-import-${option.project.value}.json"
+      },
+      {
+        "description": "Project SCM Export\n## ========== Option displayed for visibility only ==========",
+        "name": "project-scm-export",
+        "type": "text",
+        "valuesUrl": "file:${globals.workdir}/${job.name}-project-scm-export-${option.project.value}.json"
+      },
+      {
+        "description": "Project Nodes\n## ========== Option displayed for visibility only ==========",
+        "name": "project-node",
+        "type": "text",
+        "valuesUrl": "file:${globals.workdir}/${job.name}-project-node-${option.project.value}.json"
+      },
+      {
+        "description": "Project Webhooks\n## ========== Option displayed for visibility only ==========",
+        "name": "project-webhook",
+        "type": "text",
+        "valuesUrl": "file:${globals.workdir}/${job.name}-project-webhook-${option.project.value}.json"
+      },
+      {
+        "description": "Project Jobs\n## ========== Option displayed for visibility only ==========",
+        "name": "job",
+        "type": "text",
+        "valuesUrl": "file:${globals.workdir}/${job.name}-job-${option.project.value}.json"
+      },
+      {
+        "description": "Jobs Scheduled\n## ========== Option displayed for visibility only ==========",
+        "name": "job-scheduled",
+        "type": "text",
+        "valuesUrl": "file:${globals.workdir}/${job.name}-job-scheduled.json"
+      },
+      {
+        "description": "Jobs Executions\n## ========== Option displayed for visibility only ==========",
+        "name": "job-executions",
+        "type": "text",
+        "valuesUrl": "file:${globals.workdir}/${job.name}-job-executions-${option.project.value}.json"
+      }
+    ],
+    "plugins": {
+      "ExecutionLifecycle": {
+        "roi-metrics": {
+          "userRoiData": "[{\"key\":\"\",\"label\":\"\",\"value\":\"\",\"desc\":\"Field key \"}]"
+        }
+      }
+    },
+    "runnerSelector": {
+      "runnerFilterMode": "LOCAL",
+      "runnerFilterType": "LOCAL_RUNNER"
+    },
+    "schedule": {
+      "dayofmonth": {
+        "day": "*"
+      },
+      "month": "*",
+      "time": {
+        "hour": "0/4",
+        "minute": "0",
+        "seconds": "0"
+      },
+      "year": "*"
+    },
+    "scheduleEnabled": false,
+    "schedules": [],
+    "sequence": {
+      "commands": [
+        {
+          "jobref": {
+            "group": "functions",
+            "name": "get-rba-api-version",
+            "nodefilters": {
+              "dispatch": {
+                "nodeIntersect": true
+              }
+            },
+            "useName": "true",
+            "uuid": "9d4d709e-6b98-405c-b94f-98753249779f"
+          }
+        },
+        {
+          "description": "config",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "script": "import os\nimport json\nimport requests\n\n# Replace these variables with your dynamic values or load them from a configuration\nrd_url = \"@job.serverUrl@/api/@export.get-rba-api-version@\"\nrd_token = \"@option.rd-token@\"\njob_name = \"@job.name@\"\nfile_export = os.path.expanduser(f\"~/var/{job_name}\")\n\n# Construct the API request URL\nconfig_url = f\"{rd_url}/config/list\"\n\n# Set up the headers\nheaders = {\n    'X-Rundeck-Auth-Token': rd_token\n}\n\n# Perform the GET request\nresponse = requests.get(config_url, headers=headers, verify=False)\n\n# Check if the request was successful\nif response.status_code == 200:\n    # Parse the JSON response\n    config_data = response.json()\n\n    # Map the data to include only 'name' and 'value'\n    mapped_data = [{'name': item['name'], 'value': item['value']} for item in config_data]\n\n    # Write the output to a file\n    with open(f\"{file_export}-config.json\", 'w') as outfile:\n        json.dump(mapped_data, outfile, indent=4)\n\n    # Print the file content (optional)\n    with open(f\"{file_export}-config.json\", 'r') as outfile:\n        print(outfile.read())\n\nelse:\n    print(f\"Failed to retrieve data. Status code: {response.status_code}\")\n",
+          "scriptInterpreter": "python"
+        },
+        {
+          "description": "keystorage",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "script": "import os\nimport json\nimport requests\n\n# Replace these variables with your dynamic values or load them from a configuration\nrd_url = \"@job.serverUrl@/api/@export.get-rba-api-version@\"\nrd_token = \"@option.rd-token@\"\njob_name = \"@job.name@\"\nfile_export = os.path.expanduser(f\"~/var/{job_name}\")\n\n# Construct the API request URL\nkeys_url = f\"{rd_url}/storage/keys/\"\n\n# Set up the headers\nheaders = {\n    'X-Rundeck-Auth-Token': rd_token\n}\n\n# Perform the GET request\nresponse = requests.get(keys_url, headers=headers, verify=False)\n\n# Check if the request was successful\nif response.status_code == 200:\n    # Parse the JSON response\n    data = response.json()\n\n    # Extract the 'resources' field and map to 'name' and 'value' as 'path'\n    if 'resources' in data:\n        mapped_data = [{'name': item['path'], 'value': item['path']} for item in data['resources']]\n        \n        # Write the output to a file\n        with open(f\"{file_export}-keystorage.json\", 'w') as outfile:\n            json.dump(mapped_data, outfile, indent=4)\n\n        # Print the file content (optional)\n        with open(f\"{file_export}-keystorage.json\", 'r') as outfile:\n            print(outfile.read())\n\n    else:\n        print(\"No 'resources' field found in the response.\")\nelse:\n    print(f\"Failed to retrieve data. Status code: {response.status_code}\")\n",
+          "scriptInterpreter": "python"
+        },
+        {
+          "description": "acl",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "script": "import os\nimport json\nimport requests\n\n# Replace these variables with your dynamic values or load them from a configuration\nrd_url = \"@job.serverUrl@/api/@export.get-rba-api-version@\"\nrd_token = \"@option.rd-token@\"\njob_name = \"@job.name@\"\nfile_export = os.path.expanduser(f\"~/var/{job_name}\")\n\n# Construct the API request URL\nacl_url = f\"{rd_url}/system/acl/\"\n\n# Set up the headers\nheaders = {\n    'X-Rundeck-Auth-Token': rd_token\n}\n\n# Perform the GET request\nresponse = requests.get(acl_url, headers=headers, verify=False)\n\n# Check if the request was successful\nif response.status_code == 200:\n    # Parse the JSON response\n    data = response.json()\n\n    # Extract the 'resources' field and map to 'name' and 'value' as 'name'\n    if 'resources' in data:\n        mapped_data = [{'name': item['name'], 'value': item['name']} for item in data['resources']]\n\n        # Write the output to a file\n        with open(f\"{file_export}-acl.json\", 'w') as outfile:\n            json.dump(mapped_data, outfile, indent=4)\n\n        # Print the file content (optional)\n        with open(f\"{file_export}-acl.json\", 'r') as outfile:\n            print(outfile.read())\n\n    else:\n        print(\"No 'resources' field found in the response.\")\nelse:\n    print(f\"Failed to retrieve data. Status code: {response.status_code}\")\n",
+          "scriptInterpreter": "python"
+        },
+        {
+          "description": "user",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "script": "import os\nimport json\nimport requests\n\n# Replace these variables with your dynamic values or load them from a configuration\nrd_url = \"@job.serverUrl@/api/@export.get-rba-api-version@\"\nrd_token = \"@option.rd-token@\"\njob_name = \"@job.name@\"\nfile_export = os.path.expanduser(f\"~/var/{job_name}\")\n\n# Construct the API request URL\nuser_list_url = f\"{rd_url}/user/list/\"\n\n# Set up the headers\nheaders = {\n    'X-Rundeck-Auth-Token': rd_token\n}\n\n# Perform the GET request\nresponse = requests.get(user_list_url, headers=headers, verify=False)\n\n# Check if the request was successful\nif response.status_code == 200:\n    # Parse the JSON response\n    data = response.json()\n\n    # Map to 'name' and 'value' as 'login'\n    mapped_data = [{'name': item['login'], 'value': item['login']} for item in data]\n\n    # Write the output to a file\n    with open(f\"{file_export}-user.json\", 'w') as outfile:\n        json.dump(mapped_data, outfile, indent=4)\n\n    # Print the file content (optional)\n    with open(f\"{file_export}-user.json\", 'r') as outfile:\n        print(outfile.read())\n\nelse:\n    print(f\"Failed to retrieve data. Status code: {response.status_code}\")\n",
+          "scriptInterpreter": "python"
+        },
+        {
+          "description": "token",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "script": "import os\nimport json\nimport requests\n\n# Replace these variables with your dynamic values or load them from a configuration\nrd_url = \"@job.serverUrl@/api/@export.get-rba-api-version@\"\nrd_token = \"@option.rd-token@\"\njob_name = \"@job.name@\"\nfile_export = os.path.expanduser(f\"~/var/{job_name}\")\n\n# Construct the API request URL\ntokens_url = f\"{rd_url}/tokens/\"\n\n# Set up the headers\nheaders = {\n    'X-Rundeck-Auth-Token': rd_token\n}\n\n# Perform the GET request\nresponse = requests.get(tokens_url, headers=headers, verify=False)\n\n# Check if the request was successful\nif response.status_code == 200:\n    # Parse the JSON response\n    data = response.json()\n\n    # Map to 'name' and 'value' as specified, combining the fields for 'name'\n    mapped_data = [{\n        'name': f\"{item['name']},user:{item['user']},expired:{item['expired']}\",\n        'value': item['id']\n    } for item in data]\n\n    # Write the output to a file\n    with open(f\"{file_export}-token.json\", 'w') as outfile:\n        json.dump(mapped_data, outfile, indent=4)\n\n    # Print the file content (optional)\n    with open(f\"{file_export}-token.json\", 'r') as outfile:\n        print(outfile.read())\n\nelse:\n    print(f\"Failed to retrieve data. Status code: {response.status_code}\")\n",
+          "scriptInterpreter": "python"
+        },
+        {
+          "description": "calendar",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "script": "import os\nimport json\nimport requests\n\n# Replace these variables with your dynamic values or load them from a configuration\nrd_url = \"@job.serverUrl@/api/@export.get-rba-api-version@\"\nrd_token = \"@option.rd-token@\"\njob_name = \"@job.name@\"\nfile_export = os.path.expanduser(f\"~/var/{job_name}\")\n\n# Construct the API request URL\ncalendars_url = f\"{rd_url}/system/calendars\"\n\n# Set up the headers\nheaders = {\n    'X-Rundeck-Auth-Token': rd_token\n}\n\n# Perform the GET request\nresponse = requests.get(calendars_url, headers=headers, verify=False)\n\n# Check if the request was successful\nif response.status_code == 200:\n    # Parse the JSON response\n    data = response.json()\n\n    # Map to 'name' and 'value' as specified, combining the fields for 'name'\n    mapped_data = [{\n        'name': f\"{item['name']},calendarType:{item['calendarType']}\",\n        'value': item['id']\n    } for item in data]\n\n    # Write the output to a file\n    with open(f\"{file_export}-calendar.json\", 'w') as outfile:\n        json.dump(mapped_data, outfile, indent=4)\n\n    # Print the file content (optional)\n    with open(f\"{file_export}-calendar.json\", 'r') as outfile:\n        print(outfile.read())\n\nelse:\n    print(f\"Failed to retrieve data. Status code: {response.status_code}\")\n",
+          "scriptInterpreter": "python"
+        },
+        {
+          "description": "runner",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "script": "import os\nimport json\nimport requests\n\n# Replace these variables with your dynamic values or load them from a configuration\nrd_url = \"@job.serverUrl@/api/@export.get-rba-api-version@\"\nrd_token = \"@option.rd-token@\"\njob_name = \"@job.name@\"\nfile_export = os.path.expanduser(f\"~/var/{job_name}\")\n\n# Construct the API request URL\nrunners_url = f\"{rd_url}/runnerManagement/runners\"\n\n# Set up the headers\nheaders = {\n    'X-Rundeck-Auth-Token': rd_token\n}\n\n# Perform the GET request\nresponse = requests.get(runners_url, headers=headers, verify=False)\n\n# Check if the request was successful\nif response.status_code == 200:\n    # Parse the JSON response\n    data = response.json()\n\n    # Map to 'name' and 'value' as specified, combining the fields for 'name'\n    mapped_data = [{\n        'name': f\"{item['name']},version:{item['version']},status:{item['status']}\",\n        'value': item['id']\n    } for item in data.get('runners', [])]  # Safe access to 'runners' field\n\n    # Write the output to a file\n    with open(f\"{file_export}-runner.json\", 'w') as outfile:\n        json.dump(mapped_data, outfile, indent=4)\n\n    # Print the file content (optional)\n    with open(f\"{file_export}-runner.json\", 'r') as outfile:\n        print(outfile.read())\n\nelse:\n    print(f\"Failed to retrieve data. Status code: {response.status_code}\")\n",
+          "scriptInterpreter": "python"
+        },
+        {
+          "description": "project",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "script": "import os\nimport json\nimport requests\n\n# Replace these variables with your dynamic values or load them from a configuration\nrd_url = \"@job.serverUrl@/api/@export.get-rba-api-version@\"\nrd_token = \"@option.rd-token@\"\njob_name = \"@job.name@\"\nfile_export = os.path.expanduser(f\"~/var/{job_name}\")\n\n# Construct the API request URL\nprojects_url = f\"{rd_url}/projects\"\n\n# Set up the headers\nheaders = {\n    'X-Rundeck-Auth-Token': rd_token\n}\n\n# Perform the GET request\nresponse = requests.get(projects_url, headers=headers, verify=False)\n\n# Check if the request was successful\nif response.status_code == 200:\n    # Parse the JSON response\n    data = response.json()\n\n    # Map to 'name' and 'value' as specified\n    mapped_data = [{'name': item['name'], 'value': item['name']} for item in data]\n\n    # Write the output to a file\n    with open(f\"{file_export}-project.json\", 'w') as outfile:\n        json.dump(mapped_data, outfile, indent=4)\n\n    # Print the file content (optional)\n    with open(f\"{file_export}-project.json\", 'r') as outfile:\n        print(outfile.read())\n\nelse:\n    print(f\"Failed to retrieve data. Status code: {response.status_code}\")\n",
+          "scriptInterpreter": "python"
+        },
+        {
+          "description": "project-configure",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "script": "import os\nimport json\nimport requests\n\n# Replace these variables with your dynamic values or load them from a configuration\nrd_url = \"@job.serverUrl@/api/@export.get-rba-api-version@\"\nrd_token = \"@option.rd-token@\"\njob_name = \"@job.name@\"\nfile_export = os.path.expanduser(f\"~/var/{job_name}\")\n\n# Define the path for the project list file\nprojects_file = f\"{file_export}-project.json\"\n\n# Read the list of project names from the project file\ntry:\n    with open(projects_file, 'r') as infile:\n        projects_data = json.load(infile)\n        project_names = [project['value'] for project in projects_data]\nexcept FileNotFoundError:\n    print(f\"Error: The file {projects_file} does not exist.\")\n    exit(1)\n\n# Iterate through each project and fetch its configuration\nfor project in project_names:\n    # Construct the API URL to fetch project configuration\n    project_config_url = f\"{rd_url}/project/{project}/config\"\n\n    # Set up the headers\n    headers = {\n        'X-Rundeck-Auth-Token': rd_token\n    }\n\n    # Perform the GET request to fetch the project configuration\n    response = requests.get(project_config_url, headers=headers, verify=False)\n\n    # Check if the request was successful\n    if response.status_code == 200:\n        # Parse the JSON response and process it\n        data = response.json()\n\n        # Map to 'name' and 'value' as specified\n        mapped_data = [{\n            'name': f\"{key},value:{value}\",\n            'value': value\n        } for key, value in data.items()]\n\n        # Define the file path for the project config\n        project_config_file = f\"{file_export}-project-configure-{project}.json\"\n\n        # Write the mapped data to the file\n        with open(project_config_file, 'w') as outfile:\n            json.dump(mapped_data, outfile, indent=4)\n\n        # Read the file and replace empty strings with null\n        with open(project_config_file, 'r') as infile:\n            content = infile.read()\n\n        # Replace `\"\"` with `null`\n        content = content.replace('\"\"', 'null')\n\n        # Write the modified content back to the file\n        with open(project_config_file, 'w') as outfile:\n            outfile.write(content)\n\n        # Print the file content (optional)\n        with open(project_config_file, 'r') as outfile:\n            print(outfile.read())\n        print()  # For the `echo` equivalent\n\n    else:\n        print(f\"Failed to retrieve config for project {project}. Status code: {response.status_code}\")\n",
+          "scriptInterpreter": "python"
+        },
+        {
+          "description": "project-acl",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "script": "import os\nimport json\nimport requests\n\n# Replace these variables with your dynamic values or load them from a configuration\nrd_url = \"@job.serverUrl@/api/@export.get-rba-api-version@\"\nrd_token = \"@option.rd-token@\"\njob_name = \"@job.name@\"\nfile_export = os.path.expanduser(f\"~/var/{job_name}\")\n\n# Define the path for the project list file\nprojects_file = f\"{file_export}-project.json\"\n\n# Read the list of project names from the project file\ntry:\n    with open(projects_file, 'r') as infile:\n        projects_data = json.load(infile)\n        project_names = [project['value'] for project in projects_data]\nexcept FileNotFoundError:\n    print(f\"Error: The file {projects_file} does not exist.\")\n    exit(1)\n\n# Iterate through each project and fetch its ACL\nfor project in project_names:\n    # Construct the API URL to fetch project ACL\n    project_acl_url = f\"{rd_url}/project/{project}/acl/\"\n\n    # Set up the headers\n    headers = {\n        'X-Rundeck-Auth-Token': rd_token\n    }\n\n    # Perform the GET request to fetch the project ACL\n    response = requests.get(project_acl_url, headers=headers, verify=False)\n\n    # Check if the request was successful\n    if response.status_code == 200:\n        # Parse the JSON response\n        data = response.json()\n\n        # Map to 'name' and 'value' as specified\n        mapped_data = [{'name': item['name'], 'value': item['name']} for item in data.get('resources', [])]\n\n        # Define the file path for the project ACL\n        project_acl_file = f\"{file_export}-project-acl-{project}.json\"\n\n        # Write the mapped data to the file\n        with open(project_acl_file, 'w') as outfile:\n            json.dump(mapped_data, outfile, indent=4)\n\n        # Print the file content (optional)\n        with open(project_acl_file, 'r') as outfile:\n            print(outfile.read())\n        print()  # For the `echo` equivalent\n\n    else:\n        print(f\"Failed to retrieve ACL for project {project}. Status code: {response.status_code}\")\n",
+          "scriptInterpreter": "python"
+        },
+        {
+          "description": "project-scm",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "script": "import os\nimport json\nimport requests\n\n# Replace these variables with your dynamic values or load them from a configuration\nrd_url = \"@job.serverUrl@/api/@export.apiversion@\"\nrd_token = \"@option.rd-token@\"\njob_name = \"@job.name@\"\nfile_export = os.path.expanduser(f\"~/var/{job_name}\")\n\n# Define the path for the project list file\nprojects_file = f\"{file_export}-project.json\"\n\n# Read the list of project names from the project file\ntry:\n    with open(projects_file, 'r') as infile:\n        projects_data = json.load(infile)\n        project_names = [project['value'] for project in projects_data]\nexcept FileNotFoundError:\n    print(f\"Error: The file {projects_file} does not exist.\")\n    exit(1)\n\n# Iterate through each project and fetch its SCM import/export config\nfor project in project_names:\n    # Construct the API URL for SCM import configuration\n    scm_import_url = f\"{rd_url}/project/{project}/scm/import/config\"\n    # Construct the API URL for SCM export configuration\n    scm_export_url = f\"{rd_url}/project/{project}/scm/export/config\"\n\n    # Set up the headers\n    headers = {\n        'X-Rundeck-Auth-Token': rd_token\n    }\n\n    # Fetch SCM import configuration\n    response_import = requests.get(scm_import_url, headers=headers, verify=False)\n    if response_import.status_code == 200:\n        data_import = response_import.json()\n        # Check if the type is 'git-import', else print the message\n        import_data = data_import['type'] if data_import.get('type') == 'git-import' else data_import.get('message')\n\n        # Define the file path for the SCM import config\n        project_scm_import_file = f\"{file_export}-project-scm-import-{project}.json\"\n\n        # Write the import data to the file\n        with open(project_scm_import_file, 'w') as outfile:\n            json.dump({\"result\": import_data}, outfile, indent=4)\n\n        # Print the import file content (optional)\n        with open(project_scm_import_file, 'r') as outfile:\n            print(outfile.read())\n        print()  # For the `echo` equivalent\n    else:\n        print(f\"Failed to retrieve SCM import config for project {project}. Status code: {response_import.status_code}\")\n\n    # Fetch SCM export configuration\n    response_export = requests.get(scm_export_url, headers=headers, verify=False)\n    if response_export.status_code == 200:\n        data_export = response_export.json()\n        # Check if the type is 'git-export', else print the message\n        export_data = data_export['type'] if data_export.get('type') == 'git-export' else data_export.get('message')\n\n        # Define the file path for the SCM export config\n        project_scm_export_file = f\"{file_export}-project-scm-export-{project}.json\"\n\n        # Write the export data to the file\n        with open(project_scm_export_file, 'w') as outfile:\n            json.dump({\"result\": export_data}, outfile, indent=4)\n\n        # Print the export file content (optional)\n        with open(project_scm_export_file, 'r') as outfile:\n            print(outfile.read())\n        print()  # For the `echo` equivalent\n    else:\n        print(f\"Failed to retrieve SCM export config for project {project}. Status code: {response_export.status_code}\")\n",
+          "scriptInterpreter": "python"
+        },
+        {
+          "description": "project-node",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "script": "import os\nimport json\nimport requests\n\n# Replace these variables with your dynamic values or load them from a configuration\nrd_url = \"@job.serverUrl@/api/@export.get-rba-api-version@\"\nrd_token = \"@option.rd-token@\"\njob_name = \"@job.name@\"\nfile_export = os.path.expanduser(f\"~/var/{job_name}\")\n\n# Define the path for the project list file\nprojects_file = f\"{file_export}-project.json\"\n\n# Read the list of project names from the project file\ntry:\n    with open(projects_file, 'r') as infile:\n        projects_data = json.load(infile)\n        project_names = [project['value'] for project in projects_data]\nexcept FileNotFoundError:\n    print(f\"Error: The file {projects_file} does not exist.\")\n    exit(1)\n\n# Iterate through each project and fetch its resources\nfor project in project_names:\n    # Construct the API URL for fetching resources with the filter\n    resources_url = f\"{rd_url}/project/{project}/resources?filter=name:+.*\"\n\n    # Set up the headers\n    headers = {\n        'X-Rundeck-Auth-Token': rd_token\n    }\n\n    # Fetch the resources data for the project\n    response = requests.get(resources_url, headers=headers, verify=False)\n\n    # Check if the request was successful\n    if response.status_code == 200:\n        # Parse the JSON response\n        data = response.json()\n\n        # Map to 'name' and 'value.nodename' as specified\n        mapped_data = [{'name': key, 'value': value.get('nodename')} for key, value in data.items()]\n\n        # Define the file path for the project node data\n        project_node_file = f\"{file_export}-project-node-{project}.json\"\n\n        # Write the mapped data to the file\n        with open(project_node_file, 'w') as outfile:\n            json.dump(mapped_data, outfile, indent=4)\n\n        # Print the file content (optional)\n        with open(project_node_file, 'r') as outfile:\n            print(outfile.read())\n        print()  # For the `echo` equivalent\n    else:\n        print(f\"Failed to retrieve resources for project {project}. Status code: {response.status_code}\")\n",
+          "scriptInterpreter": "python"
+        },
+        {
+          "description": "project-webhook",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "script": "import os\nimport json\nimport requests\n\n# Replace these variables with your dynamic values or load them from a configuration\nrd_url = \"@job.serverUrl@/api/@export.get-rba-api-version@\"\nrd_token = \"@option.rd-token@\"\njob_name = \"@job.name@\"\nfile_export = os.path.expanduser(f\"~/var/{job_name}\")\n\n# Define the path for the project list file\nprojects_file = f\"{file_export}-project.json\"\n\n# Read the list of project names from the project file\ntry:\n    with open(projects_file, 'r') as infile:\n        projects_data = json.load(infile)\n        project_names = [project['value'] for project in projects_data]\nexcept FileNotFoundError:\n    print(f\"Error: The file {projects_file} does not exist.\")\n    exit(1)\n\n# Iterate through each project and fetch its webhooks\nfor project in project_names:\n    # Construct the API URL for fetching webhooks\n    webhooks_url = f\"{rd_url}/project/{project}/webhooks\"\n\n    # Set up the headers\n    headers = {\n        'X-Rundeck-Auth-Token': rd_token\n    }\n\n    # Fetch the webhooks data for the project\n    response = requests.get(webhooks_url, headers=headers, verify=False)\n\n    # Check if the request was successful\n    if response.status_code == 200:\n        # Parse the JSON response\n        data = response.json()\n\n        # Map to 'name' and 'id' as specified\n        mapped_data = [{'name': item['name'], 'value': item['id']} for item in data]\n\n        # Define the file path for the project webhook data\n        project_webhook_file = f\"{file_export}-project-webhook-{project}.json\"\n\n        # Write the mapped data to the file\n        with open(project_webhook_file, 'w') as outfile:\n            json.dump(mapped_data, outfile, indent=4)\n\n        # Print the file content (optional)\n        with open(project_webhook_file, 'r') as outfile:\n            print(outfile.read())\n        print()  # For the `echo` equivalent\n    else:\n        print(f\"Failed to retrieve webhooks for project {project}. Status code: {response.status_code}\")\n",
+          "scriptInterpreter": "python"
+        },
+        {
+          "description": "project-calendar",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "script": "import os\nimport json\nimport requests\n\n# Replace these variables with your dynamic values or load them from a configuration\nrd_url = \"@job.serverUrl@/api/@export.get-rba-api-version@\"\nrd_token = \"@option.rd-token@\"\njob_name = \"@job.name@\"\nfile_export = os.path.expanduser(f\"~/var/{job_name}\")\n\n# Define the path for the project list file\nprojects_file = f\"{file_export}-project.json\"\n\n# Read the list of project names from the project file\ntry:\n    with open(projects_file, 'r') as infile:\n        projects_data = json.load(infile)\n        project_names = [project['value'] for project in projects_data]\nexcept FileNotFoundError:\n    print(f\"Error: The file {projects_file} does not exist.\")\n    exit(1)\n\n# Iterate through each project and fetch its calendars\nfor project in project_names:\n    # Construct the API URL for fetching calendars\n    calendars_url = f\"{rd_url}/project/{project}/calendars\"\n\n    # Set up the headers\n    headers = {\n        'X-Rundeck-Auth-Token': rd_token\n    }\n\n    # Fetch the calendars data for the project\n    response = requests.get(calendars_url, headers=headers, verify=False)\n\n    # Check if the request was successful\n    if response.status_code == 200:\n        # Parse the JSON response\n        data = response.json()\n\n        # Map to 'name' and 'id' with calendar type appended to the name\n        mapped_data = [{'name': f\"{item['name']},calendarType:{item['calendarType']}\", 'value': item['id']} for item in data]\n\n        # Define the file path for the project calendar data\n        project_calendar_file = f\"{file_export}-project-calendar-{project}.json\"\n\n        # Write the mapped data to the file\n        with open(project_calendar_file, 'w') as outfile:\n            json.dump(mapped_data, outfile, indent=4)\n\n        # Print the file content (optional)\n        with open(project_calendar_file, 'r') as outfile:\n            print(outfile.read())\n        print()  # For the `echo` equivalent\n    else:\n        print(f\"Failed to retrieve calendars for project {project}. Status code: {response.status_code}\")\n",
+          "scriptInterpreter": "python"
+        },
+        {
+          "description": "job",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "script": "import os\nimport json\nimport requests\n\n# Replace these variables with your dynamic values or load them from a configuration\nrd_url = \"@job.serverUrl@/api/@export.get-rba-api-version@\"\nrd_token = \"@option.rd-token@\"\njob_name = \"@job.name@\"\nfile_export = os.path.expanduser(f\"~/var/{job_name}\")\n\n# Define the path for the project list file\nprojects_file = f\"{file_export}-project.json\"\n\n# Read the list of project names from the project file\ntry:\n    with open(projects_file, 'r') as infile:\n        projects_data = json.load(infile)\n        project_names = [project['value'] for project in projects_data]\nexcept FileNotFoundError:\n    print(f\"Error: The file {projects_file} does not exist.\")\n    exit(1)\n\n# Iterate through each project and fetch its jobs\nfor project in project_names:\n    # Construct the API URL for fetching jobs\n    jobs_url = f\"{rd_url}/project/{project}/jobs\"\n\n    # Set up the headers\n    headers = {\n        'X-Rundeck-Auth-Token': rd_token\n    }\n\n    # Fetch the jobs data for the project\n    response = requests.get(jobs_url, headers=headers, verify=False)\n\n    # Check if the request was successful\n    if response.status_code == 200:\n        # Parse the JSON response\n        data = response.json()\n\n        # Map to 'name' and 'id' as specified\n        mapped_data = [{'name': item['name'], 'value': item['id']} for item in data]\n\n        # Define the file path for the project jobs data\n        project_jobs_file = f\"{file_export}-job-{project}.json\"\n\n        # Write the mapped data to the file\n        with open(project_jobs_file, 'w') as outfile:\n            json.dump(mapped_data, outfile, indent=4)\n\n        # Print the file content (optional)\n        with open(project_jobs_file, 'r') as outfile:\n            print(outfile.read())\n        print()  # For the `echo` equivalent\n    else:\n        print(f\"Failed to retrieve jobs for project {project}. Status code: {response.status_code}\")\n",
+          "scriptInterpreter": "python"
+        },
+        {
+          "description": "job-scheduled",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "script": "import os\nimport json\nimport requests\n\n# Replace these variables with your dynamic values or load them from a configuration\nrd_url = \"@job.serverUrl@/api/@export.get-rba-api-version@\"\nrd_token = \"@option.rd-token@\"\njob_name = \"@job.name@\"\nfile_export = os.path.expanduser(f\"~/var/{job_name}\")\n\n# Construct the API URL for fetching scheduled jobs\nscheduled_jobs_url = f\"{rd_url}/scheduler/jobs\"\n\n# Set up the headers\nheaders = {\n    'X-Rundeck-Auth-Token': rd_token\n}\n\n# Fetch the scheduled jobs data\nresponse = requests.get(scheduled_jobs_url, headers=headers, verify=False)\n\n# Check if the request was successful\nif response.status_code == 200:\n    # Parse the JSON response\n    data = response.json()\n\n    # Map to 'name' as specified\n    mapped_data = [{'name': item['name'], 'value': item['name']} for item in data]\n\n    # Define the file path for the scheduled jobs data\n    scheduled_jobs_file = f\"{file_export}-job-scheduled.json\"\n\n    # Write the mapped data to the file\n    with open(scheduled_jobs_file, 'w') as outfile:\n        json.dump(mapped_data, outfile, indent=4)\n\n    # Print the file content (optional)\n    with open(scheduled_jobs_file, 'r') as outfile:\n        print(outfile.read())\nelse:\n    print(f\"Failed to retrieve scheduled jobs. Status code: {response.status_code}\")\n",
+          "scriptInterpreter": "python"
+        },
+        {
+          "description": "job-executions",
+          "fileExtension": "py",
+          "interpreterArgsQuoted": false,
+          "script": "import os\nimport json\nimport requests\n\n# Replace these variables with your dynamic values or load them from a configuration\nrd_url = \"@job.serverUrl@/api/@export.get-rba-api-version@\"\nrd_token = \"@option.rd-token@\"\njob_name = \"@job.name@\"\nfile_export = os.path.expanduser(f\"~/var/{job_name}\")\n\n# Define the path for the project list file\nprojects_file = f\"{file_export}-project.json\"\n\n# Read the list of project names from the project file\ntry:\n    with open(projects_file, 'r') as infile:\n        projects_data = json.load(infile)\n        project_names = [project['value'] for project in projects_data]\nexcept FileNotFoundError:\n    print(f\"Error: The file {projects_file} does not exist.\")\n    exit(1)\n\n# Iterate through each project and fetch its running job executions\nfor project in project_names:\n    # Construct the API URL for fetching running job executions\n    executions_url = f\"{rd_url}/project/{project}/executions/running\"\n\n    # Set up the headers\n    headers = {\n        'X-Rundeck-Auth-Token': rd_token\n    }\n\n    # Fetch the running job executions data for the project\n    response = requests.get(executions_url, headers=headers, verify=False)\n\n    # Check if the request was successful\n    if response.status_code == 200:\n        # Parse the JSON response\n        data = response.json()\n\n        # Map to 'name' and 'id' with job group, name, and status\n        mapped_data = [{\n            'name': f\"{item['job']['group']},name:{item['job']['name']},status:{item['status']}\",\n            'value': item['id']\n        } for item in data['executions']]\n\n        # Define the file path for the running job executions data\n        project_executions_file = f\"{file_export}-job-executions-{project}.json\"\n\n        # Write the mapped data to the file\n        with open(project_executions_file, 'w') as outfile:\n            json.dump(mapped_data, outfile, indent=4)\n\n        # Print the file content (optional)\n        with open(project_executions_file, 'r') as outfile:\n            print(outfile.read())\n        print()  # For the `echo` equivalent\n    else:\n        print(f\"Failed to retrieve running executions for project {project}. Status code: {response.status_code}\")\n",
+          "scriptInterpreter": "python"
+        }
+      ],
+      "keepgoing": false,
+      "pluginConfig": {
+        "LogFilter": [
+          {
+            "config": {
+              "replacement": "[SECURE]"
+            },
+            "type": "mask-passwords"
+          }
+        ],
+        "WorkflowStrategy": {
+          "node-first": {
+            "info": "<table>\n    <tr><td>1.</td><td class=\"text-info\">NodeA</td> <td>step 1</td></tr>\n    <tr><td>2.</td><td class=\"text-info\">\"</td> <td>step 2</td></tr>\n    <tr><td>3.</td><td class=\"text-info\">\"</td> <td>step 3</td></tr>\n    <tr><td>4.</td><td class=\"text-muted\">NodeB</td> <td>step 1</td></tr>\n    <tr><td>5.</td><td class=\"text-muted\">\"</td> <td>step 2</td></tr>\n    <tr><td>6.</td><td class=\"text-muted\">\"</td> <td>step 3</td></tr>\n</table>"
+          }
+        }
+      },
+      "strategy": "node-first"
+    },
+    "tags": "data,option,runbook-automation,scheduled,self-hosted-only",
+    "uuid": "2c044096-d22b-5af0-9e09-6a5c1c67269e"
+  }
+]
